@@ -4,6 +4,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  for (final provider in [
+    ModelAPIProvider.openai,
+    ModelAPIProvider.azureopenai,
+    ModelAPIProvider.ollama,
+  ]) {
+    testWidgets('${provider.name} renders only text from AI stream events', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SSEDisplay(
+              aiRequestModel: AIRequestModel(modelApiProvider: provider),
+              sseOutput: const [
+                'data: {"choices":[{"delta":{"role":"assistant"}}]}',
+                'data: {"choices":[{"delta":{"content":"Hello "}}]}',
+                'data: {"choices":[{"delta":{"content":"world"}}]}',
+                'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}',
+                'data: {"choices":[],"usage":{"total_tokens":20}}',
+                'data: [DONE]',
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Hello world'), findsOneWidget);
+    });
+  }
+
   testWidgets('Testing SSEDisplay with no output', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: SSEDisplay(sseOutput: null))),
@@ -63,10 +93,6 @@ void main() {
       ),
     );
 
-    // AIRequestModel.getFormattedStreamOutput just stringifies or pulls out fields based on model.
-    // By default it extracts output/text fields depending on the action.
-    // Wait, let's just see if "Some " is present or if it catches JSONDEC.
-    // In our sse_display: "out += z ?? '<?>';"
     expect(find.byType(SingleChildScrollView), findsOneWidget);
   });
 }

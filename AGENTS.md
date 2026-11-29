@@ -305,6 +305,7 @@ Hive boxes:
 - AI request execution flows through `packages/genai`.
 - `AIRequestModel.httpRequestModel` converts provider-specific AI requests into HTTP requests through provider adapters.
 - `executeGenAIRequest` and `streamGenAIRequest` reuse `better_networking`.
+- Streaming formatters return `null` for non-text events, including OpenAI-compatible usage chunks with empty `choices`. `SSEDisplay` skips these events instead of adding response text.
 - Dashbot chat state lives in `lib/dashbot/providers/chat_viewmodel.dart`.
 - Dashbot action application must go through services/notifiers, not directly mutate request maps.
 - Prompt construction belongs in `lib/dashbot/services/agent/prompt_builder.dart` and prompt files under `lib/dashbot/prompts/`.
