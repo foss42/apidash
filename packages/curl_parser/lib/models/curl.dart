@@ -103,19 +103,95 @@ abstract class Curl with _$Curl {
 
     // Filter out unrecognized flags before parsing to avoid ArgParser errors
     final recognizedOptions = parser.options.keys.toSet();
+    final valueOptions = parser.options.entries
+        .where((e) => !e.value.isFlag)
+        .map((e) => e.key)
+        .toSet();
+    final valueAbbrs = parser.options.values
+        .where((opt) => opt.abbr != null && !opt.isFlag)
+        .map((opt) => opt.abbr!)
+        .toSet();
+    final flagAbbrs = parser.options.values
+        .where((opt) => opt.abbr != null && opt.isFlag)
+        .map((opt) => opt.abbr!)
+        .toSet();
     final recognizedAbbrs = parser.options.values
         .where((opt) => opt.abbr != null)
         .map((opt) => '-${opt.abbr}')
         .toSet();
 
-    final filteredTokens = <String>[];
+    // Expand attached short options (-XDELETE) and combined flags (-sL)
+    final expandedTokens = <String>[];
     for (var i = 0; i < tokens.length; i++) {
       final token = tokens[i];
 
+      if (token.startsWith('--') || token == '-') {
+        expandedTokens.add(token);
+      } else if (token.startsWith('-') && token.length > 2) {
+        var matched = false;
+        final firstChar = token[1];
+        if (valueAbbrs.contains(firstChar)) {
+          // Attached option value, e.g. -XDELETE, -HHeader:Value, -d{"a":1}
+          expandedTokens.add('-$firstChar');
+          final attachedValue = token.substring(2);
+          if (attachedValue.isNotEmpty) {
+            expandedTokens.add(attachedValue);
+          }
+          matched = true;
+        } else {
+          // Combined flags, e.g. -sL, -sXPOST
+          var allValid = false;
+          final decomposed = <String>[];
+          for (var j = 1; j < token.length; j++) {
+            final ch = token[j];
+            if (valueAbbrs.contains(ch)) {
+              decomposed.add('-$ch');
+              final attachedValue = token.substring(j + 1);
+              if (attachedValue.isNotEmpty) {
+                decomposed.add(attachedValue);
+              }
+              allValid = true;
+              break;
+            } else if (flagAbbrs.contains(ch)) {
+              decomposed.add('-$ch');
+              allValid = true;
+            } else {
+              // Skip unrecognized character in combined flags
+            }
+          }
+          if (allValid && decomposed.isNotEmpty) {
+            expandedTokens.addAll(decomposed);
+            matched = true;
+          }
+        }
+
+        if (!matched) {
+          expandedTokens.add(token);
+        }
+      } else {
+        expandedTokens.add(token);
+      }
+    }
+
+    final filteredTokens = <String>[];
+    var expectOptionValue = false;
+    for (var i = 0; i < expandedTokens.length; i++) {
+      final token = expandedTokens[i];
+
+      if (expectOptionValue) {
+        filteredTokens.add(token);
+        expectOptionValue = false;
+        continue;
+      }
+
       if (token.startsWith('--')) {
-        final name = token.split('=').first.substring(2);
+        final parts = token.split('=');
+        final name = parts.first.substring(2);
         if (recognizedOptions.contains(name)) {
           filteredTokens.add(token);
+          if (parts.length == 1 && valueOptions.contains(name)) {
+            expectOptionValue = true;
+          }
         } else {
           // Drop unknown long option; keep following token as positional
           continue;
@@ -123,6 +199,10 @@ abstract class Curl with _$Curl {
       } else if (token.startsWith('-') && token != '-') {
         if (recognizedAbbrs.contains(token)) {
           filteredTokens.add(token);
+          final abbr = token.substring(1);
+          if (valueAbbrs.contains(abbr)) {
+            expectOptionValue = true;
+          }
         } else {
           // Drop unknown short option
           continue;
