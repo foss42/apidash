@@ -598,4 +598,58 @@ void main() {
       ),
     );
   });
+
+  group('attached short options and combined flags', () {
+    test('parses attached short options (-X, -H, -u, -d, -F)', () {
+      final curl = Curl.parse(
+        r"""curl -XDELETE -HAccept:application/json -uuser:pass -d'{"a":1}' https://api.apidash.dev/case/lower""",
+      );
+      expect(curl.method, 'DELETE');
+      expect(curl.uri, Uri.parse('https://api.apidash.dev/case/lower'));
+      expect(curl.headers, {'Accept': 'application/json'});
+      expect(curl.user, 'user:pass');
+      expect(curl.data, '{"a":1}');
+    });
+
+    test('parses attached -F form option', () {
+      final curl = Curl.parse(
+        'curl -Fkey=value https://api.apidash.dev/io/form',
+      );
+      expect(curl.method, 'POST');
+      expect(curl.form, isTrue);
+      expect(curl.formData, const [
+        FormDataModel(name: 'key', value: 'value', type: FormDataType.text),
+      ]);
+    });
+
+    test('parses combined flags like -sL, -sLk, and -sI', () {
+      final curl = Curl.parse('curl -sLk https://api.apidash.dev/case/lower');
+      expect(curl.method, 'GET');
+      expect(curl.location, isTrue);
+      expect(curl.insecure, isTrue);
+
+      final headCurl = Curl.parse(
+        'curl -sI https://api.apidash.dev/case/lower',
+      );
+      expect(headCurl.method, 'HEAD');
+    });
+
+    test('drops unknown flags inside clusters without dropping known ones', () {
+      final curl = Curl.parse(
+        'curl -sSLk -XPUT https://api.apidash.dev/case/lower',
+      );
+      expect(curl.method, 'PUT');
+      expect(curl.location, isTrue);
+      expect(curl.insecure, isTrue);
+    });
+
+    test('parses combined flags ending in a value option (-sXPOST)', () {
+      final curl = Curl.parse(
+        'curl -sLXPOST -H"Content-Type: application/json" https://api.apidash.dev/case/lower',
+      );
+      expect(curl.method, 'POST');
+      expect(curl.location, isTrue);
+      expect(curl.headers, {'Content-Type': 'application/json'});
+    });
+  });
 }
