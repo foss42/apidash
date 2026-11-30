@@ -100,38 +100,7 @@ abstract class Curl with _$Curl {
     final parser = _buildArgParser();
 
     final tokens = splitAsCommandLineArgs(curlString.replaceFirst('curl ', ''));
-
-    // Filter out unrecognized flags before parsing to avoid ArgParser errors
-    final recognizedOptions = parser.options.keys.toSet();
-    final recognizedAbbrs = parser.options.values
-        .where((opt) => opt.abbr != null)
-        .map((opt) => '-${opt.abbr}')
-        .toSet();
-
-    final filteredTokens = <String>[];
-    for (var i = 0; i < tokens.length; i++) {
-      final token = tokens[i];
-
-      if (token.startsWith('--')) {
-        final name = token.split('=').first.substring(2);
-        if (recognizedOptions.contains(name)) {
-          filteredTokens.add(token);
-        } else {
-          // Drop unknown long option; keep following token as positional
-          continue;
-        }
-      } else if (token.startsWith('-') && token != '-') {
-        if (recognizedAbbrs.contains(token)) {
-          filteredTokens.add(token);
-        } else {
-          // Drop unknown short option
-          continue;
-        }
-      } else {
-        // Positional arg (likely URL)
-        filteredTokens.add(token);
-      }
-    }
+    final filteredTokens = _filterAndExpandTokens(tokens, parser);
 
     final result = parser.parse(filteredTokens);
 
@@ -143,9 +112,7 @@ abstract class Curl with _$Curl {
       for (final headerString in headersList) {
         final colonIndex = headerString.indexOf(':');
         if (colonIndex == -1) {
-          throw FormatException(
-            'Failed to split the `$headerString` header',
-          );
+          throw FormatException('Failed to split the `$headerString` header');
         }
         final key = headerString.substring(0, colonIndex).trim();
         final value = headerString.substring(colonIndex + 1).trim();
@@ -173,11 +140,7 @@ abstract class Curl with _$Curl {
                 value: value.substring(1),
                 type: FormDataType.file,
               )
-            : FormDataModel(
-                name: key,
-                value: value,
-                type: FormDataType.text,
-              );
+            : FormDataModel(name: key, value: value, type: FormDataType.text);
         formData.add(model);
       }
       headers ??= <String, String>{};
@@ -238,8 +201,9 @@ abstract class Curl with _$Curl {
     // Apply oauth2-bearer to headers if present and no Authorization provided
     if (oauth2Bearer != null && oauth2Bearer.isNotEmpty) {
       headers ??= <String, String>{};
-      final hasAuthHeader =
-          headers.keys.any((k) => k.toLowerCase() == 'authorization');
+      final hasAuthHeader = headers.keys.any(
+        (k) => k.toLowerCase() == 'authorization',
+      );
       if (!hasAuthHeader) {
         headers['Authorization'] = 'Bearer $oauth2Bearer';
       }
@@ -372,5 +336,51 @@ abstract class Curl with _$Curl {
     parser.addOption('retry');
 
     return parser;
+  }
+
+  /// Filters unrecognized options and expands combined short flags (e.g. `-sL`)
+  /// and attached short-option values (e.g. `-XDELETE`, `-HAccept:...`).
+  static List<String> _filterAndExpandTokens(
+    List<String> tokens,
+    ArgParser parser,
+  ) {
+    final recognizedOptions = parser.options;
+    final recognizedAbbrs = <String, Option>{
+      for (final opt in parser.options.values)
+        if (opt.abbr != null) opt.abbr!: opt,
+    };
+
+    final filteredTokens = <String>[];
+    for (final token in tokens) {
+      if (token == '--') {
+        filteredTokens.add(token);
+      } else if (token.startsWith('--')) {
+        final name = token.split('=').first.substring(2);
+        if (recognizedOptions.containsKey(name)) {
+          filteredTokens.add(token);
+        }
+      } else if (token.startsWith('-') && token.length > 1) {
+        final chars = token.substring(1);
+        for (var j = 0; j < chars.length; j++) {
+          final ch = chars[j];
+          final opt = recognizedAbbrs[ch];
+          if (opt == null) {
+            // Skip unknown short flag character
+            continue;
+          }
+          filteredTokens.add('-$ch');
+          if (!opt.isFlag) {
+            final attachedValue = chars.substring(j + 1);
+            if (attachedValue.isNotEmpty) {
+              filteredTokens.add(attachedValue);
+            }
+            break;
+          }
+        }
+      } else {
+        filteredTokens.add(token);
+      }
+    }
+    return filteredTokens;
   }
 }
