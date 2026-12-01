@@ -162,9 +162,16 @@ Future<HttpRequestModel> handleAuth(
         final oauth1Model = authData.oauth1!;
 
         try {
+          // Sign the URI that will actually be sent, including query
+          // parameters added via the Params tab.
+          final (effectiveUri, _) = getValidRequestUri(
+            httpRequestModel.url,
+            httpRequestModel.enabledParams,
+          );
           final client = generateOAuth1AuthHeader(
             oauth1Model,
             httpRequestModel,
+            uri: effectiveUri ?? Uri.parse(httpRequestModel.url),
           );
 
           updatedHeaders.add(
