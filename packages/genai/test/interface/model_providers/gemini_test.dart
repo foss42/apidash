@@ -29,6 +29,7 @@ void main() {
       expect(httpReq.url, contains('generateContent'));
       expect(httpReq.method.name, equals('post'));
       expect(httpReq.authModel?.apikey?.key, equals('123'));
+      expect(httpReq.params, isNull);
     });
 
     test('should create correct HttpRequestModel for streaming', () {
@@ -45,6 +46,10 @@ void main() {
       final httpReq = GeminiModel.instance.createRequest(req)!;
 
       expect(httpReq.url, contains('streamGenerateContent'));
+      expect(httpReq.params, isNotNull);
+      expect(httpReq.params!.length, equals(1));
+      expect(httpReq.params!.first.name, equals('alt'));
+      expect(httpReq.params!.first.value, equals('sse'));
     });
 
     test('should format output correctly', () {
