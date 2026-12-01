@@ -21,11 +21,11 @@ class GeminiModel extends ModelProvider {
     if (aiRequestModel == null) {
       return null;
     }
-    List<NameValueModel> params = [];
+    List<NameValueModel>? params;
     String endpoint = "${aiRequestModel.url}/${aiRequestModel.model}:";
     if (aiRequestModel.stream ?? false) {
       endpoint += 'streamGenerateContent';
-      params.add(const NameValueModel(name: "alt", value: "sse"));
+      params = [const NameValueModel(name: "alt", value: "sse")];
     } else {
       endpoint += 'generateContent';
     }
@@ -33,6 +33,7 @@ class GeminiModel extends ModelProvider {
     return HttpRequestModel(
       method: HTTPVerb.post,
       url: endpoint,
+      params: params,
       authModel: aiRequestModel.apiKey == null
           ? null
           : AuthModel(
