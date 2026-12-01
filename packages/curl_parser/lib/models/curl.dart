@@ -226,7 +226,10 @@ abstract class Curl with _$Curl {
     addDataList(result['data']);
     final String? data = dataPieces.isNotEmpty ? dataPieces.join('&') : null;
 
-    final String? cookie = result['cookie'];
+    final cookiePieces = result['cookie'] as List<String>;
+    final String? cookie = cookiePieces.isEmpty
+        ? null
+        : cookiePieces.join('; ');
     final String? user = result['user'];
     final String? oauth2Bearer = result['oauth2-bearer'];
     final String? referer = result['referer'];
@@ -348,7 +351,7 @@ abstract class Curl with _$Curl {
     parser.addMultiOption('data-urlencode', splitCommas: false);
 
     // Auth & identity
-    parser.addOption('cookie', abbr: 'b');
+    parser.addMultiOption('cookie', abbr: 'b', splitCommas: false);
     parser.addOption('cookie-jar', abbr: 'c');
     parser.addOption('user', abbr: 'u');
     parser.addOption('oauth2-bearer');

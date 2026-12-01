@@ -399,6 +399,48 @@ void main() {
     );
   });
 
+  test('joins multiple -b flags into a single cookie string', () {
+    const cmd = r"""curl -b "a=1" -b "b=2" \
+  'https://api.apidash.dev/echo'""";
+    final curl = Curl.parse(cmd);
+    expect(
+      curl,
+      Curl(
+        method: 'GET',
+        uri: Uri.parse('https://api.apidash.dev/echo'),
+        cookie: 'a=1; b=2',
+      ),
+    );
+  });
+
+  test('joins three -b flags in order', () {
+    const cmd = r"""curl -b "a=1" -b "b=2" -b "c=3" \
+  'https://api.apidash.dev/echo'""";
+    final curl = Curl.parse(cmd);
+    expect(curl.cookie, 'a=1; b=2; c=3');
+  });
+
+  test('joins multiple --cookie flags', () {
+    const cmd = r"""curl --cookie "a=1" --cookie "b=2" \
+  'https://api.apidash.dev/echo'""";
+    final curl = Curl.parse(cmd);
+    expect(curl.cookie, 'a=1; b=2');
+  });
+
+  test('joins -b flags that contain multiple cookies', () {
+    const cmd = r"""curl -b "a=1; b=2" -b "c=3" \
+  'https://api.apidash.dev/echo'""";
+    final curl = Curl.parse(cmd);
+    expect(curl.cookie, 'a=1; b=2; c=3');
+  });
+
+  test('keeps single -b cookie with equals sign in value', () {
+    const cmd = r"""curl -b "token=abc=def" \
+  'https://api.apidash.dev/echo'""";
+    final curl = Curl.parse(cmd);
+    expect(curl.cookie, 'token=abc=def');
+  });
+
   test('maps --oauth2-bearer to Authorization header if absent', () {
     const cmd = r"""curl --url 'https://api.apidash.dev/secure' \
   --oauth2-bearer 'tok_123'""";
