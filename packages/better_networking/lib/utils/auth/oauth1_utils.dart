@@ -17,8 +17,9 @@ import '../../consts.dart';
 /// - Formats the Authorization header
 String generateOAuth1AuthHeader(
   AuthOAuth1Model oauth1Model,
-  HttpRequestModel request,
-) {
+  HttpRequestModel request, {
+  Uri? uri,
+}) {
   // Generate OAuth parameters
   final timestamp = (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
   final nonce = _generateNonce();
@@ -40,8 +41,12 @@ String generateOAuth1AuthHeader(
 
   // Create signature base string and signing key
   final method = request.method.name.toUpperCase();
-  final uri = Uri.parse(request.url);
-  final baseString = _createSignatureBaseString(method, uri, oauthParams);
+  final effectiveUri = uri ?? Uri.parse(request.url);
+  final baseString = _createSignatureBaseString(
+    method,
+    effectiveUri,
+    oauthParams,
+  );
 
   // Generate signature based on signature method
   final signature = _generateSignature(
@@ -93,30 +98,36 @@ String _createSignatureBaseString(
   Uri uri,
   Map<String, String> parameters,
 ) {
-  // 1. Percent encode every key and value that will be signed
-  final Map<String, String> encodedParams = <String, String>{};
+  // Collect every (name, value) pair that will be signed as encoded pairs.
+  // RFC 5849 §3.4.1.3 requires all parameters, including repeated names.
+  final List<List<String>> encodedPairs = <List<String>>[];
+
+  void addPair(String name, String value) {
+    encodedPairs.add([_encodeParam(name), _encodeParam(value)]);
+  }
 
   // Encode OAuth parameters
-  parameters.forEach((String k, String v) {
-    encodedParams[_encodeParam(k)] = _encodeParam(v);
-  });
+  parameters.forEach(addPair);
 
-  // Add and encode query parameters from the URI
-  uri.queryParameters.forEach((String k, String v) {
-    encodedParams[_encodeParam(k)] = _encodeParam(v);
+  // Add and encode every query parameter pair from the URI
+  uri.queryParametersAll.forEach((String k, List<String> values) {
+    for (final v in values) {
+      addPair(k, v);
+    }
   });
 
   // Remove 'realm' parameter if present (not included in signature)
-  encodedParams.remove('realm');
+  encodedPairs.removeWhere((pair) => pair[0] == 'realm');
 
-  // 2. Sort the list of parameters alphabetically by encoded key
-  final List<String> sortedEncodedKeys = encodedParams.keys.toList()..sort();
+  // 2. Sort the parameters alphabetically by encoded name, then encoded value
+  encodedPairs.sort((a, b) {
+    final nameCompare = a[0].compareTo(b[0]);
+    return nameCompare != 0 ? nameCompare : a[1].compareTo(b[1]);
+  });
 
   // 3-7. Create parameter string
-  final String baseParams = sortedEncodedKeys
-      .map((String k) {
-        return '$k=${encodedParams[k]}';
-      })
+  final String baseParams = encodedPairs
+      .map((pair) => '${pair[0]}=${pair[1]}')
       .join('&');
 
   // Create base URI (origin + path)
