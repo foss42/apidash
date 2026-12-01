@@ -439,6 +439,65 @@ void main() {
       },
     );
 
+    group('OAuth1 URL normalisation', () {
+      const oauth1Auth = AuthModel(
+        type: APIAuthType.oauth1,
+        oauth1: AuthOAuth1Model(
+          consumerKey: 'consumer-key',
+          consumerSecret: 'consumer-secret',
+          signatureMethod: OAuth1SignatureMethod.hmacSha1,
+        ),
+      );
+
+      for (final url in [
+        'api.apidash.dev/users',
+        'localhost:8080/users',
+        '127.0.0.1:8080/users',
+      ]) {
+        test(
+          'given handleAuth when OAuth1 is used with scheme-less URL $url then it should add an OAuth Authorization header',
+          () async {
+            final httpRequestModel = HttpRequestModel(
+              method: HTTPVerb.get,
+              url: url,
+            );
+
+            final result = await handleAuth(httpRequestModel, oauth1Auth);
+
+            final header = result.headers?.firstWhere(
+              (h) => h.name == 'Authorization',
+            );
+            expect(header?.value, startsWith('OAuth '));
+            expect(header?.value, contains('oauth_signature="'));
+          },
+        );
+      }
+
+      test(
+        'given handleAuth when OAuth1 is used with an unsupported scheme then it should throw a descriptive Exception',
+        () async {
+          const httpRequestModel = HttpRequestModel(
+            method: HTTPVerb.get,
+            url: 'ftp://api.apidash.dev/users',
+          );
+
+          expect(
+            () async => await handleAuth(httpRequestModel, oauth1Auth),
+            throwsA(
+              isA<Exception>().having(
+                (e) => e.toString(),
+                'message',
+                allOf(
+                  contains('OAuth 1.0 authentication failed'),
+                  contains('Unsupported URL Scheme'),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    });
+
     test(
       'given handleAuth when OAuth2 authentication is provided but oauth2 data is null then it should throw Exception',
       () async {

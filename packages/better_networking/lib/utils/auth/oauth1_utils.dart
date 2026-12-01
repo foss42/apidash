@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:crypto/crypto.dart';
 import '../../models/models.dart';
 import '../../consts.dart';
+import '../uri_utils.dart';
 
 /// Generates a simple OAuth 1.0a Authorization header directly from AuthOAuth1Model model
 ///
@@ -17,8 +18,9 @@ import '../../consts.dart';
 /// - Formats the Authorization header
 String generateOAuth1AuthHeader(
   AuthOAuth1Model oauth1Model,
-  HttpRequestModel request,
-) {
+  HttpRequestModel request, {
+  SupportedUriSchemes defaultUriScheme = kDefaultUriScheme,
+}) {
   // Generate OAuth parameters
   final timestamp = (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
   final nonce = _generateNonce();
@@ -40,7 +42,16 @@ String generateOAuth1AuthHeader(
 
   // Create signature base string and signing key
   final method = request.method.name.toUpperCase();
-  final uri = Uri.parse(request.url);
+  // Normalise the URL exactly like the request itself will be (default scheme,
+  // localhost / IP handling) so the signed base URI matches what is sent.
+  final (uri, uriError) = getValidRequestUri(
+    request.url,
+    null,
+    defaultUriScheme: defaultUriScheme,
+  );
+  if (uri == null) {
+    throw ArgumentError(uriError ?? 'Invalid request URL');
+  }
   final baseString = _createSignatureBaseString(method, uri, oauthParams);
 
   // Generate signature based on signature method
