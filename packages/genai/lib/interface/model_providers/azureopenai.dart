@@ -48,11 +48,24 @@ class AzureOpenAIModel extends ModelProvider {
 
   @override
   String? outputFormatter(Map x) {
-    return x["choices"]?[0]["message"]?["content"]?.trim();
+    final choices = x['choices'];
+    if (choices is! List || choices.isEmpty) return null;
+    final choice = choices.first;
+    if (choice is! Map) return null;
+    final message = choice['message'];
+    if (message is! Map) return null;
+    final content = message['content'];
+    return content is String ? content.trim() : null;
   }
 
   @override
   String? streamOutputFormatter(Map x) {
-    return x["choices"]?[0]["delta"]?["content"];
+    final choices = x['choices'];
+    if (choices is! List || choices.isEmpty) return null;
+    final choice = choices.first;
+    if (choice is! Map) return null;
+    final delta = choice['delta'];
+    if (delta is! Map) return null;
+    return delta['content'] as String?;
   }
 }

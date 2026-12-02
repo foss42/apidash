@@ -90,5 +90,20 @@ void main() {
       final result = OllamaModel.instance.createRequest(null);
       expect(result, isNull);
     });
+
+    test('should return null for stream events without text content', () {
+      // Usage-only chunk with an empty choices array
+      expect(
+        OllamaModel.instance.streamOutputFormatter({
+          'choices': <dynamic>[],
+          'usage': {
+            'prompt_tokens': 18,
+            'completion_tokens': 2,
+            'total_tokens': 20,
+          },
+        }),
+        isNull,
+      );
+    });
   });
 }
