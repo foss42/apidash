@@ -37,7 +37,22 @@ Future<(HttpResponse?, Duration?, String?)> sendHttpRequestV1(
 
   try {
     if (authData != null && authData.type != APIAuthType.none) {
-      authenticatedRequestModel = await handleAuth(requestModel, authData);
+      // OAuth 1.0 signs every query parameter that is sent, including
+      // rows from the Params tab, so the signature must be computed over
+      // the final request URI rather than the raw URL.
+      Uri? requestUri;
+      if (authData.type == APIAuthType.oauth1) {
+        requestUri = getValidRequestUri(
+          requestModel.url,
+          requestModel.enabledParams,
+          defaultUriScheme: defaultUriScheme,
+        ).$1;
+      }
+      authenticatedRequestModel = await handleAuth(
+        requestModel,
+        authData,
+        requestUri: requestUri,
+      );
     }
   } catch (e) {
     return (null, null, e.toString());
@@ -264,9 +279,21 @@ Future<Stream<HttpStreamOutput>> streamHttpRequest(
 
   try {
     if (authData != null && authData.type != APIAuthType.none) {
+      // OAuth 1.0 signs every query parameter that is sent, including
+      // rows from the Params tab, so the signature must be computed over
+      // the final request URI rather than the raw URL.
+      Uri? requestUri;
+      if (authData.type == APIAuthType.oauth1) {
+        requestUri = getValidRequestUri(
+          httpRequestModel.url,
+          httpRequestModel.enabledParams,
+          defaultUriScheme: defaultUriScheme,
+        ).$1;
+      }
       authenticatedHttpRequestModel = await handleAuth(
         httpRequestModel,
         authData,
+        requestUri: requestUri,
       );
     }
   } catch (e) {
