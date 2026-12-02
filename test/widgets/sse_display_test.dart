@@ -69,4 +69,35 @@ void main() {
     // In our sse_display: "out += z ?? '<?>';"
     expect(find.byType(SingleChildScrollView), findsOneWidget);
   });
+
+  testWidgets(
+    'Testing SSEDisplay concatenates text deltas and skips non-text events',
+    (tester) async {
+      final aiRequestModel = AIRequestModel(
+        modelApiProvider: ModelAPIProvider.openai,
+        model: "gpt-4o",
+        userPrompt: "prompt",
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SSEDisplay(
+              sseOutput: [
+                '{"choices":[{"delta":{"role":"assistant"},"index":0}]}',
+                '{"choices":[{"delta":{"content":"Hello"},"index":0}]}',
+                '{"choices":[{"delta":{"content":" world"},"index":0}]}',
+                '{"choices":[{"delta":{},"finish_reason":"stop","index":0}]}',
+                '{"choices":[],"usage":{"prompt_tokens":18,"completion_tokens":2,"total_tokens":20}}',
+              ],
+              aiRequestModel: aiRequestModel,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Hello world'), findsOneWidget);
+      expect(find.textContaining('<?>'), findsNothing);
+    },
+  );
 }

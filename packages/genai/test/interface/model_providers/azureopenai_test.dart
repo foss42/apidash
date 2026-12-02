@@ -119,5 +119,40 @@ void main() {
       expect(AzureOpenAIModel.instance.outputFormatter({}), isNull);
       expect(AzureOpenAIModel.instance.streamOutputFormatter({}), isNull);
     });
+
+    test('should return null for stream events without text content', () {
+      // Role-only delta event
+      expect(
+        AzureOpenAIModel.instance.streamOutputFormatter({
+          'choices': [
+            {
+              'delta': {'role': 'assistant'},
+              'index': 0,
+            },
+          ],
+        }),
+        isNull,
+      );
+
+      // Usage-only chunk with an empty choices array
+      expect(
+        AzureOpenAIModel.instance.streamOutputFormatter({
+          'choices': <dynamic>[],
+          'usage': {
+            'prompt_tokens': 18,
+            'completion_tokens': 2,
+            'total_tokens': 20,
+          },
+        }),
+        isNull,
+      );
+    });
+
+    test('should return null for non-stream output with empty choices', () {
+      expect(
+        AzureOpenAIModel.instance.outputFormatter({'choices': <dynamic>[]}),
+        isNull,
+      );
+    });
   });
 }

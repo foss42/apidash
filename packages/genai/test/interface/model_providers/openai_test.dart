@@ -134,5 +134,73 @@ void main() {
       expect(OpenAIModel.instance.outputFormatter({}), isNull);
       expect(OpenAIModel.instance.streamOutputFormatter({}), isNull);
     });
+
+    test('should return null for stream events without text content', () {
+      // Role-only delta event
+      expect(
+        OpenAIModel.instance.streamOutputFormatter({
+          'choices': [
+            {
+              'delta': {'role': 'assistant'},
+              'index': 0,
+            },
+          ],
+        }),
+        isNull,
+      );
+
+      // Finish event with empty delta
+      expect(
+        OpenAIModel.instance.streamOutputFormatter({
+          'choices': [
+            {'delta': <String, dynamic>{}, 'finish_reason': 'stop', 'index': 0},
+          ],
+        }),
+        isNull,
+      );
+
+      // Usage-only chunk with an empty choices array
+      expect(
+        OpenAIModel.instance.streamOutputFormatter({
+          'choices': <dynamic>[],
+          'usage': {
+            'prompt_tokens': 18,
+            'completion_tokens': 2,
+            'total_tokens': 20,
+          },
+        }),
+        isNull,
+      );
+
+      // Missing choices key entirely
+      expect(
+        OpenAIModel.instance.streamOutputFormatter({
+          'usage': <String, dynamic>{},
+        }),
+        isNull,
+      );
+    });
+
+    test('should return null for non-stream output with empty choices', () {
+      expect(
+        OpenAIModel.instance.outputFormatter({'choices': <dynamic>[]}),
+        isNull,
+      );
+    });
+
+    test('getFormattedStreamOutput ignores usage-only stream events', () {
+      final model = AIRequestModel(modelApiProvider: ModelAPIProvider.openai);
+      expect(
+        model.getFormattedStreamOutput({
+          'choices': <dynamic>[],
+          'usage': {
+            'prompt_tokens': 18,
+            'completion_tokens': 2,
+            'total_tokens': 20,
+          },
+        }),
+        isNull,
+      );
+    });
   });
 }

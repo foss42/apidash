@@ -45,7 +45,7 @@ class SSEDisplay extends StatelessWidget {
         try {
           dec = jsonDecode(x);
           final z = aiRequestModel?.getFormattedStreamOutput(dec!);
-          out += z ?? '<?>';
+          out += z ?? '';
         } catch (e) {
           debugPrint("SSEDisplay -> Error in JSONDEC $e");
         }
