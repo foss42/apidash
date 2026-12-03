@@ -319,9 +319,43 @@ void main() {
         method: 'POST',
         uri: Uri.parse('https://api.apidash.dev/submit'),
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        data: 'a=hello world&b=2&c=3',
+        data: 'a=hello%20world&b=2&c=3',
       ),
     );
+  });
+
+  test('--data-urlencode encodes reserved characters in the value', () {
+    const cmd = r"""curl \
+  --data-urlencode 'q=a&b=c' \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  https://api.apidash.dev/post""";
+    final curl = Curl.parse(cmd);
+    expect(curl.data, 'q=a%26b%3Dc');
+    expect(curl.method, 'POST');
+  });
+
+  test('--data-urlencode encodes a bare value without a name', () {
+    const cmd = r"""curl \
+  --data-urlencode 'hello world&again' \
+  https://api.apidash.dev/post""";
+    final curl = Curl.parse(cmd);
+    expect(curl.data, 'hello%20world%26again');
+  });
+
+  test('--data-urlencode drops the leading = for nameless content', () {
+    const cmd = r"""curl \
+  --data-urlencode '=a&b' \
+  https://api.apidash.dev/post""";
+    final curl = Curl.parse(cmd);
+    expect(curl.data, 'a%26b');
+  });
+
+  test('--data-urlencode keeps the name and encodes only the content', () {
+    const cmd = r"""curl \
+  --data-urlencode 'q==x' \
+  https://api.apidash.dev/post""";
+    final curl = Curl.parse(cmd);
+    expect(curl.data, 'q=%3Dx');
   });
 
   test('buildResponseFromParsed with cookie referer user-agent', () {
