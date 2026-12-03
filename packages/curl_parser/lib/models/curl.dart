@@ -143,9 +143,7 @@ abstract class Curl with _$Curl {
       for (final headerString in headersList) {
         final colonIndex = headerString.indexOf(':');
         if (colonIndex == -1) {
-          throw FormatException(
-            'Failed to split the `$headerString` header',
-          );
+          throw FormatException('Failed to split the `$headerString` header');
         }
         final key = headerString.substring(0, colonIndex).trim();
         final value = headerString.substring(colonIndex + 1).trim();
@@ -173,11 +171,7 @@ abstract class Curl with _$Curl {
                 value: value.substring(1),
                 type: FormDataType.file,
               )
-            : FormDataModel(
-                name: key,
-                value: value,
-                type: FormDataType.text,
-              );
+            : FormDataModel(name: key, value: value, type: FormDataType.text);
         formData.add(model);
       }
       headers ??= <String, String>{};
@@ -226,7 +220,8 @@ abstract class Curl with _$Curl {
     addDataList(result['data']);
     final String? data = dataPieces.isNotEmpty ? dataPieces.join('&') : null;
 
-    final String? cookie = result['cookie'];
+    final List<String> cookieList = result['cookie'] as List<String>;
+    final String? cookie = cookieList.isNotEmpty ? cookieList.join('; ') : null;
     final String? user = result['user'];
     final String? oauth2Bearer = result['oauth2-bearer'];
     final String? referer = result['referer'];
@@ -238,8 +233,9 @@ abstract class Curl with _$Curl {
     // Apply oauth2-bearer to headers if present and no Authorization provided
     if (oauth2Bearer != null && oauth2Bearer.isNotEmpty) {
       headers ??= <String, String>{};
-      final hasAuthHeader =
-          headers.keys.any((k) => k.toLowerCase() == 'authorization');
+      final hasAuthHeader = headers.keys.any(
+        (k) => k.toLowerCase() == 'authorization',
+      );
       if (!hasAuthHeader) {
         headers['Authorization'] = 'Bearer $oauth2Bearer';
       }
@@ -348,7 +344,7 @@ abstract class Curl with _$Curl {
     parser.addMultiOption('data-urlencode', splitCommas: false);
 
     // Auth & identity
-    parser.addOption('cookie', abbr: 'b');
+    parser.addMultiOption('cookie', abbr: 'b', splitCommas: false);
     parser.addOption('cookie-jar', abbr: 'c');
     parser.addOption('user', abbr: 'u');
     parser.addOption('oauth2-bearer');
