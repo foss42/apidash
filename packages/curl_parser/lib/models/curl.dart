@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:args/args.dart';
 import 'package:seed/seed.dart';
 import '../utils/string.dart';
@@ -220,7 +222,13 @@ abstract class Curl with _$Curl {
       if (v is String) dataPieces.add(v);
     }
 
-    addDataList(result['data-urlencode']);
+    // --data-urlencode values are URL-encoded by curl before sending.
+    final dataUrlencode = result['data-urlencode'];
+    if (dataUrlencode is List<String>) {
+      dataPieces.addAll(dataUrlencode.map(_encodeDataUrlencode));
+    } else if (dataUrlencode is String) {
+      dataPieces.add(_encodeDataUrlencode(dataUrlencode));
+    }
     addDataList(result['data-raw']);
     addDataList(result['data-binary']);
     addDataList(result['data']);
@@ -330,6 +338,43 @@ abstract class Curl with _$Curl {
     }
 
     return buffer.toString().trim();
+  }
+
+  /// Applies curl's `--data-urlencode` field syntax to [data]:
+  /// `name=content` keeps the name and encodes the content,
+  /// `=content` encodes the content without a name, and a bare
+  /// `content` string is encoded in full.
+  static String _encodeDataUrlencode(String data) {
+    final eqIndex = data.indexOf('=');
+    if (eqIndex == -1) return _curlUrlEncode(data);
+    final name = data.substring(0, eqIndex);
+    final content = _curlUrlEncode(data.substring(eqIndex + 1));
+    return name.isEmpty ? content : '$name=$content';
+  }
+
+  /// Percent-encodes [value] the way curl's `--data-urlencode` does:
+  /// every byte outside the RFC 3986 unreserved set becomes `%XX`
+  /// (UTF-8 bytes, uppercase hex).
+  static String _curlUrlEncode(String value) {
+    final buffer = StringBuffer();
+    for (final byte in utf8.encode(value)) {
+      final isUnreserved =
+          (byte >= 0x30 && byte <= 0x39) || // 0-9
+          (byte >= 0x41 && byte <= 0x5A) || // A-Z
+          (byte >= 0x61 && byte <= 0x7A) || // a-z
+          byte == 0x2D || // -
+          byte == 0x2E || // .
+          byte == 0x5F || // _
+          byte == 0x7E; // ~
+      if (isUnreserved) {
+        buffer.writeCharCode(byte);
+      } else {
+        buffer.write(
+          '%${byte.toRadixString(16).toUpperCase().padLeft(2, '0')}',
+        );
+      }
+    }
+    return buffer.toString();
   }
 
   /// Builds the [ArgParser] for cURL command-line options.
