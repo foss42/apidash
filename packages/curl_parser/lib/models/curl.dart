@@ -6,11 +6,12 @@ static Curl parse(String curlString) {
 
   final parser = _buildArgParser();
 
+  // Step 1: Tokenization
   final tokens = splitAsCommandLineArgs(
     curlString.replaceFirst('curl ', ''),
   );
 
-  // Filter out unrecognized flags before parsing to avoid ArgParser errors.
+  // Step 2: Collect recognized options and abbreviations.
   final recognizedOptions = parser.options.keys.toSet();
 
   final optionsByAbbr = {
@@ -20,7 +21,59 @@ static Curl parse(String curlString) {
 
   final recognizedAbbrs = optionsByAbbr.keys.toSet();
 
-  // Check whether an option requires a separate value.
+  // Step 3: Expand attached short options and combined flags.
+  final expandedTokens = <String>[];
+
+  for (final token in tokens) {
+    // Keep long options, positional arguments and standalone '-'.
+    if (!token.startsWith('-') ||
+        token == '-' ||
+        token.startsWith('--')) {
+      expandedTokens.add(token);
+      continue;
+    }
+
+    var index = 1;
+    var recognizedAny = false;
+
+    while (index < token.length) {
+      final abbr = '-${token[index]}';
+      final option = optionsByAbbr[abbr];
+
+      // Skip unknown characters in a combined short-option token.
+      if (option == null) {
+        index++;
+        continue;
+      }
+
+      recognizedAny = true;
+      expandedTokens.add(abbr);
+
+      // Value-taking option: the remaining characters are its value.
+      if (!option.isFlag) {
+        final attachedValue = token.substring(index + 1);
+
+        if (attachedValue.isNotEmpty) {
+          expandedTokens.add(attachedValue);
+        }
+
+        break;
+      }
+
+      // Boolean flag: continue checking the remaining characters.
+      index++;
+    }
+
+    // Keep completely unknown tokens so the filter can decide
+    // whether they are values of a preceding option.
+    if (!recognizedAny) {
+      expandedTokens.add(token);
+    }
+  }
+
+  // Step 4: Filter tokens while preserving option values.
+  final filteredTokens = <String>[];
+
   bool takesSeparateValue(String token) {
     if (token.startsWith('--')) {
       final name = token.substring(2).split('=').first;
@@ -36,11 +89,8 @@ static Curl parse(String curlString) {
     return option != null && !option.isFlag;
   }
 
-  // Filter tokens while preserving values of recognized options.
-  final filteredTokens = <String>[];
-
-  for (var i = 0; i < tokens.length; i++) {
-    final token = tokens[i];
+  for (var i = 0; i < expandedTokens.length; i++) {
+    final token = expandedTokens[i];
 
     if (token.startsWith('--')) {
       final name = token.split('=').first.substring(2);
@@ -50,32 +100,27 @@ static Curl parse(String curlString) {
 
         // Preserve the next token as the option's value.
         if (takesSeparateValue(token) &&
-            i + 1 < tokens.length) {
-          filteredTokens.add(tokens[++i]);
+            i + 1 < expandedTokens.length) {
+          filteredTokens.add(expandedTokens[++i]);
         }
-      } else {
-        // Drop unknown long option.
-        continue;
       }
     } else if (token.startsWith('-') && token != '-') {
       if (recognizedAbbrs.contains(token)) {
         filteredTokens.add(token);
 
-        // Preserve the next token as the option's value.
+        // Preserve the next token, even if it starts with '-'.
         if (takesSeparateValue(token) &&
-            i + 1 < tokens.length) {
-          filteredTokens.add(tokens[++i]);
+            i + 1 < expandedTokens.length) {
+          filteredTokens.add(expandedTokens[++i]);
         }
-      } else {
-        // Drop unknown short option.
-        continue;
       }
     } else {
-      // Positional argument (likely URL).
+      // Positional argument, likely URL or option value.
       filteredTokens.add(token);
     }
   }
 
+  // Step 5: Parse the filtered arguments.
   final result = parser.parse(filteredTokens);
 
   // Headers
