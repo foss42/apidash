@@ -1,601 +1,518 @@
-import 'dart:io';
-import 'package:curl_parser/curl_parser.dart';
+
+import 'package:args/args.dart';
 import 'package:seed/seed.dart';
-import 'package:test/test.dart';
 
-final apiUri = Uri.parse('https://api.apidash.dev');
+import '../utils/string.dart';
 
-void main() {
-  test('parse an easy cURL', () async {
-    expect(
-      Curl.parse('curl -X GET https://api.apidash.dev'),
-      Curl(method: 'GET', uri: apiUri),
+part 'curl.freezed.dart';
+part 'curl.g.dart';
+
+/// The standard HTTP Content-Type header name.
+const kHeaderContentType = 'Content-Type';
+
+/// A [JsonConverter] that serializes [Uri] as a [String].
+class UriJsonConverter implements JsonConverter<Uri, String> {
+  const UriJsonConverter();
+
+  @override
+  Uri fromJson(String json) => Uri.parse(json);
+
+  @override
+  String toJson(Uri object) => object.toString();
+}
+
+/// A representation of a cURL command in Dart.
+///
+/// The Curl class provides methods for parsing a cURL command string
+/// and formatting a Curl object back into a cURL command.
+@freezed
+abstract class Curl with _$Curl {
+  /// Private constructor to allow custom methods in a freezed class.
+  const Curl._();
+
+  /// Constructs a new Curl object with the specified parameters.
+  ///
+  /// The [method] and [uri] parameters are required, while the remaining
+  /// parameters are optional.
+  @JsonSerializable(explicitToJson: true)
+  const factory Curl({
+    /// Specifies the HTTP request method (e.g., GET, POST, PUT, DELETE).
+    required String method,
+
+    /// Specifies the HTTP request URL.
+    @UriJsonConverter() required Uri uri,
+
+    /// Adds custom HTTP headers to the request.
+    Map<String, String>? headers,
+
+    /// Sends data as the request body (typically used with POST requests).
+    String? data,
+
+    /// Sends cookies with the request.
+    String? cookie,
+
+    /// Specifies the username and password for HTTP basic authentication.
+    String? user,
+
+    /// Sets the Referer header for the request.
+    String? referer,
+
+    /// Sets the User-Agent header for the request.
+    String? userAgent,
+
+    /// Sends data as a multipart/form-data request.
+    @Default(false) bool form,
+
+    /// Form data list.
+    List<FormDataModel>? formData,
+
+    /// Allows insecure SSL connections.
+    @Default(false) bool insecure,
+
+    /// Follows HTTP redirects.
+    @Default(false) bool location,
+  }) = _Curl;
+
+  /// Creates a [Curl] instance from a JSON map.
+  factory Curl.fromJson(Map<String, dynamic> json) => _$CurlFromJson(json);
+
+  /// Attempts to parse [curlString] as a [Curl] instance.
+  ///
+  /// Returns `null` if parsing fails instead of throwing an exception.
+  static Curl? tryParse(String curlString) {
+    try {
+      return parse(curlString);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Parses [curlString] as a [Curl] class instance.
+  ///
+  /// Example:
+  /// ```dart
+  /// print(Curl.parse('curl -X GET https://www.example.com/'));
+  /// print(Curl.parse('1f')); // [Exception] is thrown
+  /// ```
+  static Curl parse(String curlString) {
+    if (!curlString.startsWith('curl ')) {
+      throw FormatException("curlString doesn't start with 'curl '");
+    }
+
+    final parser = _buildArgParser();
+
+    final tokens = splitAsCommandLineArgs(
+      curlString.replaceFirst('curl ', ''),
     );
-  });
 
-  test('parse another easy cURL', () async {
-    expect(
-      Curl.parse(
-        r"""curl --location --request GET 'https://dummyimage.com/150/92c952' \
---header 'user-agent: Dart/3.8 (dart:io)' \
---header 'accept-encoding: gzip' \
---header 'content-length: 0' \
---header 'host: dummyimage.com'""",
-      ),
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://dummyimage.com/150/92c952'),
-        headers: {
-          'user-agent': 'Dart/3.8 (dart:io)',
-          'accept-encoding': 'gzip',
-          'content-length': '0',
-          'host': 'dummyimage.com',
-        },
-        location: true,
-      ),
+    // Collect recognized long options and short-option abbreviations.
+    final recognizedOptions = parser.options.keys.toSet();
+
+    final optionsByAbbr = {
+      for (final option in parser.options.values)
+        if (option.abbr != null) '-${option.abbr}': option,
+    };
+
+    final recognizedAbbrs = optionsByAbbr.keys.toSet();
+
+    // Expand attached short options and combined short flags.
+    //
+    // Examples:
+    // -XDELETE -> -X, DELETE
+    // -HAccept:application/json -> -H, Accept:application/json
+    // -sL -> -s, -L
+    // -sSL -> -s, -L (unknown S is ignored)
+    final expandedTokens = <String>[];
+
+    for (final token in tokens) {
+      // Long options and positional arguments do not need expansion.
+      if (!token.startsWith('-') ||
+          token == '-' ||
+          token.startsWith('--')) {
+        expandedTokens.add(token);
+        continue;
+      }
+
+      var index = 1;
+      var recognizedAny = false;
+
+      while (index < token.length) {
+        final abbreviation = '-${token[index]}';
+        final option = optionsByAbbr[abbreviation];
+
+        // Ignore unknown characters in a short-option group.
+        if (option == null) {
+          index++;
+          continue;
+        }
+
+        recognizedAny = true;
+        expandedTokens.add(abbreviation);
+
+        // A value-taking option consumes the rest of this token as
+        // its attached value.
+        //
+        // For example:
+        // -XDELETE -> -X, DELETE
+        // -d'{"a":1}' -> -d, '{"a":1}'
+        if (!option.isFlag) {
+          final attachedValue = token.substring(index + 1);
+
+          if (attachedValue.isNotEmpty) {
+            expandedTokens.add(attachedValue);
+          }
+
+          break;
+        }
+
+        // A boolean flag has no attached value, so continue checking
+        // the remaining characters.
+        index++;
+      }
+
+      // Preserve completely unknown short-option tokens here.
+      // They will be removed by the filtering step below.
+      if (!recognizedAny) {
+        expandedTokens.add(token);
+      }
+    }
+
+    // Filter out unrecognized options before passing tokens to ArgParser.
+    //
+    // When a recognized option requires a separate value, preserve the
+    // following token even when it starts with '-'.
+    final filteredTokens = <String>[];
+
+    bool takesSeparateValue(String token) {
+      if (token.startsWith('--')) {
+        final name = token.substring(2).split('=').first;
+        final option = parser.options[name];
+
+        return option != null &&
+            !option.isFlag &&
+            !token.contains('=');
+      }
+
+      final option = optionsByAbbr[token];
+
+      return option != null && !option.isFlag;
+    }
+
+    for (var i = 0; i < expandedTokens.length; i++) {
+      final token = expandedTokens[i];
+
+      if (token.startsWith('--')) {
+        final name = token.substring(2).split('=').first;
+
+        if (recognizedOptions.contains(name)) {
+          filteredTokens.add(token);
+
+          // Preserve the next token for options that take a separate value.
+          // Do not consume another token for inline values such as:
+          // --data=value
+          if (takesSeparateValue(token) &&
+              i + 1 < expandedTokens.length) {
+            filteredTokens.add(expandedTokens[++i]);
+          }
+        }
+
+        // Unknown long options are ignored.
+      } else if (token.startsWith('-') && token != '-') {
+        if (recognizedAbbrs.contains(token)) {
+          filteredTokens.add(token);
+
+          // Preserve the next token even if it starts with '-'.
+          // Example: -d '-1'
+          if (takesSeparateValue(token) &&
+              i + 1 < expandedTokens.length) {
+            filteredTokens.add(expandedTokens[++i]);
+          }
+        }
+
+        // Unknown short options are ignored.
+      } else {
+        // Positional argument, likely a URL or an option value.
+        filteredTokens.add(token);
+      }
+    }
+
+    final result = parser.parse(filteredTokens);
+
+    // Headers
+    Map<String, String>? headers;
+    final List<String> headersList = result['header'] as List<String>;
+
+    if (headersList.isNotEmpty) {
+      headers = <String, String>{};
+
+      for (final headerString in headersList) {
+        final colonIndex = headerString.indexOf(':');
+
+        if (colonIndex == -1) {
+          throw FormatException(
+            'Failed to split the `$headerString` header',
+          );
+        }
+
+        final key = headerString.substring(0, colonIndex).trim();
+        final value = headerString.substring(colonIndex + 1).trim();
+
+        headers[key] = value;
+      }
+    }
+
+    // Form data
+    List<FormDataModel>? formData;
+    final List<String> formEntries = result['form'] as List<String>;
+
+    if (formEntries.isNotEmpty) {
+      formData = <FormDataModel>[];
+
+      for (final entry in formEntries) {
+        final eqIndex = entry.indexOf('=');
+
+        if (eqIndex == -1) {
+          throw FormatException(
+            'Form data entry $entry is not in key=value format',
+          );
+        }
+
+        final key = entry.substring(0, eqIndex);
+        final value = entry.substring(eqIndex + 1);
+
+        final model = value.startsWith('@')
+            ? FormDataModel(
+                name: key,
+                value: value.substring(1),
+                type: FormDataType.file,
+              )
+            : FormDataModel(
+                name: key,
+                value: value,
+                type: FormDataType.text,
+              );
+
+        formData.add(model);
+      }
+
+      headers ??= <String, String>{};
+
+      if (!(headers.containsKey(kHeaderContentType) ||
+          headers.containsKey(kHeaderContentType.toLowerCase()))) {
+        headers[kHeaderContentType] = 'multipart/form-data';
+      }
+    }
+
+    // URL
+    String? url = clean(result['url']);
+
+    if (url == null) {
+      // Prefer the first URL-like positional token, else fallback to first.
+      String? firstUrlLike;
+
+      for (final tok in result.rest) {
+        final s = clean(tok);
+
+        if (s == null) continue;
+
+        final lower = s.toLowerCase();
+
+        if (lower.startsWith('http://') ||
+            lower.startsWith('https://')) {
+          firstUrlLike = s;
+          break;
+        }
+      }
+
+      url = firstUrlLike ?? clean(result.rest.firstOrNull);
+    }
+
+    if (url == null) {
+      throw const FormatException('URL is null');
+    }
+
+    final uri = Uri.parse(url);
+
+    // Method
+    String method = result['head']
+        ? 'HEAD'
+        : ((result['request'] as String?)?.toUpperCase() ?? 'GET');
+
+    // Data (preserve order)
+    final dataPieces = <String>[];
+
+    void addDataList(Object? value) {
+      if (value is List<String>) {
+        dataPieces.addAll(value);
+      }
+
+      if (value is String) {
+        dataPieces.add(value);
+      }
+    }
+
+    addDataList(result['data-urlencode']);
+    addDataList(result['data-raw']);
+    addDataList(result['data-binary']);
+    addDataList(result['data']);
+
+    final String? data =
+        dataPieces.isNotEmpty ? dataPieces.join('&') : null;
+
+    final String? cookie = result['cookie'];
+    final String? user = result['user'];
+    final String? oauth2Bearer = result['oauth2-bearer'];
+    final String? referer = result['referer'];
+    final String? userAgent = result['user-agent'];
+
+    final bool form = formData != null && formData.isNotEmpty;
+    final bool insecure = result['insecure'] ?? false;
+    final bool location = result['location'] ?? false;
+
+    // Apply oauth2-bearer to headers if present and no Authorization provided.
+    if (oauth2Bearer != null && oauth2Bearer.isNotEmpty) {
+      headers ??= <String, String>{};
+
+      final hasAuthHeader =
+          headers.keys.any((key) => key.toLowerCase() == 'authorization');
+
+      if (!hasAuthHeader) {
+        headers['Authorization'] = 'Bearer $oauth2Bearer';
+      }
+    }
+
+    // Default method to POST if body/form is present and no explicit method.
+    if ((data != null || form) &&
+        result['request'] == null &&
+        !result['head']) {
+      method = 'POST';
+    }
+
+    return Curl(
+      method: method,
+      uri: uri,
+      headers: headers,
+      data: data,
+      cookie: cookie,
+      user: user,
+      referer: referer,
+      userAgent: userAgent,
+      form: form,
+      formData: formData,
+      insecure: insecure,
+      location: location,
     );
-  });
+  }
 
-  test('parse POST request with multipart/form-data', () {
-    const curl = r'''curl -X POST 'https://api.apidash.dev/io/img' \
-      -H 'Content-Type: multipart/form-data' \
-      -F "imfile=@/path/to/image.jpg" \
-      -F "token=john"
-      ''';
+  /// Converts this [Curl] object to a formatted cURL command string.
+  String toCurlString() {
+    final buffer = StringBuffer('curl ');
 
-    expect(
-      Curl.parse(curl),
-      Curl(
-        method: 'POST',
-        uri: Uri.parse('https://api.apidash.dev/io/img'),
-        headers: {"Content-Type": "multipart/form-data"},
-        form: true,
-        formData: [
-          FormDataModel(
-            name: "imfile",
-            value: "/path/to/image.jpg",
-            type: FormDataType.file,
-          ),
-          FormDataModel(name: "token", value: "john", type: FormDataType.text),
-        ],
-      ),
-    );
-  });
+    // Request method
+    if (method != 'GET' && method != 'HEAD') {
+      buffer.write('-X $method ');
+    }
 
-  test(
-    'parse POST request with multipart/form-data if not specified in headers',
-    () {
-      const curl = r'''curl -X POST 'https://api.apidash.dev/io/img' \
-      -F "imfile=@/path/to/image.jpg" \
-      -F "token=john"
-      ''';
+    if (method == 'HEAD') {
+      buffer.write('-I ');
+    }
 
-      expect(
-        Curl.parse(curl),
-        Curl(
-          method: 'POST',
-          uri: Uri.parse('https://api.apidash.dev/io/img'),
-          headers: {"Content-Type": "multipart/form-data"},
-          form: true,
-          formData: [
-            FormDataModel(
-              name: "imfile",
-              value: "/path/to/image.jpg",
-              type: FormDataType.file,
-            ),
-            FormDataModel(
-              name: "token",
-              value: "john",
-              type: FormDataType.text,
-            ),
-          ],
-        ),
-      );
-    },
-  );
+    // URL
+    buffer.write('"${Uri.encodeFull(uri.toString())}" ');
 
-  test(
-    'parse POST request with multipart/form-data but some other content type provided by user',
-    () {
-      const curl = r'''curl -X POST 'https://api.apidash.dev/io/img' \
-      -H 'content-type: some-data' \
-      -F "imfile=@/path/to/image.jpg" \
-      -F "token=john"
-      ''';
+    void appendCont(String segment) {
+      buffer.write('\\\\\n $segment ');
+    }
 
-      expect(
-        Curl.parse(curl),
-        Curl(
-          method: 'POST',
-          uri: Uri.parse('https://api.apidash.dev/io/img'),
-          headers: {"content-type": "some-data"},
-          form: true,
-          formData: [
-            FormDataModel(
-              name: "imfile",
-              value: "/path/to/image.jpg",
-              type: FormDataType.file,
-            ),
-            FormDataModel(
-              name: "token",
-              value: "john",
-              type: FormDataType.text,
-            ),
-          ],
-        ),
-      );
-    },
-  );
+    // Headers
+    headers?.forEach((key, value) {
+      appendCont('-H "$key: $value"');
+    });
 
-  test('parse POST request with x-www-form-urlencoded', () {
-    const curl = r'''curl -X 'POST' \
-  'https://api.apidash.dev/io/form' \
-  -H 'Content-Type: application/x-www-form-urlencoded' \
-  -d 'text=apidash&sep=%7C&times=3'
-      ''';
+    // Form entries after headers/form
+    if (form) {
+      for (final formEntry in formData!) {
+        final segment = formEntry.type == FormDataType.file
+            ? '-F "${formEntry.name}=@${formEntry.value}"'
+            : '-F "${formEntry.name}=${formEntry.value}"';
 
-    expect(
-      Curl.parse(curl),
-      Curl(
-        method: 'POST',
-        uri: Uri.parse('https://api.apidash.dev/io/form'),
-        headers: {"Content-Type": "application/x-www-form-urlencoded"},
-        data: 'text=apidash&sep=%7C&times=3',
-      ),
-    );
-  });
+        appendCont(segment);
+      }
+    }
 
-  test(
-    'parse POST request with multipart/form-data containing comma in form value',
-    () {
-      const curl = r'''curl -X POST https://api.apidash.dev/upload \
-  -F "address=123 Main St, Springfield" \
-  -F "city=Springfield, OR"
-      ''';
+    // Body immediately after headers/form
+    if (data?.isNotEmpty == true) {
+      appendCont("-d '$data'");
+    }
 
-      expect(
-        Curl.parse(curl),
-        Curl(
-          method: 'POST',
-          uri: Uri.parse('https://api.apidash.dev/upload'),
-          headers: {'Content-Type': 'multipart/form-data'},
-          form: true,
-          formData: const [
-            FormDataModel(
-              name: 'address',
-              value: '123 Main St, Springfield',
-              type: FormDataType.text,
-            ),
-            FormDataModel(
-              name: 'city',
-              value: 'Springfield, OR',
-              type: FormDataType.text,
-            ),
-          ],
-        ),
-      );
-    },
-  );
+    // Cookie / user / referer / User-Agent
+    if (cookie?.isNotEmpty == true) {
+      appendCont("-b '$cookie'");
+    }
 
-  test('should throw exception when multipart/form-data is not valid', () {
-    const curl = r'''curl -X POST https://api.apidash.dev/upload \
-  -F "invalid_format" \
-  -F "username=john"
-  ''';
-    expect(() => Curl.parse(curl), throwsException);
-  });
+    if (user?.isNotEmpty == true) {
+      appendCont("-u '$user'");
+    }
 
-  test('Check quotes support for URL string', () async {
-    expect(
-      Curl.parse('curl -X GET "https://api.apidash.dev"'),
-      Curl(method: 'GET', uri: apiUri),
-    );
-  });
+    if (referer?.isNotEmpty == true) {
+      appendCont("-e '$referer'");
+    }
 
-  test('parses two headers', () async {
-    expect(
-      Curl.parse(
-        'curl -X GET https://api.apidash.dev -H "${HttpHeaders.contentTypeHeader}: ${ContentType.text}" -H "${HttpHeaders.authorizationHeader}: Bearer %token%"',
-      ),
-      Curl(
-        method: 'GET',
-        uri: apiUri,
-        headers: {
-          HttpHeaders.contentTypeHeader: ContentType.text.toString(),
-          HttpHeaders.authorizationHeader: 'Bearer %token%',
-        },
-      ),
-    );
-  });
+    if (userAgent?.isNotEmpty == true) {
+      appendCont("-A '$userAgent'");
+    }
 
-  test('parses a lot of headers', () async {
-    expect(
-      Curl.parse(
-        r'''curl -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36" \
-        -H "Upgrade-Insecure-Requests: 1" \
-        -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7" \
-        -H "Accept-Encoding: gzip, deflate, br" \
-        -H "Accept-Language: en,en-GB;q=0.9,en-US;q=0.8,ru;q=0.7" \
-        -H "Cache-Control: max-age=0" \
-        -H "Dnt: 1" \
-        -H "Sec-Ch-Ua: \"Google Chrome\";v=\"117\", \"Not;A=Brand\";v=\"8\", \"Chromium\";v=\"117\"" \
-        -H "Sec-Ch-Ua-Mobile: ?0" \
-        -H "Sec-Ch-Ua-Platform: \"macOS\"" \
-        -H "Sec-Fetch-Dest: document" \
-        -H "Sec-Fetch-Mode: navigate" \
-        -H "Sec-Fetch-Site: same-origin" \
-        -H "Sec-Fetch-User: ?1" https://apidash.dev''',
-      ),
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://apidash.dev'),
-        headers: {
-          'User-Agent':
-              'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36',
-          'Upgrade-Insecure-Requests': '1',
-          'Accept':
-              'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
-          'Accept-Encoding': 'gzip, deflate, br',
-          'Accept-Language': 'en,en-GB;q=0.9,en-US;q=0.8,ru;q=0.7',
-          'Cache-Control': 'max-age=0',
-          'Dnt': '1',
-          'Sec-Ch-Ua':
-              '"Google Chrome";v="117", "Not;A=Brand";v="8", "Chromium";v="117"',
-          'Sec-Ch-Ua-Mobile': '?0',
-          'Sec-Ch-Ua-Platform': '"macOS"',
-          'Sec-Fetch-Dest': 'document',
-          'Sec-Fetch-Mode': 'navigate',
-          'Sec-Fetch-Site': 'same-origin',
-          'Sec-Fetch-User': '?1',
-        },
-      ),
-    );
-  });
+    // Flags at end
+    if (insecure) {
+      buffer.write('-k ');
+    }
 
-  test('throw exception when parses wrong input', () async {
-    expect(() => Curl.parse('1f'), throwsException);
-  });
+    if (location) {
+      buffer.write('-L ');
+    }
 
-  test('tryParse return null when parses wrong input', () async {
-    expect(Curl.tryParse('1f'), null);
-  });
+    return buffer.toString().trim();
+  }
 
-  test('tryParse success', () async {
-    expect(
-      Curl.tryParse('curl -X GET https://api.apidash.dev -H "test: Agent"'),
-      Curl(method: 'GET', uri: apiUri, headers: {'test': 'Agent'}),
-    );
-  });
+  /// Builds the [ArgParser] for cURL command-line options.
+  static ArgParser _buildArgParser() {
+    final parser = ArgParser(allowTrailingOptions: true);
 
-  test('parses with common non-request flags without error', () {
-    const cmd = r"""curl \
-  --silent --compressed -o out.txt -i --globoff \
-  --url 'https://api.apidash.dev/echo' \
-  -H 'Accept: */*'""";
-    final curl = Curl.tryParse(cmd);
-    expect(curl, isNotNull);
-    expect(
-      curl,
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/echo'),
-        headers: {'Accept': '*/*'},
-      ),
-    );
-  });
+    // Request options
+    parser.addOption('url');
+    parser.addOption('request', abbr: 'X');
+    parser.addMultiOption('header', abbr: 'H', splitCommas: false);
 
-  test('parses with verbose, connect-timeout, retry, and output flags', () {
-    const cmd = r"""curl -v \
-  --connect-timeout 10 \
-  --retry 3 \
-  --output response.json \
-  --url 'https://api.apidash.dev/echo' \
-  -H 'Content-Type: application/json' \
-  --data '{"x":1}'""";
-    final curl = Curl.tryParse(cmd);
-    expect(curl, isNotNull);
-    expect(
-      curl,
-      Curl(
-        method: 'POST',
-        uri: Uri.parse('https://api.apidash.dev/echo'),
-        headers: {'Content-Type': 'application/json'},
-        data: '{"x":1}',
-      ),
-    );
-  });
+    // Data options
+    parser.addMultiOption('data', abbr: 'd', splitCommas: false);
+    parser.addMultiOption('data-raw', splitCommas: false);
+    parser.addMultiOption('data-binary', splitCommas: false);
+    parser.addMultiOption('data-urlencode', splitCommas: false);
 
-  test('merges multiple data flags and defaults to POST', () {
-    const cmd = r"""curl \
-  --url 'https://api.apidash.dev/submit' \
-  --data-urlencode 'a=hello world' \
-  --data-raw 'b=2' \
-  --data-binary 'c=3' \
-  -H 'Content-Type: application/x-www-form-urlencoded'""";
-    final curl = Curl.parse(cmd);
-    expect(
-      curl,
-      Curl(
-        method: 'POST',
-        uri: Uri.parse('https://api.apidash.dev/submit'),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        data: 'a=hello world&b=2&c=3',
-      ),
-    );
-  });
+    // Auth & identity
+    parser.addOption('cookie', abbr: 'b');
+    parser.addOption('cookie-jar', abbr: 'c');
+    parser.addOption('user', abbr: 'u');
+    parser.addOption('oauth2-bearer');
+    parser.addOption('referer', abbr: 'e');
+    parser.addOption('user-agent', abbr: 'A');
 
-  test('buildResponseFromParsed with cookie referer user-agent', () {
-    final curl = Curl.parse(
-      "curl -b 'a=1' -e 'https://ref.example' -A 'MyAgent' https://api.apidash.dev/hdr",
-    );
-    // Verify curl fields are captured
-    expect(curl.cookie, contains('a=1'));
-    expect(curl.userAgent, contains('MyAgent'));
-    expect(curl.referer, contains('ref.example'));
-  });
+    // Request flags
+    parser.addFlag('head', abbr: 'I');
+    parser.addMultiOption('form', abbr: 'F', splitCommas: false);
+    parser.addFlag('insecure', abbr: 'k');
+    parser.addFlag('location', abbr: 'L');
 
-  test('supports PATCH method', () {
-    const cmd = r"""curl -X PATCH \
-  'https://api.apidash.dev/resource/42' \
-  -H 'Content-Type: application/json' \
-  --data '{"status":"ok"}'""";
-    final curl = Curl.parse(cmd);
-    expect(
-      curl,
-      Curl(
-        method: 'PATCH',
-        uri: Uri.parse('https://api.apidash.dev/resource/42'),
-        headers: {'Content-Type': 'application/json'},
-        data: '{"status":"ok"}',
-      ),
-    );
-  });
+    // Common non-request flags (parsed and ignored)
+    parser.addFlag('silent', abbr: 's');
+    parser.addFlag('compressed');
+    parser.addOption('output', abbr: 'o');
+    parser.addFlag('include', abbr: 'i');
+    parser.addFlag('globoff');
+    parser.addFlag('verbose', abbr: 'v');
+    parser.addOption('connect-timeout');
+    parser.addOption('retry');
 
-  test('merges data flags in defined order', () {
-    const cmd = r"""curl \
-  --url 'https://api.apidash.dev/submit' \
-  --data-urlencode 'a=1' \
-  --data-raw 'b=2' \
-  --data-binary 'c=3' \
-  --data 'd=4'""";
-    final curl = Curl.parse(cmd);
-    expect(curl.data, 'a=1&b=2&c=3&d=4');
-    expect(curl.method, 'POST');
-  });
-
-  test('HEAD with data stays HEAD (no implicit POST)', () {
-    const cmd = r"""curl -I \
-  'https://api.apidash.dev/whatever' \
-  --data 'should_be_ignored_for_method'""";
-    final curl = Curl.parse(cmd);
-    expect(curl.method, 'HEAD');
-  });
-
-  test('user agent via -A populates userAgent field', () {
-    const cmd = r"""curl -A 'MyApp/1.0' \
-  'https://api.apidash.dev/ua'""";
-    final curl = Curl.parse(cmd);
-    expect(
-      curl,
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/ua'),
-        userAgent: 'MyApp/1.0',
-      ),
-    );
-  });
-
-  test('cookie via -b with filename is tolerated', () {
-    const cmd = r"""curl -b cookies.txt \
-  'https://api.apidash.dev/echo'""";
-    final curl = Curl.parse(cmd);
-    expect(
-      curl,
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/echo'),
-        cookie: 'cookies.txt',
-      ),
-    );
-  });
-
-  test('maps --oauth2-bearer to Authorization header if absent', () {
-    const cmd = r"""curl --url 'https://api.apidash.dev/secure' \
-  --oauth2-bearer 'tok_123'""";
-    final curl = Curl.parse(cmd);
-    expect(
-      curl,
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/secure'),
-        headers: {'Authorization': 'Bearer tok_123'},
-      ),
-    );
-  });
-
-  test('oauth2-bearer does not override existing Authorization', () {
-    const cmd = r"""curl \
-  --url 'https://api.apidash.dev/secure' \
-  -H 'Authorization: Bearer explicit' \
-  --oauth2-bearer 'ignored'""";
-    final curl = Curl.parse(cmd);
-    expect(
-      curl,
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/secure'),
-        headers: {'Authorization': 'Bearer explicit'},
-      ),
-    );
-  });
-
-  test('chooses first http(s) positional URL if --url missing', () {
-    const cmd = r"""curl foo bar \
-  'https://api.apidash.dev/echo' \
-  baz""";
-    final curl = Curl.parse(cmd);
-    expect(curl.uri, Uri.parse('https://api.apidash.dev/echo'));
-  });
-
-  test('tolerates cookie-jar without affecting request import', () {
-    const cmd = r"""curl --url 'https://api.apidash.dev/echo' \
-  -c cookies.txt -b 'a=1'""";
-    final curl = Curl.parse(cmd);
-    expect(
-      curl,
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/echo'),
-        cookie: 'a=1',
-      ),
-    );
-  });
-
-  test('ignores unknown long flags safely', () {
-    const cmd = r"""curl --unknown-flag foo \
-  --url 'https://api.apidash.dev/echo' \
-  --still-unknown=bar \
-  -H 'Accept: */*'""";
-    final curl = Curl.tryParse(cmd);
-    expect(
-      curl,
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/echo'),
-        headers: {'Accept': '*/*'},
-      ),
-    );
-  });
-
-  test('ignores unknown short flags safely', () {
-    const cmd = r"""curl -Z -Y \
-  'https://api.apidash.dev/echo' \
-  -H 'X-Test: 1'""";
-    final curl = Curl.tryParse(cmd);
-    expect(
-      curl,
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/echo'),
-        headers: {'X-Test': '1'},
-      ),
-    );
-  });
-
-  test('HEAD 1', () async {
-    expect(
-      Curl.parse(r"""curl -I 'https://api.apidash.dev'"""),
-      Curl(method: 'HEAD', uri: apiUri),
-    );
-  });
-
-  test('HEAD 2', () async {
-    expect(
-      Curl.parse(r"""curl --head 'https://api.apidash.dev'"""),
-      Curl(method: 'HEAD', uri: apiUri),
-    );
-  });
-
-  test('GET 1', () async {
-    expect(
-      Curl.parse(r"""curl --url 'https://api.apidash.dev'"""),
-      Curl(method: 'GET', uri: apiUri),
-    );
-  });
-
-  test('GET 2', () async {
-    expect(
-      Curl.parse(
-        r"""curl --url 'https://api.apidash.dev/country/data?code=US'""",
-      ),
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/country/data?code=US'),
-      ),
-    );
-  });
-
-  test('GET 3', () async {
-    expect(
-      Curl.parse(r"""curl 'https://api.apidash.dev/country/data?code=IND'"""),
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.apidash.dev/country/data?code=IND'),
-      ),
-    );
-  });
-
-  test('GET with GitHub API', () async {
-    expect(
-      Curl.parse(r"""curl --url 'https://api.github.com/repos/foss42/apidash' \
-  --header 'User-Agent: Test Agent'"""),
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.github.com/repos/foss42/apidash'),
-        headers: {"User-Agent": "Test Agent"},
-      ),
-    );
-  });
-
-  test('GET with GitHub API and raw parameter', () async {
-    expect(
-      Curl.parse(
-        r"""curl --url 'https://api.github.com/repos/foss42/apidash?raw=true' \
-  --header 'User-Agent: Test Agent'""",
-      ),
-      Curl(
-        method: 'GET',
-        uri: Uri.parse('https://api.github.com/repos/foss42/apidash?raw=true'),
-        headers: {"User-Agent": "Test Agent"},
-      ),
-    );
-  });
-
-  test('POST with text/plain content', () async {
-    expect(
-      Curl.parse(r"""curl --request POST \
-  --url 'https://api.apidash.dev/case/lower' \
-  --header 'Content-Type: text/plain' \
-  --data '{
-"text": "I LOVE Flutter"
-}'"""),
-      Curl(
-        method: 'POST',
-        uri: Uri.parse('https://api.apidash.dev/case/lower'),
-        headers: {"Content-Type": "text/plain"},
-        data: r"""{
-"text": "I LOVE Flutter"
-}""",
-      ),
-    );
-  });
-
-  test('POST with application/json content', () async {
-    expect(
-      Curl.parse(r"""curl --request POST \
-  --url 'https://api.apidash.dev/case/lower' \
-  --header 'Content-Type: application/json' \
-  --data '{
-"text": "I LOVE Flutter",
-"flag": null,
-"male": true,
-"female": false,
-"no": 1.2,
-"arr": ["null", "true", "false", null]
-}'"""),
-      Curl(
-        method: 'POST',
-        uri: Uri.parse('https://api.apidash.dev/case/lower'),
-        headers: {"Content-Type": "application/json"},
-        data: r"""{
-"text": "I LOVE Flutter",
-"flag": null,
-"male": true,
-"female": false,
-"no": 1.2,
-"arr": ["null", "true", "false", null]
-}""",
-      ),
-    );
-  });
+    return parser;
+  }
 }
