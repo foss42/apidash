@@ -1,5 +1,7 @@
+
 import 'package:args/args.dart';
 import 'package:seed/seed.dart';
+
 import '../utils/string.dart';
 
 part 'curl.freezed.dart';
@@ -85,7 +87,7 @@ abstract class Curl with _$Curl {
     }
   }
 
-  /// Parse [curlString] as a [Curl] class instance.
+  /// Parses [curlString] as a [Curl] class instance.
   ///
   /// Example:
   /// ```dart
@@ -99,14 +101,11 @@ abstract class Curl with _$Curl {
 
     final parser = _buildArgParser();
 
-    final tokens =
-        splitAsCommandLineArgs(curlString.replaceFirst('curl ', ''));
+    final tokens = splitAsCommandLineArgs(
+      curlString.replaceFirst('curl ', ''),
+    );
 
-    // Filter out unrecognized options before parsing.
-    //
-    // When a recognized option takes a separate value, preserve the next
-    // token even if it starts with '-'. That token may be the option's value,
-    // rather than another command-line option.
+    // Collect recognized long options and short-option abbreviations.
     final recognizedOptions = parser.options.keys.toSet();
 
     final optionsByAbbr = {
@@ -116,46 +115,121 @@ abstract class Curl with _$Curl {
 
     final recognizedAbbrs = optionsByAbbr.keys.toSet();
 
+    // Expand attached short options and combined short flags.
+    //
+    // Examples:
+    // -XDELETE -> -X, DELETE
+    // -HAccept:application/json -> -H, Accept:application/json
+    // -sL -> -s, -L
+    // -sSL -> -s, -L (unknown S is ignored)
+    final expandedTokens = <String>[];
+
+    for (final token in tokens) {
+      // Long options and positional arguments do not need expansion.
+      if (!token.startsWith('-') ||
+          token == '-' ||
+          token.startsWith('--')) {
+        expandedTokens.add(token);
+        continue;
+      }
+
+      var index = 1;
+      var recognizedAny = false;
+
+      while (index < token.length) {
+        final abbreviation = '-${token[index]}';
+        final option = optionsByAbbr[abbreviation];
+
+        // Ignore unknown characters in a short-option group.
+        if (option == null) {
+          index++;
+          continue;
+        }
+
+        recognizedAny = true;
+        expandedTokens.add(abbreviation);
+
+        // A value-taking option consumes the rest of this token as
+        // its attached value.
+        //
+        // For example:
+        // -XDELETE -> -X, DELETE
+        // -d'{"a":1}' -> -d, '{"a":1}'
+        if (!option.isFlag) {
+          final attachedValue = token.substring(index + 1);
+
+          if (attachedValue.isNotEmpty) {
+            expandedTokens.add(attachedValue);
+          }
+
+          break;
+        }
+
+        // A boolean flag has no attached value, so continue checking
+        // the remaining characters.
+        index++;
+      }
+
+      // Preserve completely unknown short-option tokens here.
+      // They will be removed by the filtering step below.
+      if (!recognizedAny) {
+        expandedTokens.add(token);
+      }
+    }
+
+    // Filter out unrecognized options before passing tokens to ArgParser.
+    //
+    // When a recognized option requires a separate value, preserve the
+    // following token even when it starts with '-'.
     final filteredTokens = <String>[];
 
-    for (var i = 0; i < tokens.length; i++) {
-      final token = tokens[i];
-
+    bool takesSeparateValue(String token) {
       if (token.startsWith('--')) {
         final name = token.substring(2).split('=').first;
         final option = parser.options[name];
+
+        return option != null &&
+            !option.isFlag &&
+            !token.contains('=');
+      }
+
+      final option = optionsByAbbr[token];
+
+      return option != null && !option.isFlag;
+    }
+
+    for (var i = 0; i < expandedTokens.length; i++) {
+      final token = expandedTokens[i];
+
+      if (token.startsWith('--')) {
+        final name = token.substring(2).split('=').first;
 
         if (recognizedOptions.contains(name)) {
           filteredTokens.add(token);
 
           // Preserve the next token for options that take a separate value.
-          // Do not consume another token when the value is inline:
+          // Do not consume another token for inline values such as:
           // --data=value
-          if (option != null &&
-              !option.isFlag &&
-              !token.contains('=') &&
-              i + 1 < tokens.length) {
-            filteredTokens.add(tokens[++i]);
+          if (takesSeparateValue(token) &&
+              i + 1 < expandedTokens.length) {
+            filteredTokens.add(expandedTokens[++i]);
           }
-        } else {
-          // Ignore unknown long options.
-          continue;
         }
-      } else if (token.startsWith('-') && token != '-') {
-        final option = optionsByAbbr[token];
 
+        // Unknown long options are ignored.
+      } else if (token.startsWith('-') && token != '-') {
         if (recognizedAbbrs.contains(token)) {
           filteredTokens.add(token);
 
-          // Preserve the next token for short options that take a value.
-          // For example: -d '-1'
-          if (option != null && !option.isFlag && i + 1 < tokens.length) {
-            filteredTokens.add(tokens[++i]);
+          // Preserve the next token even if it starts with '-'.
+          // Example: -d '-1'
+          if (takesSeparateValue(token) &&
+              i + 1 < expandedTokens.length) {
+            filteredTokens.add(expandedTokens[++i]);
           }
-        } else {
-          // Ignore unknown short options.
-          continue;
         }
+
+        // Unknown short options are ignored.
       } else {
         // Positional argument, likely a URL or an option value.
         filteredTokens.add(token);
@@ -243,7 +317,8 @@ abstract class Curl with _$Curl {
 
         final lower = s.toLowerCase();
 
-        if (lower.startsWith('http://') || lower.startsWith('https://')) {
+        if (lower.startsWith('http://') ||
+            lower.startsWith('https://')) {
           firstUrlLike = s;
           break;
         }
@@ -266,9 +341,14 @@ abstract class Curl with _$Curl {
     // Data (preserve order)
     final dataPieces = <String>[];
 
-    void addDataList(Object? v) {
-      if (v is List<String>) dataPieces.addAll(v);
-      if (v is String) dataPieces.add(v);
+    void addDataList(Object? value) {
+      if (value is List<String>) {
+        dataPieces.addAll(value);
+      }
+
+      if (value is String) {
+        dataPieces.add(value);
+      }
     }
 
     addDataList(result['data-urlencode']);
@@ -276,7 +356,8 @@ abstract class Curl with _$Curl {
     addDataList(result['data-binary']);
     addDataList(result['data']);
 
-    final String? data = dataPieces.isNotEmpty ? dataPieces.join('&') : null;
+    final String? data =
+        dataPieces.isNotEmpty ? dataPieces.join('&') : null;
 
     final String? cookie = result['cookie'];
     final String? user = result['user'];
@@ -293,14 +374,14 @@ abstract class Curl with _$Curl {
       headers ??= <String, String>{};
 
       final hasAuthHeader =
-          headers.keys.any((k) => k.toLowerCase() == 'authorization');
+          headers.keys.any((key) => key.toLowerCase() == 'authorization');
 
       if (!hasAuthHeader) {
         headers['Authorization'] = 'Bearer $oauth2Bearer';
       }
     }
 
-    // Default method to POST if body/form present and no explicit method.
+    // Default method to POST if body/form is present and no explicit method.
     if ((data != null || form) &&
         result['request'] == null &&
         !result['head']) {
@@ -339,8 +420,8 @@ abstract class Curl with _$Curl {
     // URL
     buffer.write('"${Uri.encodeFull(uri.toString())}" ');
 
-    void appendCont(String seg) {
-      buffer.write('\\\\\n $seg ');
+    void appendCont(String segment) {
+      buffer.write('\\\\\n $segment ');
     }
 
     // Headers
@@ -348,14 +429,14 @@ abstract class Curl with _$Curl {
       appendCont('-H "$key: $value"');
     });
 
-    // Form entries after headers
+    // Form entries after headers/form
     if (form) {
       for (final formEntry in formData!) {
-        final seg = formEntry.type == FormDataType.file
+        final segment = formEntry.type == FormDataType.file
             ? '-F "${formEntry.name}=@${formEntry.value}"'
             : '-F "${formEntry.name}=${formEntry.value}"';
 
-        appendCont(seg);
+        appendCont(segment);
       }
     }
 
@@ -364,7 +445,7 @@ abstract class Curl with _$Curl {
       appendCont("-d '$data'");
     }
 
-    // Cookie / user / referer / UA
+    // Cookie / user / referer / User-Agent
     if (cookie?.isNotEmpty == true) {
       appendCont("-b '$cookie'");
     }
