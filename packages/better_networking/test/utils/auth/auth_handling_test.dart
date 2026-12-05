@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:better_networking/better_networking.dart';
+import 'package:crypto/crypto.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -493,6 +496,110 @@ void main() {
                 ),
               ),
             ),
+          );
+        },
+      );
+    });
+
+    group('OAuth1 signed query parameters', () {
+      const consumerSecret = 'consumer-secret';
+      const oauth1Auth = AuthModel(
+        type: APIAuthType.oauth1,
+        oauth1: AuthOAuth1Model(
+          consumerKey: 'consumer-key',
+          consumerSecret: consumerSecret,
+          signatureMethod: OAuth1SignatureMethod.hmacSha1,
+        ),
+      );
+
+      // Independent RFC 5849 section 3.4.1 implementation for the expected value.
+      String enc(String v) => Uri.encodeComponent(v)
+          .replaceAll('!', '%21')
+          .replaceAll('*', '%2A')
+          .replaceAll("'", '%27')
+          .replaceAll('(', '%28')
+          .replaceAll(')', '%29');
+
+      Map<String, String> parseHeader(String header) {
+        final matches = RegExp(r'(\w+)="([^"]*)"').allMatches(header);
+        return {
+          for (final m in matches)
+            m.group(1)!: Uri.decodeComponent(m.group(2)!),
+        };
+      }
+
+      String expectedSignature(
+        Map<String, String> oauth,
+        String baseUri,
+        List<(String, String)> query,
+      ) {
+        final pairs =
+            <(String, String)>[
+              for (final e in oauth.entries)
+                if (e.key != 'oauth_signature') (enc(e.key), enc(e.value)),
+              for (final q in query) (enc(q.$1), enc(q.$2)),
+            ]..sort((a, b) {
+              final c = a.$1.compareTo(b.$1);
+              return c != 0 ? c : a.$2.compareTo(b.$2);
+            });
+        final params = pairs.map((p) => '${p.$1}=${p.$2}').join('&');
+        final base = 'GET&${enc(baseUri)}&${enc(params)}';
+        final digest = Hmac(
+          sha1,
+          utf8.encode('${enc(consumerSecret)}&'),
+        ).convert(utf8.encode(base));
+        return base64Encode(digest.bytes);
+      }
+
+      Future<Map<String, String>> signedHeader(HttpRequestModel model) async {
+        final result = await handleAuth(model, oauth1Auth);
+        final header = result.headers!.firstWhere(
+          (h) => h.name == 'Authorization',
+        );
+        return parseHeader(header.value);
+      }
+
+      test(
+        'given handleAuth when OAuth1 is used with enabled Params-tab rows then they should be signed',
+        () async {
+          const model = HttpRequestModel(
+            method: HTTPVerb.get,
+            url: 'https://api.apidash.dev/search?q=dash',
+            params: [
+              NameValueModel(name: 'page', value: '2'),
+              NameValueModel(name: 'skipped', value: 'x'),
+            ],
+            isParamEnabledList: [true, false],
+          );
+
+          final oauth = await signedHeader(model);
+
+          expect(
+            oauth['oauth_signature'],
+            expectedSignature(oauth, 'https://api.apidash.dev/search', [
+              ('q', 'dash'),
+              ('page', '2'),
+            ]),
+          );
+        },
+      );
+
+      test(
+        'given handleAuth when OAuth1 is used with a repeated URL query key then every value should be signed',
+        () async {
+          const model = HttpRequestModel(
+            method: HTTPVerb.get,
+            url: 'https://api.apidash.dev/items?tag=b&tag=a',
+          );
+
+          final oauth = await signedHeader(model);
+
+          expect(
+            oauth['oauth_signature'],
+            expectedSignature(oauth, 'https://api.apidash.dev/items', [
+              ('tag', 'b'),
+              ('tag', 'a'),
+            ]),
           );
         },
       );

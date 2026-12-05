@@ -43,10 +43,11 @@ String generateOAuth1AuthHeader(
   // Create signature base string and signing key
   final method = request.method.name.toUpperCase();
   // Normalise the URL exactly like the request itself will be (default scheme,
-  // localhost / IP handling) so the signed base URI matches what is sent.
+  // localhost / IP handling) and merge the enabled Params-tab rows, so the
+  // signed URI and query parameters match what is sent.
   final (uri, uriError) = getValidRequestUri(
     request.url,
-    null,
+    request.enabledParams,
     defaultUriScheme: defaultUriScheme,
   );
   if (uri == null) {
@@ -104,30 +105,34 @@ String _createSignatureBaseString(
   Uri uri,
   Map<String, String> parameters,
 ) {
-  // 1. Percent encode every key and value that will be signed
-  final Map<String, String> encodedParams = <String, String>{};
+  // 1. Percent encode every key and value that will be signed. Every
+  // occurrence of a repeated query key is signed (RFC 5849 section
+  // 3.4.1.3.1), so keep a list of pairs rather than a map.
+  final List<(String, String)> encodedParams = <(String, String)>[];
 
-  // Encode OAuth parameters
+  // Encode OAuth parameters ('realm' is not included in the signature)
   parameters.forEach((String k, String v) {
-    encodedParams[_encodeParam(k)] = _encodeParam(v);
+    if (k != 'realm') {
+      encodedParams.add((_encodeParam(k), _encodeParam(v)));
+    }
   });
 
-  // Add and encode query parameters from the URI
-  uri.queryParameters.forEach((String k, String v) {
-    encodedParams[_encodeParam(k)] = _encodeParam(v);
+  // Add and encode every query parameter from the URI
+  uri.queryParametersAll.forEach((String k, List<String> values) {
+    for (final String v in values) {
+      encodedParams.add((_encodeParam(k), _encodeParam(v)));
+    }
   });
 
-  // Remove 'realm' parameter if present (not included in signature)
-  encodedParams.remove('realm');
-
-  // 2. Sort the list of parameters alphabetically by encoded key
-  final List<String> sortedEncodedKeys = encodedParams.keys.toList()..sort();
+  // 2. Sort by encoded key, then by encoded value for equal keys
+  encodedParams.sort(((String, String) a, (String, String) b) {
+    final int byKey = a.$1.compareTo(b.$1);
+    return byKey != 0 ? byKey : a.$2.compareTo(b.$2);
+  });
 
   // 3-7. Create parameter string
-  final String baseParams = sortedEncodedKeys
-      .map((String k) {
-        return '$k=${encodedParams[k]}';
-      })
+  final String baseParams = encodedParams
+      .map(((String, String) p) => '${p.$1}=${p.$2}')
       .join('&');
 
   // Create base URI (origin + path)
