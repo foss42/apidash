@@ -75,23 +75,12 @@ Future<(HttpResponse?, Duration?, String?)> sendHttpRequestV1(
             }
           }
           if (isMultiPartRequest) {
-            var multiPartRequest = http.MultipartRequest(
-              authenticatedRequestModel.method.name.toUpperCase(),
-              requestUrl,
+            final multiPartRequest = await prepareMultipartRequest(
+              url: requestUrl,
+              method: authenticatedRequestModel.method.name.toUpperCase(),
+              headers: headers,
+              formDataList: authenticatedRequestModel.formDataList,
             );
-            multiPartRequest.headers.addAll(headers);
-            for (var formData in authenticatedRequestModel.formDataList) {
-              if (formData.type == FormDataType.text) {
-                multiPartRequest.fields.addAll({formData.name: formData.value});
-              } else {
-                multiPartRequest.files.add(
-                  await http.MultipartFile.fromPath(
-                    formData.name,
-                    formData.value,
-                  ),
-                );
-              }
-            }
             http.StreamedResponse multiPartResponse = await client.send(
               multiPartRequest,
             );
@@ -196,8 +185,8 @@ http.Request prepareHttpRequest({
 
   if (body != null) {
     request.body = body;
-    headers[HttpHeaders.contentLengthHeader] =
-        request.bodyBytes.length.toString();
+    headers[HttpHeaders.contentLengthHeader] = request.bodyBytes.length
+        .toString();
   }
 
   // When overriding, set content-type after body to preserve
@@ -207,6 +196,36 @@ http.Request prepareHttpRequest({
   }
 
   request.headers.addAll(headers);
+  return request;
+}
+
+/// Builds a multipart HTTP request while preserving repeated text field names.
+///
+/// Keeps the first occurrence of each text field name in [http.MultipartRequest.fields]
+/// and appends subsequent occurrences as filename-less [http.MultipartFile.fromString]
+/// parts so duplicate keys are not overwritten.
+Future<http.MultipartRequest> prepareMultipartRequest({
+  required Uri url,
+  required String method,
+  required Map<String, String> headers,
+  required List<FormDataModel> formDataList,
+}) async {
+  final request = http.MultipartRequest(method, url)..headers.addAll(headers);
+  for (final formData in formDataList) {
+    if (formData.type == FormDataType.text) {
+      if (!request.fields.containsKey(formData.name)) {
+        request.fields[formData.name] = formData.value;
+      } else {
+        request.files.add(
+          http.MultipartFile.fromString(formData.name, formData.value),
+        );
+      }
+    } else {
+      request.files.add(
+        await http.MultipartFile.fromPath(formData.name, formData.value),
+      );
+    }
+  }
   return request;
 }
 
@@ -357,19 +376,12 @@ Future<http.StreamedResponse> makeStreamedRequest({
   //----------------- Request Creation ---------------------
   //Handling HTTP Multipart Requests
   if (apiType == APIType.rest && isMultipart && hasBody) {
-    final multipart = http.MultipartRequest(
-      requestModel.method.name.toUpperCase(),
-      uri,
-    )..headers.addAll(headers);
-    for (final data in requestModel.formDataList) {
-      if (data.type == FormDataType.text) {
-        multipart.fields[data.name] = data.value;
-      } else {
-        multipart.files.add(
-          await http.MultipartFile.fromPath(data.name, data.value),
-        );
-      }
-    }
+    final multipart = await prepareMultipartRequest(
+      url: uri,
+      method: requestModel.method.name.toUpperCase(),
+      headers: headers,
+      formDataList: requestModel.formDataList,
+    );
     streamedResponse = await client.send(multipart);
   } else if (apiType == APIType.graphql) {
     // Handling GraphQL Requests
