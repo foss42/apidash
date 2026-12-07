@@ -52,6 +52,18 @@ class RequestApplyService {
         .map((e) => NameValueModel(name: e.key, value: e.value.toString()))
         .toList();
 
+    final paramsMap = (payload['params'] as List?)?.cast<dynamic>() ?? [];
+    final params = paramsMap
+        .whereType<Map>()
+        .map(
+          (e) => NameValueModel(
+            name: (e['name'] as String?) ?? '',
+            value: e['value'],
+          ),
+        )
+        .toList();
+    final isParamEnabledList = List<bool>.filled(params.length, true);
+
     final body = payload['body'] as String?;
     final formFlag = payload['form'] == true;
     final formDataListRaw = (payload['formData'] as List?)?.cast<dynamic>();
@@ -105,8 +117,8 @@ class RequestApplyService {
         body: body,
         bodyContentType: bodyContentType,
         formData: formData.isEmpty ? null : formData,
-        params: const [],
-        isParamEnabledList: const [],
+        params: params,
+        isParamEnabledList: isParamEnabledList,
       );
       return const ApplyResult(
         systemMessage: 'Applied cURL to the selected request.',
@@ -118,6 +130,8 @@ class RequestApplyService {
         url: withEnvUrl,
         headers: headers,
         isHeaderEnabledList: List<bool>.filled(headers.length, true),
+        params: params,
+        isParamEnabledList: isParamEnabledList,
         body: body,
         bodyContentType: bodyContentType,
         formData: formData.isEmpty ? null : formData,

@@ -22,6 +22,10 @@ void main() {
           'method': 'POST',
           'url': 'https://api.apidash.dev/users',
           'headers': {'Content-Type': 'application/json'},
+          'params': [
+            {'name': 'page', 'value': '2'},
+            {'name': 'limit', 'value': '10'},
+          ],
           'body': '{"x":1}',
         },
         target: 'apply_to_selected',
@@ -47,6 +51,8 @@ void main() {
                 'headers': headers,
                 'body': body,
                 'bodyContentType': bodyContentType,
+                'params': params,
+                'isParamEnabledList': isParamEnabledList,
               };
             },
         addNewRequest: (model, {name}) => newModel = model,
@@ -55,6 +61,12 @@ void main() {
       expect(result!.systemMessage, contains('Applied cURL'));
       expect(lastUpdate!['method'], HTTPVerb.post);
       expect(lastUpdate!['url'], contains('{{BASE_URL_')); // substituted
+      expect(lastUpdate!['params'], hasLength(2));
+      expect(lastUpdate!['params'][0].name, 'page');
+      expect(lastUpdate!['params'][0].value, '2');
+      expect(lastUpdate!['params'][1].name, 'limit');
+      expect(lastUpdate!['params'][1].value, '10');
+      expect(lastUpdate!['isParamEnabledList'], [true, true]);
     });
 
     test('apply to new builds HttpRequestModel', () async {
@@ -63,6 +75,10 @@ void main() {
           'method': 'GET',
           'url': 'https://api.apidash.dev/items?size=2',
           'headers': {'Accept': 'application/json'},
+          'params': [
+            {'name': 'page', 'value': '2'},
+            {'name': 'limit', 'value': '10'},
+          ],
           'body': null,
         },
         target: 'apply_to_new',
@@ -87,6 +103,12 @@ void main() {
       expect(result!.systemMessage, contains('Created a new request'));
       expect(newModel, isNotNull);
       expect(newModel!.url, contains('{{BASE_URL_'));
+      expect(newModel!.params, hasLength(2));
+      expect(newModel!.params![0].name, 'page');
+      expect(newModel!.params![0].value, '2');
+      expect(newModel!.params![1].name, 'limit');
+      expect(newModel!.params![1].value, '10');
+      expect(newModel!.isParamEnabledList, [true, true]);
     });
 
     test('apply_to_new with formData mapping & fallback type', () async {
