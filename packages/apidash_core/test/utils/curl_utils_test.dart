@@ -253,6 +253,30 @@ void main() {
       );
     });
 
+    test('Repeated query parameters should all be preserved', () {
+      final curl = Curl(
+        method: 'GET',
+        uri: Uri.parse(
+          'https://api.github.com/issues?labels=bug&labels=urgent&labels=ui',
+        ),
+      );
+
+      final result = convertCurlToHttpRequestModel(curl);
+
+      expect(result.url, 'https://api.github.com/issues');
+      expect(result.params?.length, 3);
+      expect(result.params?.map((p) => p.name).toList(), [
+        'labels',
+        'labels',
+        'labels',
+      ]);
+      expect(result.params?.map((p) => p.value).toList(), [
+        'bug',
+        'urgent',
+        'ui',
+      ]);
+    });
+
     test('POST request with body should include data', () {
       final curl = Curl(
         method: 'POST',
