@@ -27,11 +27,14 @@ class ChatViewmodel extends StateNotifier<ChatState> {
   final Ref _ref;
 
   ChatRemoteRepository get _repo => _ref.read(chatRepositoryProvider);
+  // On the History page (nav rail index 2) DashBot acts on the selected
+  // history entry instead of the editor selection.
+  bool get _isActingOnHistoryEntry =>
+      _ref.read(navRailIndexStateProvider) == 2 &&
+      _ref.read(selectedHistoryRequestModelProvider) != null;
   RequestModel? get _currentRequest {
-    // On the History page (nav rail index 2) DashBot acts on the selected
-    // history entry instead of the editor selection.
     final history = _ref.read(selectedHistoryRequestModelProvider);
-    if (_ref.read(navRailIndexStateProvider) == 2 && history != null) {
+    if (_isActingOnHistoryEntry && history != null) {
       return getRequestModelFromHistoryModel(history);
     }
     return _ref.read(selectedRequestModelProvider);
@@ -130,9 +133,12 @@ class ChatViewmodel extends StateNotifier<ChatState> {
     }
 
     final promptBuilder = _ref.read(promptBuilderProvider);
-    // Prepare a substituted copy of current request for prompt context
+    // Prepare a substituted copy of current request for prompt context.
+    // A history entry already stores its env-substituted request, so only the
+    // editor selection needs substituting.
     final currentReq = _currentRequest;
-    final substitutedReq = (currentReq?.httpRequestModel != null)
+    final substitutedReq =
+        (!_isActingOnHistoryEntry && currentReq?.httpRequestModel != null)
         ? currentReq!.copyWith(
             httpRequestModel: _currentSubstitutedHttpRequestModel?.copyWith(),
           )
