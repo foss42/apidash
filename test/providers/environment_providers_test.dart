@@ -401,5 +401,23 @@ void main() {
         });
       },
     );
+
+    test(
+      'returns empty lists when active or Global environment is missing from state',
+      () async {
+        final container = createContainer();
+        final notifier = await createInitializedNotifier(container);
+
+        notifier.removeEnvironment(kGlobalEnvironmentId);
+        container.read(activeEnvironmentIdStateProvider.notifier).state =
+            'missing-env-id';
+
+        expect(container.read(activeEnvironmentModelProvider), isNull);
+        expect(container.read(availableEnvironmentVariablesStateProvider), {
+          'missing-env-id': const <EnvironmentVariableModel>[],
+          kGlobalEnvironmentId: const <EnvironmentVariableModel>[],
+        });
+      },
+    );
   });
 }
