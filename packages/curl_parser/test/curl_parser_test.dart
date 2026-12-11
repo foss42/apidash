@@ -127,6 +127,17 @@ void main() {
     },
   );
 
+  test('preserves a mixed-case Content-Type header with form data', () {
+    const curl =
+        "curl -F 'token=john' "
+        "-H 'CoNtEnT-TyPe: multipart/form-data; boundary=example' "
+        "https://api.apidash.dev/io/form";
+
+    expect(Curl.parse(curl).headers, {
+      'CoNtEnT-TyPe': 'multipart/form-data; boundary=example',
+    });
+  });
+
   test('parse POST request with x-www-form-urlencoded', () {
     const curl = r'''curl -X 'POST' \
   'https://api.apidash.dev/io/form' \
