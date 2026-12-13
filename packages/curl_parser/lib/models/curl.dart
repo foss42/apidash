@@ -181,8 +181,9 @@ abstract class Curl with _$Curl {
         formData.add(model);
       }
       headers ??= <String, String>{};
-      if (!(headers.containsKey(kHeaderContentType) ||
-          headers.containsKey(kHeaderContentType.toLowerCase()))) {
+      if (!headers.keys.any(
+        (key) => key.toLowerCase() == kHeaderContentType.toLowerCase(),
+      )) {
         headers[kHeaderContentType] = 'multipart/form-data';
       }
     }
