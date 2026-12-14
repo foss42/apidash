@@ -14,7 +14,7 @@ Use this page when you're working with a gRPC server: microservices, internal AP
 
 The fastest, most reliable way to see gRPC working end to end is the **API Dash gRPC test rig**. It's a small local server that exercises every gRPC feature, so nothing depends on a flaky public endpoint.
 
-1. Clone the [`foss42/api`](https://github.com/foss42/api) repo and start the rig from its `grpc/` folder:
+1. Clone the [`foss42/api`](https://github.com/foss42/api) repo and start the rig from the repository root:
    ```
    docker compose -f grpc/docker-compose.yml up --build
    ```
