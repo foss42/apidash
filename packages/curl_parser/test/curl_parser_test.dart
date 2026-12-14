@@ -319,9 +319,46 @@ void main() {
         method: 'POST',
         uri: Uri.parse('https://api.apidash.dev/submit'),
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        data: 'a=hello world&b=2&c=3',
+        data: 'a=hello+world&b=2&c=3',
       ),
     );
+  });
+
+  test('URL-encodes --data-urlencode values like cURL', () {
+    // Expected bodies were recorded from cURL 8.17.0.
+    const cases = {
+      'q=a&b=c': 'q=a%26b%3Dc',
+      'name=100% sure+1': 'name=100%25+sure%2B1',
+      '=a b&c': 'a+b%26c',
+      'a b&c': 'a+b%26c',
+      "q=!*'()~-._é": 'q=%21%2A%27%28%29~-._%C3%A9',
+      'q=': 'q=',
+    };
+
+    cases.forEach((input, expected) {
+      final curl = Curl.parse(
+        'curl --data-urlencode "$input" https://api.apidash.dev/submit',
+      );
+      expect(curl.data, expected, reason: input);
+    });
+  });
+
+  test('keeps --data-urlencode file references unchanged', () {
+    for (final input in ['@data.txt', 'name@data.txt']) {
+      final curl = Curl.parse(
+        "curl --data-urlencode '$input' https://api.apidash.dev/submit",
+      );
+      expect(curl.data, input);
+    }
+  });
+
+  test('does not URL-encode other data flags', () {
+    for (final flag in ['-d', '--data', '--data-raw', '--data-binary']) {
+      final curl = Curl.parse(
+        "curl $flag 'q=a b&c=d' https://api.apidash.dev/submit",
+      );
+      expect(curl.data, 'q=a b&c=d', reason: flag);
+    }
   });
 
   test('buildResponseFromParsed with cookie referer user-agent', () {
