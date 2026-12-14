@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:apidash_core/apidash_core.dart';
 import 'package:code_builder/code_builder.dart';
 import 'package:pub_semver/pub_semver.dart';
@@ -14,9 +15,10 @@ class DartDioCodeGen {
         url: requestModel.url,
         method: requestModel.method,
         queryParams: requestModel.enabledParamsMap,
-        headers: requestModel.enabledHeadersMap,
+        headers: {...requestModel.enabledHeadersMap},
         body: requestModel.body,
         contentType: requestModel.bodyContentType,
+        hasContentTypeHeader: requestModel.hasContentTypeHeader,
         formData: requestModel.formDataMapList,
       );
       return next;
@@ -32,6 +34,7 @@ class DartDioCodeGen {
     required Map<String, String> headers,
     required String? body,
     required ContentType contentType,
+    required bool hasContentTypeHeader,
     required List<Map<String, dynamic>> formData,
   }) {
     final sbf = StringBuffer();
@@ -44,6 +47,13 @@ class DartDioCodeGen {
       queryParamExp = declareFinal('queryParams').assign(
         literalMap(queryParams.map((key, value) => MapEntry(key, value))),
       );
+    }
+    if (contentType == ContentType.text &&
+        kMethodsWithBody.contains(method) &&
+        (body?.isNotEmpty ?? false) &&
+        !hasContentTypeHeader) {
+      headers.putIfAbsent(
+          HttpHeaders.contentTypeHeader, () => contentType.header);
     }
     Expression? headerExp;
     if (headers.isNotEmpty) {
@@ -74,7 +84,7 @@ class DartDioCodeGen {
         contentType == ContentType.formdata)) {
       final strContent = CodeExpression(Code('r\'\'\'$body\'\'\''));
       switch (contentType) {
-        // dio doesn't need pass `content-type` header when body is json or plain text
+        // dio sends `application/json` by default, so json needs no `content-type` header
         case ContentType.json:
           final convertImport = Directive.import('dart:convert', as: 'convert');
           sbf.writeln(convertImport.accept(emitter));
