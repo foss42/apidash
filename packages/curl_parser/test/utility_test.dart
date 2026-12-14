@@ -92,6 +92,25 @@ void main() {
     );
   }, timeout: defaultTimeout);
 
+  test('preserves plus signs inside quoted values', () async {
+    expect(
+      splitAsCommandLineArgs(r"""--request POST \
+  --url 'https://api.apidash.dev/echo' \
+  --header "X-Expression: 1 + 2" \
+  --data '{"expression": "1 + 2"}'"""),
+      [
+        '--request',
+        'POST',
+        '--url',
+        'https://api.apidash.dev/echo',
+        '--header',
+        'X-Expression: 1 + 2',
+        '--data',
+        '{"expression": "1 + 2"}',
+      ],
+    );
+  }, timeout: defaultTimeout);
+
   test('split handles CRLF and backslash-newline', () async {
     final args = splitAsCommandLineArgs(
       "--request GET \\\r\n  --url 'https://api.apidash.dev/echo' \\\n+  \n  --header 'A: 1' ",
