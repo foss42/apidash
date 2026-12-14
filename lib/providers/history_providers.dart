@@ -8,11 +8,15 @@ final selectedHistoryIdStateProvider = StateProvider<String?>((ref) => null);
 
 final selectedRequestGroupIdStateProvider = StateProvider<String?>((ref) {
   final selectedHistoryId = ref.watch(selectedHistoryIdStateProvider);
-  final historyMetaState = ref.read(historyMetaStateNotifier);
+  final historyMetaState = ref.watch(historyMetaStateNotifier);
   if (selectedHistoryId == null) {
     return null;
   }
-  return getHistoryRequestKey(historyMetaState![selectedHistoryId]!);
+  final selectedMeta = historyMetaState?[selectedHistoryId];
+  if (selectedMeta == null) {
+    return null;
+  }
+  return getHistoryRequestKey(selectedMeta);
 });
 
 final selectedHistoryRequestModelProvider = StateProvider<HistoryRequestModel?>(
@@ -85,10 +89,7 @@ class HistoryMetaStateNotifier
   void addHistoryRequest(HistoryRequestModel model) async {
     final id = model.historyId;
     state = {...state ?? {}, id: model.metaData};
-    final List<String> updatedHistoryKeys = state == null
-        ? [id]
-        : [...state!.keys, id];
-    hiveHandler.setHistoryIds(updatedHistoryKeys);
+    hiveHandler.setHistoryIds(state!.keys.toList());
     hiveHandler.setHistoryMeta(id, model.metaData.toJson());
     await hiveHandler.setHistoryRequest(id, model.toJson());
     await loadHistoryRequest(id);
@@ -96,10 +97,10 @@ class HistoryMetaStateNotifier
 
   void editHistoryRequest(HistoryRequestModel model) async {
     final id = model.historyId;
+    final isNewKey = !(state?.containsKey(id) ?? false);
     state = {...state ?? {}, id: model.metaData};
-    final existingKeys = state?.keys.toList() ?? [];
-    if (!existingKeys.contains(id)) {
-      hiveHandler.setHistoryIds([...existingKeys, id]);
+    if (isNewKey) {
+      hiveHandler.setHistoryIds(state!.keys.toList());
     }
     hiveHandler.setHistoryMeta(id, model.metaData.toJson());
     await hiveHandler.setHistoryRequest(id, model.toJson());
