@@ -588,6 +588,53 @@ void main() async {
       );
     });
 
+    test('POST text body ignores a disabled Content-Type header', () {
+      const expectedCode = r"""import 'package:dio/dio.dart' as dio;
+
+void main() async {
+  try {
+    final headers = {'content-type': 'text/plain'};
+    final data = r'''id,name
+1,ann''';
+    final response = await dio.Dio().post(
+      'https://api.apidash.dev/case/lower',
+      options: dio.Options(headers: headers),
+      data: data,
+    );
+    print(response.statusCode);
+    print(response.data);
+  } on dio.DioException catch (e, s) {
+    print(e.response?.statusCode);
+    print(e.response?.data);
+    print(s);
+  } catch (e, s) {
+    print(e);
+    print(s);
+  }
+}
+""";
+      expect(
+        codeGen.getCode(
+          CodegenLanguage.dartDio,
+          const RequestModel(
+            id: 'post-text-disabled-content-type',
+            httpRequestModel: HttpRequestModel(
+              method: HTTPVerb.post,
+              url: 'https://api.apidash.dev/case/lower',
+              headers: [
+                NameValueModel(name: 'Content-Type', value: 'text/csv'),
+              ],
+              isHeaderEnabledList: [false],
+              bodyContentType: ContentType.text,
+              body: 'id,name\n1,ann',
+            ),
+          ),
+          SupportedUriSchemes.https,
+        ),
+        expectedCode,
+      );
+    });
+
     test('POST 2', () {
       const expectedCode = r"""import 'package:dio/dio.dart' as dio;
 import 'dart:convert' as convert;
