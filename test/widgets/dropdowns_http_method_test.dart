@@ -46,4 +46,45 @@ void main() {
 
     expect(changedValue, HTTPVerb.put);
   });
+
+  testWidgets('shows supported methods in a narrow dark layout', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = compactWidthDevice.pixelDensity;
+    tester.view.physicalSize = Size(
+      compactWidthDevice.width,
+      compactWidthDevice.height,
+    );
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: kThemeDataDark,
+        home: Scaffold(
+          body: Center(
+            child: DropdownButtonHttpMethod(
+              method: HTTPVerb.get,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('GET'));
+    await tester.pumpAndSettle();
+
+    for (final label in [
+      'GET',
+      'HEAD',
+      'POST',
+      'PUT',
+      'PATCH',
+      'DELETE',
+      'OPTIONS',
+    ]) {
+      expect(find.text(label).hitTestable(), findsWidgets);
+    }
+  });
 }
