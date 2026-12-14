@@ -59,6 +59,40 @@ void main() {
       client.close();
     });
 
+    test(
+      'ignores requests without code and completes on real callback',
+      () async {
+        final callbackUrl = await server.start();
+        final callbackFuture = server.waitForCallback(
+          timeout: const Duration(seconds: 5),
+        );
+
+        final client = HttpClient();
+        final baseUrl = callbackUrl.substring(0, callbackUrl.lastIndexOf('/'));
+
+        Future<HttpClientResponse> get(String url) async {
+          final request = await client.getUrl(Uri.parse(url));
+          return request.close();
+        }
+
+        final faviconResponse = await get('$baseUrl/favicon.ico');
+        final infoResponse = await get(callbackUrl);
+        final callbackResponse = await get(
+          '$callbackUrl?code=real_code&state=test_state',
+        );
+
+        final receivedCallback = await callbackFuture;
+
+        expect(receivedCallback, contains('code=real_code'));
+        expect(receivedCallback, contains('state=test_state'));
+        expect(faviconResponse.statusCode, equals(HttpStatus.notFound));
+        expect(infoResponse.statusCode, equals(HttpStatus.ok));
+        expect(callbackResponse.statusCode, equals(HttpStatus.ok));
+
+        client.close();
+      },
+    );
+
     test('should find available port when default is busy', () async {
       // Find a port that's actually available for testing
       late int testPort;

@@ -168,6 +168,15 @@ class OAuthCallbackServer {
 
       // Check if this is an authorization callback (has 'code' or 'error' parameters)
       final uri = request.uri;
+      if (!_isCallbackPath(uri.path)) {
+        request.response
+          ..statusCode = HttpStatus.notFound
+          ..headers.contentType = ContentType.html
+          ..write(_generateInfoHtml())
+          ..close();
+        return;
+      }
+
       final hasCode = uri.queryParameters.containsKey('code');
       final hasError = uri.queryParameters.containsKey('error');
 
@@ -214,7 +223,7 @@ class OAuthCallbackServer {
         ..close();
 
       // Complete the future with the full callback URL
-      if (!_completer.isCompleted) {
+      if (hasCode && !_completer.isCompleted) {
         _completer.complete(request.uri.toString());
       }
 
@@ -247,6 +256,12 @@ class OAuthCallbackServer {
       // Stop server due to error
       _stopServerOnError('Request handling error: $e');
     }
+  }
+
+  bool _isCallbackPath(String path) {
+    final callbackPath = _path ?? '/callback';
+    return path == callbackPath ||
+        (callbackPath != '/' && path == '$callbackPath/');
   }
 
   String _generateSuccessHtml() {
