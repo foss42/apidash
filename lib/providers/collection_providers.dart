@@ -1050,6 +1050,31 @@ class CollectionStateNotifier
     }
   }
 
+  /// Copies the response fields of [response] onto the latest stored version
+  /// of request [requestId].
+  ///
+  /// [sendRequest] keeps a copy of the request taken when Send was pressed.
+  /// Writing that copy back would undo any edit the user made while the
+  /// request was in flight (name, URL, headers, body, selected tab, ...), so
+  /// only the response fields are taken from it. If the request was deleted
+  /// in the meantime, nothing is written.
+  void _applyResponse(String requestId, RequestModel response) {
+    final latestModel = state?[requestId];
+    if (latestModel == null) {
+      return;
+    }
+    state = {
+      ...state!,
+      requestId: latestModel.copyWith(
+        responseStatus: response.responseStatus,
+        message: response.message,
+        httpResponseModel: response.httpResponseModel,
+        isWorking: response.isWorking,
+        isStreaming: response.isStreaming,
+      ),
+    };
+  }
+
   Future<void> sendRequest() async {
     final requestId = ref.read(selectedIdStateProvider);
     ref.read(codePaneVisibleStateProvider.notifier).state = false;
@@ -1440,13 +1465,18 @@ class CollectionStateNotifier
       isStreaming: true,
     );
 
-    state = {
-      ...state!,
-      requestId: requestModel.copyWith(
-        isWorking: true,
-        sendingTime: DateTime.now(),
-      ),
-    };
+    // Mark the latest version as sending: the request may have been edited
+    // while the pre-request script ran.
+    final latestModel = state![requestId];
+    if (latestModel != null) {
+      state = {
+        ...state!,
+        requestId: latestModel.copyWith(
+          isWorking: true,
+          sendingTime: DateTime.now(),
+        ),
+      };
+    }
     bool streamingMode = true;
 
     final stream = await streamHttpRequest(
@@ -1487,7 +1517,7 @@ class CollectionStateNotifier
             httpResponseModel: httpResponseModel,
             isStreaming: true,
           );
-          state = {...state!, requestId: newRequestModel};
+          _applyResponse(requestId, newRequestModel);
           if (response != null && response.body.isNotEmpty) {
             terminal.addNetworkChunk(
               logId,
@@ -1518,10 +1548,7 @@ class CollectionStateNotifier
       },
       onDone: () {
         sub?.cancel();
-        state = {
-          ...state!,
-          requestId: newRequestModel.copyWith(isStreaming: false),
-        };
+        _applyResponse(requestId, newRequestModel.copyWith(isStreaming: false));
         unsave();
       },
       onError: (e) {
@@ -1628,7 +1655,7 @@ class CollectionStateNotifier
       }
     }
 
-    state = {...state!, requestId: newRequestModel};
+    _applyResponse(requestId, newRequestModel);
     unsave();
   }
 
