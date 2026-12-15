@@ -157,6 +157,64 @@ void main() async {
     },
   );
 
+  test(
+    'sendRequest preserves edits made while the request is in flight',
+    () async {
+      HttpOverrides.global = null;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((req) async {
+        await Future.delayed(const Duration(milliseconds: 500));
+        req.response
+          ..headers.set('content-type', 'application/json')
+          ..write('{"ok":true}')
+          ..close();
+      });
+
+      final container = createContainer();
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      notifier.add();
+      final id = container.read(selectedIdStateProvider)!;
+      notifier.update(
+        id: id,
+        name: 'abc',
+        url: 'http://127.0.0.1:${server.port}/delay',
+      );
+
+      final sendFuture = notifier.sendRequest();
+
+      // Wait until the request is marked as working, then edit it mid-flight.
+      for (var i = 0; i < 100; i++) {
+        if (notifier.getRequestModel(id)?.isWorking ?? false) break;
+        await Future.delayed(const Duration(milliseconds: 10));
+      }
+      expect(notifier.getRequestModel(id)?.isWorking, true);
+
+      notifier.update(
+        id: id,
+        name: 'x',
+        requestTabIndex: 2,
+        url: 'http://127.0.0.1:${server.port}/changed',
+      );
+
+      await sendFuture;
+      // let onDone run before assertions
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      final requestModel = notifier.getRequestModel(id)!;
+      expect(requestModel.name, 'x');
+      expect(requestModel.requestTabIndex, 2);
+      expect(
+        requestModel.httpRequestModel?.url,
+        'http://127.0.0.1:${server.port}/changed',
+      );
+      expect(requestModel.responseStatus, 200);
+      expect(requestModel.httpResponseModel?.body, '{"ok":true}');
+      expect(requestModel.isWorking, false);
+      expect(requestModel.isStreaming, false);
+    },
+  );
+
   group('CollectionStateNotifier Auth Tests', () {
     late ProviderContainer container;
     late CollectionStateNotifier notifier;

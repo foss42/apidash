@@ -1440,9 +1440,12 @@ class CollectionStateNotifier
       isStreaming: true,
     );
 
+    // Write onto the latest model so edits made while pre-request scripts
+    // ran are not reverted by the snapshot taken at send time.
+    final latestBeforeSend = state?[requestId] ?? requestModel;
     state = {
       ...state!,
-      requestId: requestModel.copyWith(
+      requestId: latestBeforeSend.copyWith(
         isWorking: true,
         sendingTime: DateTime.now(),
       ),
@@ -1462,6 +1465,24 @@ class CollectionStateNotifier
     RequestModel newRequestModel = requestModel;
     bool isStreamingResponse = false;
     final completer = Completer<(Response?, Duration?, String?)>();
+
+    // Applies only the response-related fields accumulated in
+    // [newRequestModel] onto the latest request in state, so edits made
+    // while the request is in flight (name, URL, open tab, ...) are kept.
+    void applyResponseState() {
+      final latest = state?[requestId];
+      if (latest == null) return;
+      state = {
+        ...state!,
+        requestId: latest.copyWith(
+          responseStatus: newRequestModel.responseStatus,
+          message: newRequestModel.message,
+          httpResponseModel: newRequestModel.httpResponseModel,
+          isWorking: newRequestModel.isWorking,
+          isStreaming: newRequestModel.isStreaming,
+        ),
+      };
+    }
 
     StreamSubscription? sub;
 
@@ -1487,7 +1508,7 @@ class CollectionStateNotifier
             httpResponseModel: httpResponseModel,
             isStreaming: true,
           );
-          state = {...state!, requestId: newRequestModel};
+          applyResponseState();
           if (response != null && response.body.isNotEmpty) {
             terminal.addNetworkChunk(
               logId,
@@ -1518,10 +1539,8 @@ class CollectionStateNotifier
       },
       onDone: () {
         sub?.cancel();
-        state = {
-          ...state!,
-          requestId: newRequestModel.copyWith(isStreaming: false),
-        };
+        newRequestModel = newRequestModel.copyWith(isStreaming: false);
+        applyResponseState();
         unsave();
       },
       onError: (e) {
@@ -1628,7 +1647,7 @@ class CollectionStateNotifier
       }
     }
 
-    state = {...state!, requestId: newRequestModel};
+    applyResponseState();
     unsave();
   }
 
