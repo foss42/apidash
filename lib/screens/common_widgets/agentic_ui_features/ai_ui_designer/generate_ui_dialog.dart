@@ -68,6 +68,8 @@ class _GenerateUIDialogState extends ConsumerState<GenerateUIDialog> {
       String errMsg = kMsgUnexpectedError;
       if (e.toString().contains('NO_DEFAULT_LLM')) {
         errMsg = kMsgSelectDefaultAIModel;
+      } else if (e.toString().contains('AGENT_TIMEOUT')) {
+        errMsg = kMsgAgentTimedOut;
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -84,11 +86,31 @@ class _GenerateUIDialogState extends ConsumerState<GenerateUIDialog> {
     setState(() {
       index = 1; //Induce Loading
     });
-    final res = await modifySDUICodeUsingPrompt(
-      generatedSDUI: generatedSDUI,
-      ref: ref,
-      modificationRequest: modificationRequest,
-    );
+    final String? result;
+    try {
+      result = await modifySDUICodeUsingPrompt(
+        generatedSDUI: generatedSDUI,
+        ref: ref,
+        modificationRequest: modificationRequest,
+      );
+    } catch (e) {
+      if (!e.toString().contains('AGENT_TIMEOUT')) rethrow;
+      if (!mounted) return;
+      setState(() {
+        index = 2;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            kMsgAgentTimedOut,
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+    final res = result;
     if (res == null) {
       setState(() {
         index = 2;

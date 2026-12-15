@@ -106,6 +106,8 @@ class _GenerateToolDialogState extends ConsumerState<GenerateToolDialog> {
       String errMsg = kMsgUnexpectedError;
       if (e.toString().contains('NO_DEFAULT_LLM')) {
         errMsg = kMsgSelectDefaultAIModel;
+      } else if (e.toString().contains('AGENT_TIMEOUT')) {
+        errMsg = kMsgAgentTimedOut;
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
