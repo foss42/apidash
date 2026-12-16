@@ -217,35 +217,37 @@ class _AIModelSelectorDialogState extends ConsumerState<AIModelSelectorDialog> {
           ),
           child: Material(
             color: Colors.transparent,
-            child: SingleChildScrollView(
-              clipBehavior: Clip.hardEdge,
-              child: Column(
-                children: [
-                  ...(aiModelProvider.models ?? []).map(
-                    (x) => ListTile(
-                      title: Text(x.name ?? ""),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (newAIRequestModel?.model == x.id)
-                            CircleAvatar(
-                              radius: 5,
-                              backgroundColor: Colors.green,
+            child: (aiModelProvider.models ?? []).isEmpty
+                ? const Center(child: Text(kLabelNoModelsAvailable))
+                : SingleChildScrollView(
+                    clipBehavior: Clip.hardEdge,
+                    child: Column(
+                      children: [
+                        ...(aiModelProvider.models ?? []).map(
+                          (x) => ListTile(
+                            title: Text(x.name ?? ""),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (newAIRequestModel?.model == x.id)
+                                  CircleAvatar(
+                                    radius: 5,
+                                    backgroundColor: Colors.green,
+                                  ),
+                              ],
                             ),
-                        ],
-                      ),
-                      onTap: () {
-                        setState(() {
-                          newAIRequestModel = newAIRequestModel?.copyWith(
-                            model: x.id,
-                          );
-                        });
-                      },
+                            onTap: () {
+                              setState(() {
+                                newAIRequestModel = newAIRequestModel?.copyWith(
+                                  model: x.id,
+                                );
+                              });
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
           ),
         ),
         kVSpacer10,

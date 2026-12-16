@@ -65,28 +65,31 @@ class ModelManager {
   static Future<List<Model>?> fetchInstalledOllamaModels({
     String? ollamaUrl,
   }) async {
-    // All available models
-    // final url = "${ollamaUrl ?? kBaseOllamaUrl}/api/tags";
-    // All loaded models
-    final url = "${ollamaUrl ?? kBaseOllamaUrl}/api/ps";
+    // All locally installed models
+    final url = "${ollamaUrl ?? kBaseOllamaUrl}/api/tags";
 
     try {
-      final (resp, _, msg) = await sendHttpRequest(
+      final (resp, _, _) = await sendHttpRequest(
         'OLLAMA_FETCH',
         APIType.rest,
         HttpRequestModel(url: url, method: HTTPVerb.get),
         noSSL: true,
       );
-      // debugPrint("fetchInstalledOllamaModels -> $url -> ${resp?.body} -> $msg");
-      if (resp == null) {
+      if (resp == null || resp.statusCode != 200 || resp.body == null) {
         return null;
       }
-      final output = jsonDecode(resp.body);
-      final models = output['models'];
-      if (models == null) return [];
+      final output = jsonDecode(resp.body!);
+      final models = output is Map ? output['models'] : null;
+      if (models is! List) return [];
       List<Model> ollamaModels = [];
       for (final m in models) {
-        ollamaModels.add(Model(id: m['model'], name: m['name']));
+        if (m is Map) {
+          final id = m['model']?.toString() ?? m['name']?.toString();
+          final name = m['name']?.toString() ?? m['model']?.toString();
+          if (id != null && id.isNotEmpty) {
+            ollamaModels.add(Model(id: id, name: name ?? id));
+          }
+        }
       }
       return ollamaModels;
     } catch (e) {
