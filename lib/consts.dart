@@ -595,6 +595,7 @@ const kLabelSelectAIProvider = "Please select an AI API Provider";
 const kLabelApiKeyCredential = "API Key / Credential";
 const kLabelEndpoint = "Endpoint";
 const kLabelModels = "Models";
+const kLabelNoModelsAvailable = "No models available";
 const kLabelAddCustomModel = "Add Custom Model";
 const kHintModelId = "Model ID";
 const kHintModelDisplayName = "Model Display Name";
