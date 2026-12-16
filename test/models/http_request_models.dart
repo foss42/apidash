@@ -480,3 +480,101 @@ const httpRequestModelOptions1 = HttpRequestModel(
   method: HTTPVerb.options,
   url: 'https://reqbin.com/echo/options',
 );
+
+/// GET request model with Basic Auth
+const httpRequestModelGetBasicAuth = HttpRequestModel(
+  method: HTTPVerb.get,
+  url: 'https://api.apidash.dev/echo',
+  authModel: AuthModel(
+    type: APIAuthType.basic,
+    basic: AuthBasicAuthModel(username: 'apidash', password: 'secret'),
+  ),
+);
+
+/// GET request model with headers & Bearer Token auth
+const httpRequestModelGetBearerAuth = HttpRequestModel(
+  method: HTTPVerb.get,
+  url: 'https://api.apidash.dev/echo',
+  headers: [NameValueModel(name: 'User-Agent', value: 'Test Agent')],
+  authModel: AuthModel(
+    type: APIAuthType.bearer,
+    bearer: AuthBearerModel(token: 'my-token'),
+  ),
+);
+
+/// GET request model with API Key auth added to the headers
+const httpRequestModelGetApiKeyHeaderAuth = HttpRequestModel(
+  method: HTTPVerb.get,
+  url: 'https://api.apidash.dev/echo',
+  authModel: AuthModel(
+    type: APIAuthType.apiKey,
+    apikey: AuthApiKeyModel(key: 'abc123'),
+  ),
+);
+
+/// GET request model with API Key auth added to the query params
+const httpRequestModelGetApiKeyQueryAuth = HttpRequestModel(
+  method: HTTPVerb.get,
+  url: 'https://api.apidash.dev/echo',
+  authModel: AuthModel(
+    type: APIAuthType.apiKey,
+    apikey: AuthApiKeyModel(key: 'abc123', location: 'query', name: 'api_key'),
+  ),
+);
+
+/// GET request model with JWT Bearer auth (HS256) added to the headers
+const httpRequestModelGetJwtAuth = HttpRequestModel(
+  method: HTTPVerb.get,
+  url: 'https://api.apidash.dev/echo',
+  authModel: AuthModel(
+    type: APIAuthType.jwt,
+    jwt: AuthJwtModel(
+      secret: 'secret',
+      payload: '{"sub":"1234567890"}',
+      addTokenTo: 'header',
+      algorithm: 'HS256',
+      isSecretBase64Encoded: false,
+      headerPrefix: 'Bearer',
+      queryParamKey: 'token',
+      header: '',
+    ),
+  ),
+);
+
+/// GET request model with JWT auth that cannot be signed (RS256 without a
+/// private key)
+const httpRequestModelGetInvalidJwtAuth = HttpRequestModel(
+  method: HTTPVerb.get,
+  url: 'https://api.apidash.dev/echo',
+  authModel: AuthModel(
+    type: APIAuthType.jwt,
+    jwt: AuthJwtModel(
+      secret: '',
+      payload: '{}',
+      addTokenTo: 'header',
+      algorithm: 'RS256',
+      isSecretBase64Encoded: false,
+      headerPrefix: 'Bearer',
+      queryParamKey: 'token',
+      header: '',
+    ),
+  ),
+);
+
+/// GET request model with Digest auth (not added to generated code)
+const httpRequestModelGetDigestAuth = HttpRequestModel(
+  method: HTTPVerb.get,
+  url: 'https://api.apidash.dev/echo',
+  authModel: AuthModel(
+    type: APIAuthType.digest,
+    digest: AuthDigestModel(
+      username: 'apidash',
+      password: 'secret',
+      realm: 'realm',
+      nonce: 'nonce',
+      algorithm: 'MD5',
+      qop: 'auth',
+      opaque: '',
+    ),
+  ),
+);
