@@ -52,7 +52,7 @@ class Codegen {
     if (!url.contains("://") && url.isNotEmpty) {
       url = "${defaultUriScheme.name}://$url";
     }
-    var rM = httpRequestModel.copyWith(url: url);
+    var rM = applyStaticAuth(httpRequestModel.copyWith(url: url));
 
     switch (codegenLanguage) {
       case CodegenLanguage.curl:
@@ -120,6 +120,19 @@ class Codegen {
         return SwiftAlamofireCodeGen().getCode(rM);
       case CodegenLanguage.swiftUrlSession:
         return SwiftURLSessionCodeGen().getCode(rM);
+    }
+  }
+
+  /// Adds the headers or query params of static auth (Basic Auth, Bearer
+  /// Token, API Key and JWT) to [httpRequestModel], so the generated code
+  /// sends the same auth as the request sent from the app. If the auth
+  /// cannot be resolved (e.g. JWT signing fails for an invalid key), the
+  /// code is generated without auth instead of failing.
+  HttpRequestModel applyStaticAuth(HttpRequestModel httpRequestModel) {
+    try {
+      return handleStaticAuth(httpRequestModel, httpRequestModel.authModel);
+    } catch (e) {
+      return httpRequestModel;
     }
   }
 }
