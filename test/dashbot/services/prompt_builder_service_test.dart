@@ -209,6 +209,100 @@ void main() {
     });
   });
 
+  group('PromptBuilder HTTP enabled-only request context (#2017)', () {
+    final builder = PromptBuilder();
+    const request = RequestModel(
+      id: 'r2017',
+      name: 'List users',
+      httpRequestModel: HttpRequestModel(
+        method: HTTPVerb.get,
+        url: 'https://api.apidash.dev/users',
+        headers: [
+          NameValueModel(name: 'X-Debug-Disabled', value: 'should-not-be-sent'),
+          NameValueModel(name: 'Accept', value: 'application/json'),
+        ],
+        isHeaderEnabledList: [false, true],
+        params: [
+          NameValueModel(name: 'limit', value: '5'),
+          NameValueModel(name: 'debug', value: '1'),
+        ],
+        isParamEnabledList: [true, false],
+        authModel: AuthModel(
+          type: APIAuthType.bearer,
+          bearer: AuthBearerModel(token: 'TOKEN123'),
+        ),
+      ),
+    );
+
+    const httpTypes = [
+      ChatMessageType.explainResponse,
+      ChatMessageType.debugError,
+      ChatMessageType.generateTest,
+      ChatMessageType.generateDoc,
+      ChatMessageType.generateCode,
+    ];
+
+    test('context block includes enabled headers only', () {
+      final block = builder.buildContextBlock(request)!;
+      expect(block, contains('"Accept": "application/json"'));
+      expect(block, isNot(contains('X-Debug-Disabled')));
+    });
+
+    for (final type in httpTypes) {
+      test('${type.name} prompt excludes the disabled header', () {
+        final p = builder.buildSystemPrompt(request, type);
+        expect(p, contains('Accept'));
+        expect(p, isNot(contains('X-Debug-Disabled')));
+      });
+
+      test('${type.name} prompt never includes the auth secret', () {
+        final p = builder.buildSystemPrompt(request, type);
+        expect(p, isNot(contains('TOKEN123')));
+      });
+    }
+
+    test('generateTest prompt includes enabled params and auth type', () {
+      final p = builder.buildTaskPrompt(request, ChatMessageType.generateTest)!;
+      expect(p, contains('- Query Params: {limit: [5]}'));
+      expect(p, contains('- Auth: bearer'));
+    });
+
+    test('generateTest prompt excludes disabled params', () {
+      final p = builder.buildTaskPrompt(request, ChatMessageType.generateTest)!;
+      expect(p, isNot(contains('debug: [1]')));
+    });
+
+    test('generateCode prompts exclude disabled params', () {
+      final intro = builder.buildTaskPrompt(
+        request,
+        ChatMessageType.generateCode,
+      )!;
+      final code = builder.buildTaskPrompt(
+        request,
+        ChatMessageType.generateCode,
+        overrideLanguage: 'Python (requests)',
+      )!;
+      for (final p in [intro, code]) {
+        expect(p, contains('{limit: [5]}'));
+        expect(p, isNot(contains('debug: [1]')));
+      }
+    });
+
+    test('generateTest prompt with no params or auth uses fallbacks', () {
+      const plain = RequestModel(
+        id: 'r2017-plain',
+        httpRequestModel: HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://api.apidash.dev/users',
+          authModel: null,
+        ),
+      );
+      final p = builder.buildTaskPrompt(plain, ChatMessageType.generateTest)!;
+      expect(p, contains('- Query Params: No query params provided'));
+      expect(p, contains('- Auth: None/Unknown'));
+    });
+  });
+
   group('PromptBuilder WebSocket', () {
     late PromptBuilder builder;
 
