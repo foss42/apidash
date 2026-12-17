@@ -459,12 +459,16 @@ class DashbotPrompts {
     String? url,
     String? method,
     Map<String, String>? headersMap,
+    Map<String, List<String>>? paramsMap,
+    String? authType,
     String? body,
   }) {
     return buildGenerateTestCasesPrompt(
       url: url,
       method: method,
       headersMap: headersMap,
+      paramsMap: paramsMap,
+      authType: authType,
       body: body,
     );
   }
