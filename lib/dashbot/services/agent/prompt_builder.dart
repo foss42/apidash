@@ -45,7 +45,7 @@ class PromptBuilder {
     }
     final http = req?.httpRequestModel;
     if (req == null || http == null) return null;
-    final headers = http.headersMap.entries
+    final headers = http.enabledHeadersMap.entries
         .map((e) => '"${e.key}": "${e.value}"')
         .join(', ');
     return '''<request_context>
@@ -55,6 +55,7 @@ class PromptBuilder {
   Status: ${req.responseStatus ?? ''}
 \tContent-Type: ${http.bodyContentType.name}
 \tHeaders: { $headers }
+\tQuery/Params: ${http.enabledParamsMap}
 \tBody: ${http.body ?? ''}
   Response: ${req.httpResponseModel?.body ?? ''}
 \t</request_context>''';
@@ -513,7 +514,7 @@ ${formatWsMessageLog(mqtt.messageHistory, includeTopic: true)}
           responseStatus: req.responseStatus,
           bodyContentType: http?.bodyContentType.name,
           message: resp?.body,
-          headersMap: http?.headersMap,
+          headersMap: http?.enabledHeadersMap,
           body: http?.body,
         );
       case ChatMessageType.debugError:
@@ -523,14 +524,16 @@ ${formatWsMessageLog(mqtt.messageHistory, includeTopic: true)}
           responseStatus: req.responseStatus,
           bodyContentType: http?.bodyContentType.name,
           message: resp?.body,
-          headersMap: http?.headersMap,
+          headersMap: http?.enabledHeadersMap,
           body: http?.body,
         );
       case ChatMessageType.generateTest:
         return prompts.generateTestCasesPrompt(
           url: http?.url,
           method: http?.method.name.toUpperCase(),
-          headersMap: http?.headersMap,
+          headersMap: http?.enabledHeadersMap,
+          paramsMap: http?.enabledParamsMap,
+          authType: http?.authModel?.type.name,
           body: http?.body,
         );
       case ChatMessageType.generateDoc:
@@ -540,7 +543,7 @@ ${formatWsMessageLog(mqtt.messageHistory, includeTopic: true)}
           responseStatus: req.responseStatus,
           bodyContentType: http?.bodyContentType.name,
           message: resp?.body,
-          headersMap: http?.headersMap,
+          headersMap: http?.enabledHeadersMap,
           body: http?.body,
         );
       case ChatMessageType.generateCode:
@@ -548,20 +551,20 @@ ${formatWsMessageLog(mqtt.messageHistory, includeTopic: true)}
           return prompts.codeGenerationIntroPrompt(
             url: http?.url,
             method: http?.method.name.toUpperCase(),
-            headersMap: http?.headersMap,
+            headersMap: http?.enabledHeadersMap,
             body: http?.body,
             bodyContentType: http?.bodyContentType.name,
-            paramsMap: http?.paramsMap,
+            paramsMap: http?.enabledParamsMap,
             authType: http?.authModel?.type.name,
           );
         } else {
           return prompts.generateCodePrompt(
             url: http?.url,
             method: http?.method.name.toUpperCase(),
-            headersMap: http?.headersMap,
+            headersMap: http?.enabledHeadersMap,
             body: http?.body,
             bodyContentType: http?.bodyContentType.name,
-            paramsMap: http?.paramsMap,
+            paramsMap: http?.enabledParamsMap,
             authType: http?.authModel?.type.name,
             language: overrideLanguage,
           );

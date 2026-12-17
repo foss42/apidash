@@ -202,10 +202,128 @@ void main() {
           '  Status: 200\n'
           '\tContent-Type: json\n'
           '\tHeaders: { "Accept": "application/json" }\n'
+          '\tQuery/Params: {size: [2]}\n'
           '\tBody: {"query":"q"}\n'
           '  Response: {"status":"ok"}\n'
           '\t</request_context>';
       expect(builder.buildContextBlock(request), expected);
+    });
+
+    test('HTTP prompts include only enabled headers and params', () {
+      final req = RequestModel(
+        id: 'enabled-fields',
+        httpRequestModel: const HttpRequestModel(
+          url: 'https://api.apidash.dev/users?urlParam=urlValue',
+          headers: [
+            NameValueModel(name: 'Enabled-Header', value: 'yes'),
+            NameValueModel(name: 'Disabled-Header', value: 'no'),
+          ],
+          isHeaderEnabledList: [true, false],
+          params: [
+            NameValueModel(name: 'enabledParam', value: 'yes'),
+            NameValueModel(name: 'disabledParam', value: 'no'),
+          ],
+          isParamEnabledList: [true, false],
+          authModel: AuthModel(type: APIAuthType.basic),
+        ),
+      );
+      final context = builder.buildContextBlock(req)!;
+      expect(context, contains('"Enabled-Header": "yes"'));
+      expect(context, isNot(contains('Disabled-Header')));
+      expect(context, contains('enabledParam: [yes]'));
+      expect(context, contains('urlParam: [urlValue]'));
+      expect(context, isNot(contains('disabledParam')));
+
+      for (final type in [
+        ChatMessageType.explainResponse,
+        ChatMessageType.debugError,
+        ChatMessageType.generateTest,
+        ChatMessageType.generateDoc,
+      ]) {
+        final prompt = builder.buildTaskPrompt(req, type)!;
+        expect(prompt, contains('Enabled-Header'));
+        expect(prompt, isNot(contains('Disabled-Header')));
+      }
+
+      final codePrompts = [
+        builder.buildTaskPrompt(req, ChatMessageType.generateCode)!,
+        builder.buildTaskPrompt(
+          req,
+          ChatMessageType.generateCode,
+          overrideLanguage: 'Python',
+        )!,
+      ];
+      for (final prompt in codePrompts) {
+        expect(prompt, contains('Enabled-Header'));
+        expect(prompt, isNot(contains('Disabled-Header')));
+        expect(prompt, contains('enabledParam: [yes]'));
+        expect(prompt, isNot(contains('disabledParam')));
+      }
+
+      final testPrompt = builder.buildTaskPrompt(
+        req,
+        ChatMessageType.generateTest,
+      )!;
+      expect(testPrompt, contains('enabledParam: [yes]'));
+      expect(testPrompt, contains('urlParam: [urlValue]'));
+      expect(testPrompt, isNot(contains('disabledParam')));
+      expect(testPrompt, contains('Auth: basic'));
+    });
+
+    test('HTTP prompts handle empty enabled fields and missing auth', () {
+      final req = RequestModel(
+        id: 'empty-enabled-fields',
+        httpRequestModel: const HttpRequestModel(
+          headers: [NameValueModel(name: 'Disabled-Header', value: 'no')],
+          isHeaderEnabledList: [false],
+          params: [NameValueModel(name: 'disabledParam', value: 'no')],
+          isParamEnabledList: [false],
+          authModel: null,
+        ),
+      );
+
+      final context = builder.buildContextBlock(req)!;
+      expect(context, contains('Headers: {  }'));
+      expect(context, contains('Query/Params: {}'));
+      expect(context, isNot(contains('Disabled-Header')));
+      expect(context, isNot(contains('disabledParam')));
+
+      final testPrompt = builder.buildTaskPrompt(
+        req,
+        ChatMessageType.generateTest,
+      )!;
+      expect(testPrompt, contains('Query/Params: {}'));
+      expect(testPrompt, contains('Auth: None/Unknown'));
+      expect(testPrompt, isNot(contains('Disabled-Header')));
+      expect(testPrompt, isNot(contains('disabledParam')));
+
+      final nullFieldsRequest = RequestModel(
+        id: 'null-fields',
+        httpRequestModel: const HttpRequestModel(authModel: null),
+      );
+      final nullFieldsPrompt = builder.buildTaskPrompt(
+        nullFieldsRequest,
+        ChatMessageType.generateTest,
+      )!;
+      expect(nullFieldsPrompt, contains('Request Headers: {}'));
+      expect(nullFieldsPrompt, contains('Query/Params: {}'));
+      expect(nullFieldsPrompt, contains('Auth: None/Unknown'));
+
+      final emptyFieldsRequest = RequestModel(
+        id: 'empty-fields',
+        httpRequestModel: const HttpRequestModel(
+          headers: [],
+          params: [],
+          authModel: null,
+        ),
+      );
+      final emptyFieldsPrompt = builder.buildTaskPrompt(
+        emptyFieldsRequest,
+        ChatMessageType.generateTest,
+      )!;
+      expect(emptyFieldsPrompt, contains('Request Headers: {}'));
+      expect(emptyFieldsPrompt, contains('Query/Params: {}'));
+      expect(emptyFieldsPrompt, contains('Auth: None/Unknown'));
     });
   });
 

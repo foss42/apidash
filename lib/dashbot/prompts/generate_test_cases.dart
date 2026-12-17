@@ -2,6 +2,8 @@ String buildGenerateTestCasesPrompt({
   String? url,
   String? method,
   Map<String, String>? headersMap,
+  Map<String, List<String>>? paramsMap,
+  String? authType,
   String? body,
 }) {
   return """
@@ -16,6 +18,8 @@ CONTEXT
 - API URL: ${url ?? 'N/A'}
 - HTTP Method: ${method ?? 'N/A'}
 - Request Headers: ${headersMap?.toString() ?? 'No request headers provided'}
+- Query/Params: ${paramsMap?.toString() ?? 'No params provided'}
+- Auth: ${authType ?? 'None/Unknown'}
 - Request Body: ${body ?? 'No request body provided'}
 
 TASK
