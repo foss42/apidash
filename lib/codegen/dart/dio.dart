@@ -39,18 +39,25 @@ class DartDioCodeGen {
     final dioImport = Directive.import('package:dio/dio.dart', as: 'dio');
     sbf.writeln(dioImport.accept(emitter));
 
-    Expression? queryParamExp;
-    if (queryParams.isNotEmpty) {
-      queryParamExp = declareFinal('queryParams').assign(
-        literalMap(queryParams.map((key, value) => MapEntry(key, value))),
-      );
-    }
-    Expression? headerExp;
-    if (headers.isNotEmpty) {
-      headerExp = declareFinal('headers').assign(
-        literalMap(headers.map((key, value) => MapEntry(key, value))),
-      );
-    }
+           Expression? queryParamExp;
+       if (queryParams.isNotEmpty) {
+         queryParamExp = declareFinal('queryParams').assign(
+           literalMap(queryParams.map((key, value) => MapEntry(key, value))),
+         );
+       }
+
+       // FIX for Issue #2009: Add content-type header for text bodies if not already present
+       if (contentType == ContentType.text) {
+         headers.putIfAbsent('content-type', () => 'text/plain');
+       }
+
+       Expression? headerExp;
+       if (headers.isNotEmpty) {
+         headerExp = declareFinal('headers').assign(
+           literalMap(headers.map((key, value) => MapEntry(key, value))),
+         );
+       }
+       
     final multiPartList = Code('''
       final List<Map<String,String>> formDataList = ${json.encode(formData)};
       for (var formField in formDataList) {
