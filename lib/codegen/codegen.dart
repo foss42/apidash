@@ -52,7 +52,7 @@ class Codegen {
     if (!url.contains("://") && url.isNotEmpty) {
       url = "${defaultUriScheme.name}://$url";
     }
-    var rM = httpRequestModel.copyWith(url: url);
+    var rM = applyStaticAuth(httpRequestModel.copyWith(url: url));
 
     switch (codegenLanguage) {
       case CodegenLanguage.curl:
@@ -86,8 +86,10 @@ class Codegen {
       case CodegenLanguage.kotlinOkHttp:
         return KotlinOkHttpCodeGen().getCode(rM);
       case CodegenLanguage.pythonHttpClient:
-        return PythonHttpClientCodeGen()
-            .getCode(rM, boundary: boundary ?? getNewUuid());
+        return PythonHttpClientCodeGen().getCode(
+          rM,
+          boundary: boundary ?? getNewUuid(),
+        );
       case CodegenLanguage.pythonRequests:
         return PythonRequestsCodeGen().getCode(rM, boundary: boundary);
       case CodegenLanguage.rubyFaraday:
@@ -120,6 +122,20 @@ class Codegen {
         return SwiftAlamofireCodeGen().getCode(rM);
       case CodegenLanguage.swiftUrlSession:
         return SwiftURLSessionCodeGen().getCode(rM);
+    }
+  }
+
+  /// Resolves synchronous/static auth schemes (Basic Auth, Bearer Token,
+  /// API Key, and JWT) into headers or query parameters on [httpRequestModel]
+  /// so generated code carries the same auth as requests sent by the app.
+  ///
+  /// Falls back to [httpRequestModel] unchanged if auth resolution throws
+  /// (for example, an invalid JWT signing key while typing).
+  HttpRequestModel applyStaticAuth(HttpRequestModel httpRequestModel) {
+    try {
+      return handleStaticAuth(httpRequestModel, httpRequestModel.authModel);
+    } catch (_) {
+      return httpRequestModel;
     }
   }
 }

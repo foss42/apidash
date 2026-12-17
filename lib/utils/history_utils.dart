@@ -1,5 +1,6 @@
 import 'package:apidash/models/models.dart';
 import 'package:apidash/consts.dart';
+import 'package:apidash_core/apidash_core.dart';
 import 'convert_utils.dart';
 
 DateTime stripTime(DateTime dateTime) {
@@ -7,6 +8,15 @@ DateTime stripTime(DateTime dateTime) {
 }
 
 RequestModel getRequestModelFromHistoryModel(HistoryRequestModel model) {
+  final httpModel = model.httpRequestModel;
+  final effectiveHttpModel =
+      (httpModel != null &&
+          (httpModel.authModel == null ||
+              httpModel.authModel!.type == APIAuthType.none) &&
+          model.authModel != null &&
+          model.authModel!.type != APIAuthType.none)
+      ? httpModel.copyWith(authModel: model.authModel)
+      : httpModel;
   return RequestModel(
     id: model.historyId,
     apiType: model.metaData.apiType,
@@ -14,7 +24,7 @@ RequestModel getRequestModelFromHistoryModel(HistoryRequestModel model) {
     responseStatus: model.httpResponseModel?.statusCode,
     message: kResponseCodeReasons[model.httpResponseModel?.statusCode],
     aiRequestModel: model.aiRequestModel,
-    httpRequestModel: model.httpRequestModel,
+    httpRequestModel: effectiveHttpModel,
     httpResponseModel: model.httpResponseModel,
     wsRequestModel: model.wsRequestModel,
     mqttRequestModel: model.mqttRequestModel,

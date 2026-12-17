@@ -83,6 +83,27 @@ void main() {
       expect(result.mqttRequestModel!.subscribedTopics.length, 2);
       expect(result.wsRequestModel, isNull);
     });
+
+    test(
+      'falls back to HistoryRequestModel.authModel when httpRequestModel has none',
+      () {
+        const fallbackAuth = AuthModel(
+          type: APIAuthType.bearer,
+          bearer: AuthBearerModel(token: 'history-token'),
+        );
+        final model = HistoryRequestModel(
+          historyId: 'h_auth',
+          metaData: historyMetaModel1,
+          httpRequestModel: const HttpRequestModel(
+            url: 'https://api.apidash.dev/echo',
+          ),
+          httpResponseModel: const HttpResponseModel(statusCode: 200),
+          authModel: fallbackAuth,
+        );
+        final result = getRequestModelFromHistoryModel(model);
+        expect(result.httpRequestModel?.authModel, fallbackAuth);
+      },
+    );
   });
 
   group('Testing getHistoryRequestName function', () {

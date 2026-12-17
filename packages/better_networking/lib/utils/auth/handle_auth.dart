@@ -9,23 +9,44 @@ import 'package:flutter/foundation.dart';
 
 import 'oauth1_utils.dart';
 
-Future<HttpRequestModel> handleAuth(
+List<bool> _alignedEnabledList(
+  List<NameValueModel> rows,
+  List<bool>? enabledList,
+) {
+  if (enabledList != null && enabledList.length == rows.length) {
+    return List<bool>.from(enabledList);
+  }
+  return List<bool>.filled(rows.length, true, growable: true);
+}
+
+/// Applies auth types that can be resolved synchronously without any network
+/// call (Basic Auth, Bearer Token, JWT Bearer, and API Key) by adding the
+/// matching header or query parameter to [httpRequestModel].
+///
+/// Other auth types (`none`, `digest`, `oauth1`, `oauth2`) return
+/// [httpRequestModel] unchanged. Shared by [handleAuth] and `Codegen.getCode`
+/// so generated code matches sent requests.
+HttpRequestModel handleStaticAuth(
   HttpRequestModel httpRequestModel,
   AuthModel? authData,
-) async {
+) {
   if (authData == null || authData.type == APIAuthType.none) {
     return httpRequestModel;
   }
 
-  List<NameValueModel> updatedHeaders = List.from(
+  final List<NameValueModel> updatedHeaders = List.from(
     httpRequestModel.headers ?? [],
   );
-  List<NameValueModel> updatedParams = List.from(httpRequestModel.params ?? []);
-  List<bool> updatedHeaderEnabledList = List.from(
-    httpRequestModel.isHeaderEnabledList ?? [],
+  final List<NameValueModel> updatedParams = List.from(
+    httpRequestModel.params ?? [],
   );
-  List<bool> updatedParamEnabledList = List.from(
-    httpRequestModel.isParamEnabledList ?? [],
+  final List<bool> updatedHeaderEnabledList = _alignedEnabledList(
+    updatedHeaders,
+    httpRequestModel.isHeaderEnabledList,
+  );
+  final List<bool> updatedParamEnabledList = _alignedEnabledList(
+    updatedParams,
+    httpRequestModel.isParamEnabledList,
   );
 
   switch (authData.type) {
@@ -81,6 +102,9 @@ Future<HttpRequestModel> handleAuth(
     case APIAuthType.apiKey:
       if (authData.apikey != null) {
         final apiKeyAuth = authData.apikey!;
+        if (apiKeyAuth.name.isEmpty) {
+          return httpRequestModel;
+        }
         if (apiKeyAuth.location == 'header') {
           updatedHeaders.add(
             NameValueModel(name: apiKeyAuth.name, value: apiKeyAuth.key),
@@ -96,6 +120,60 @@ Future<HttpRequestModel> handleAuth(
       break;
 
     case APIAuthType.none:
+    case APIAuthType.digest:
+    case APIAuthType.oauth1:
+    case APIAuthType.oauth2:
+      return httpRequestModel;
+  }
+
+  return httpRequestModel.copyWith(
+    headers: updatedHeaders,
+    params: updatedParams,
+    isHeaderEnabledList: updatedHeaderEnabledList,
+    isParamEnabledList: updatedParamEnabledList,
+  );
+}
+
+Future<HttpRequestModel> handleAuth(
+  HttpRequestModel httpRequestModel,
+  AuthModel? authData,
+) async {
+  if (authData == null || authData.type == APIAuthType.none) {
+    return httpRequestModel;
+  }
+
+  switch (authData.type) {
+    case APIAuthType.basic:
+    case APIAuthType.bearer:
+    case APIAuthType.jwt:
+    case APIAuthType.apiKey:
+      return handleStaticAuth(httpRequestModel, authData);
+    case APIAuthType.none:
+    case APIAuthType.digest:
+    case APIAuthType.oauth1:
+    case APIAuthType.oauth2:
+      break;
+  }
+
+  List<NameValueModel> updatedHeaders = List.from(
+    httpRequestModel.headers ?? [],
+  );
+  List<NameValueModel> updatedParams = List.from(httpRequestModel.params ?? []);
+  List<bool> updatedHeaderEnabledList = _alignedEnabledList(
+    updatedHeaders,
+    httpRequestModel.isHeaderEnabledList,
+  );
+  List<bool> updatedParamEnabledList = _alignedEnabledList(
+    updatedParams,
+    httpRequestModel.isParamEnabledList,
+  );
+
+  switch (authData.type) {
+    case APIAuthType.none:
+    case APIAuthType.basic:
+    case APIAuthType.bearer:
+    case APIAuthType.jwt:
+    case APIAuthType.apiKey:
       break;
     case APIAuthType.digest:
       if (authData.digest != null) {
