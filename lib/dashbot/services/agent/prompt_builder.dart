@@ -45,7 +45,7 @@ class PromptBuilder {
     }
     final http = req?.httpRequestModel;
     if (req == null || http == null) return null;
-    final headers = http.headersMap.entries
+    final headers = http.enabledHeadersMap.entries
         .map((e) => '"${e.key}": "${e.value}"')
         .join(', ');
     return '''<request_context>
@@ -513,7 +513,7 @@ ${formatWsMessageLog(mqtt.messageHistory, includeTopic: true)}
           responseStatus: req.responseStatus,
           bodyContentType: http?.bodyContentType.name,
           message: resp?.body,
-          headersMap: http?.headersMap,
+          headersMap: http?.enabledHeadersMap,
           body: http?.body,
         );
       case ChatMessageType.debugError:
@@ -523,15 +523,17 @@ ${formatWsMessageLog(mqtt.messageHistory, includeTopic: true)}
           responseStatus: req.responseStatus,
           bodyContentType: http?.bodyContentType.name,
           message: resp?.body,
-          headersMap: http?.headersMap,
+          headersMap: http?.enabledHeadersMap,
           body: http?.body,
         );
       case ChatMessageType.generateTest:
         return prompts.generateTestCasesPrompt(
           url: http?.url,
           method: http?.method.name.toUpperCase(),
-          headersMap: http?.headersMap,
+          headersMap: http?.enabledHeadersMap,
           body: http?.body,
+          paramsMap: http?.enabledParamsMap,
+          authType: http?.authModel?.type.name,
         );
       case ChatMessageType.generateDoc:
         return prompts.generateDocumentationPrompt(
@@ -540,7 +542,7 @@ ${formatWsMessageLog(mqtt.messageHistory, includeTopic: true)}
           responseStatus: req.responseStatus,
           bodyContentType: http?.bodyContentType.name,
           message: resp?.body,
-          headersMap: http?.headersMap,
+          headersMap: http?.enabledHeadersMap,
           body: http?.body,
         );
       case ChatMessageType.generateCode:
@@ -548,20 +550,20 @@ ${formatWsMessageLog(mqtt.messageHistory, includeTopic: true)}
           return prompts.codeGenerationIntroPrompt(
             url: http?.url,
             method: http?.method.name.toUpperCase(),
-            headersMap: http?.headersMap,
+            headersMap: http?.enabledHeadersMap,
             body: http?.body,
             bodyContentType: http?.bodyContentType.name,
-            paramsMap: http?.paramsMap,
+            paramsMap: http?.enabledParamsMap,
             authType: http?.authModel?.type.name,
           );
         } else {
           return prompts.generateCodePrompt(
             url: http?.url,
             method: http?.method.name.toUpperCase(),
-            headersMap: http?.headersMap,
+            headersMap: http?.enabledHeadersMap,
             body: http?.body,
             bodyContentType: http?.bodyContentType.name,
-            paramsMap: http?.paramsMap,
+            paramsMap: http?.enabledParamsMap,
             authType: http?.authModel?.type.name,
             language: overrideLanguage,
           );

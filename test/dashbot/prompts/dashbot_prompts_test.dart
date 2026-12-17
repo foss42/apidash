@@ -43,6 +43,29 @@ void main() {
       expect(prompt.contains('POST'), isTrue);
     });
 
+    test('generateTestCasesPrompt renders query params and auth type', () {
+      final prompt = prompts.generateTestCasesPrompt(
+        url: 'https://example.com',
+        method: 'GET',
+        paramsMap: {
+          'limit': ['5'],
+        },
+        authType: 'bearer',
+      );
+      expect(prompt, contains('- Query Params: {limit: [5]}'));
+      expect(prompt, contains('- Auth: bearer'));
+    });
+
+    test('generateTestCasesPrompt falls back when params and auth are missing', () {
+      final prompt = prompts.generateTestCasesPrompt(
+        url: 'https://example.com',
+        method: 'GET',
+        paramsMap: const {},
+      );
+      expect(prompt, contains('- Query Params: No query params provided'));
+      expect(prompt, contains('- Auth: None/Unknown'));
+    });
+
     test('generateDocumentationPrompt returns non-empty string', () {
       final prompt = prompts.generateDocumentationPrompt(
         url: 'https://example.com',
