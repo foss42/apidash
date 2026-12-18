@@ -113,9 +113,11 @@ class CollectionStateNotifier
   final HiveHandler hiveHandler;
   final baseHttpResponseModel = const HttpResponseModel();
   final Map<String, Timer> _appHeartbeatTimers = {};
+  final Map<String, Object> _activeRequestTokens = {};
 
   @override
   void dispose() {
+    _activeRequestTokens.clear();
     for (final timer in _appHeartbeatTimers.values) {
       timer.cancel();
     }
@@ -184,6 +186,7 @@ class CollectionStateNotifier
     // has no matching connection, so deleting a tab tears down its channel,
     // MQTT connection, or gRPC controller instead of leaking it.
     _stopMessageHeartbeat(rId);
+    _activeRequestTokens.remove(rId);
     ConnectionManager.instance.disconnect(rId);
     ConnectionManager.instance.disconnectMqtt(rId);
     ConnectionManager.instance.disconnectGrpc(rId);
@@ -216,6 +219,7 @@ class CollectionStateNotifier
   void clearResponse({String? id}) {
     final rId = id ?? ref.read(selectedIdStateProvider);
     if (rId == null || state?[rId] == null) return;
+    _activeRequestTokens.remove(rId);
     var currentModel = state![rId]!;
     final newModel = currentModel.copyWith(
       responseStatus: null,
@@ -1050,6 +1054,50 @@ class CollectionStateNotifier
     }
   }
 
+  bool _isActiveFlight(String requestId, Object sendToken) {
+    return mounted &&
+        _activeRequestTokens[requestId] == sendToken &&
+        state?[requestId] != null;
+  }
+
+  /// Merges only response/execution fields onto the latest stored [RequestModel]
+  /// for [requestId], ignoring stale flights, deleted tabs, or disposed state.
+  void _applyResponseUpdate(
+    String requestId,
+    Object sendToken, {
+    int? responseStatus,
+    bool updateResponseStatus = false,
+    String? message,
+    bool updateMessage = false,
+    HttpResponseModel? httpResponseModel,
+    bool updateHttpResponseModel = false,
+    DateTime? sendingTime,
+    bool updateSendingTime = false,
+    bool? isWorking,
+    bool? isStreaming,
+  }) {
+    if (!_isActiveFlight(requestId, sendToken)) {
+      return;
+    }
+    final currentMap = state!;
+    final latest = currentMap[requestId]!;
+    state = {
+      ...currentMap,
+      requestId: latest.copyWith(
+        responseStatus: updateResponseStatus
+            ? responseStatus
+            : latest.responseStatus,
+        message: updateMessage ? message : latest.message,
+        httpResponseModel: updateHttpResponseModel
+            ? httpResponseModel
+            : latest.httpResponseModel,
+        sendingTime: updateSendingTime ? sendingTime : latest.sendingTime,
+        isWorking: isWorking ?? latest.isWorking,
+        isStreaming: isStreaming ?? latest.isStreaming,
+      ),
+    };
+  }
+
   Future<void> sendRequest() async {
     final requestId = ref.read(selectedIdStateProvider);
     ref.read(codePaneVisibleStateProvider.notifier).state = false;
@@ -1692,9 +1740,11 @@ class CollectionStateNotifier
   }
 
   Future<void> clearData() async {
+    _activeRequestTokens.clear();
     ref.read(clearDataStateProvider.notifier).state = true;
     ref.read(selectedIdStateProvider.notifier).state = null;
     await hiveHandler.clear();
+    if (!mounted) return;
     ref.read(clearDataStateProvider.notifier).state = false;
     ref.read(requestSequenceProvider.notifier).state = [];
     state = {};
