@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'package:apidash/models/models.dart';
 import 'package:apidash/screens/home_page/editor_pane/details_card/request_pane/request_body.dart';
 import 'package:apidash/widgets/editor.dart';
 import 'package:apidash/widgets/response_body.dart';
@@ -156,6 +158,432 @@ void main() async {
       expect(requestModel.httpResponseModel?.body, '<html>Proxy error</html>');
     },
   );
+
+  group('CollectionStateNotifier in-flight edits', () {
+    test(
+      'preserves edits to name, url, headers, body, and tab when HTTP response arrives',
+      () async {
+        HttpOverrides.global = null;
+        final requestReceived = Completer<void>();
+        final sendResponse = Completer<void>();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          if (!requestReceived.isCompleted) requestReceived.complete();
+          await sendResponse.future;
+          req.response
+            ..headers.set('content-type', 'application/json')
+            ..write('{"ok":true}')
+            ..close();
+        });
+
+        final container = createContainer();
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        final sentUrl = 'http://127.0.0.1:${server.port}/sent';
+        notifier.update(id: id, name: 'abc', url: sentUrl);
+
+        final sending = notifier.sendRequest();
+        await requestReceived.future;
+
+        final editedUrl = 'http://127.0.0.1:${server.port}/edited';
+        notifier.update(
+          id: id,
+          name: 'x',
+          url: editedUrl,
+          requestTabIndex: 2,
+          headers: const [NameValueModel(name: 'X-Custom', value: '1')],
+          isHeaderEnabledList: const [true],
+          body: '{"updated":true}',
+        );
+
+        sendResponse.complete();
+        await sending;
+        await Future.delayed(const Duration(milliseconds: 50));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'x');
+        expect(updated.requestTabIndex, 2);
+        expect(updated.httpRequestModel?.url, editedUrl);
+        expect(updated.httpRequestModel?.headers?.single.name, 'X-Custom');
+        expect(updated.httpRequestModel?.body, '{"updated":true}');
+        expect(updated.isWorking, false);
+        expect(updated.isStreaming, false);
+        expect(updated.responseStatus, 200);
+        expect(updated.httpResponseModel?.body, '{"ok":true}');
+
+        final history = container
+            .read(historyMetaStateNotifier)!
+            .values
+            .singleWhere((meta) => meta.requestId == id);
+        expect(history.name, 'abc');
+        expect(history.url, sentUrl);
+      },
+    );
+
+    test(
+      'preserves edits made while an in-flight request fails with an error',
+      () async {
+        HttpOverrides.global = null;
+        final requestReceived = Completer<void>();
+        final failResponse = Completer<void>();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          if (!requestReceived.isCompleted) requestReceived.complete();
+          await failResponse.future;
+          final socket = await req.response.detachSocket(writeHeaders: false);
+          socket.destroy();
+        });
+
+        final container = createContainer();
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        notifier.update(
+          id: id,
+          name: 'before-error',
+          url: 'http://127.0.0.1:${server.port}/fail',
+        );
+
+        final sending = notifier.sendRequest();
+        await requestReceived.future;
+
+        notifier.update(id: id, name: 'after-error', requestTabIndex: 1);
+        failResponse.complete();
+        await sending;
+        await Future.delayed(const Duration(milliseconds: 50));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'after-error');
+        expect(updated.requestTabIndex, 1);
+        expect(updated.isWorking, false);
+        expect(updated.isStreaming, false);
+        expect(updated.responseStatus, -1);
+      },
+    );
+
+    test(
+      'preserves edits made while an SSE response is streaming and after onDone',
+      () async {
+        HttpOverrides.global = null;
+        final finishStream = Completer<void>();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          req.response.bufferOutput = false;
+          req.response.headers.set('content-type', 'text/event-stream');
+          req.response.write('data: one\n\n');
+          await req.response.flush();
+          await finishStream.future;
+          req.response.write('data: two\n\n');
+          await req.response.close();
+        });
+
+        final container = createContainer();
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        notifier.update(
+          id: id,
+          name: 'before-sse',
+          url: 'http://127.0.0.1:${server.port}/events',
+        );
+
+        await notifier.sendRequest();
+        expect(notifier.getRequestModel(id)!.isStreaming, true);
+
+        notifier.update(id: id, name: 'after-sse', requestTabIndex: 3);
+
+        finishStream.complete();
+        await Future.delayed(const Duration(milliseconds: 200));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'after-sse');
+        expect(updated.requestTabIndex, 3);
+        expect(updated.isStreaming, false);
+        expect(updated.isWorking, false);
+        expect(updated.httpResponseModel?.sseOutput?.join(), contains('two'));
+      },
+    );
+
+    test(
+      'preserves edits and completes status on a fast single-chunk SSE stream',
+      () async {
+        HttpOverrides.global = null;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          req.response.bufferOutput = false;
+          req.response.headers.set('content-type', 'text/event-stream');
+          req.response.write('data: single\n\n');
+          await req.response.close();
+        });
+
+        final container = createContainer();
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        notifier.update(
+          id: id,
+          name: 'before-fast-sse',
+          url: 'http://127.0.0.1:${server.port}/fast-events',
+        );
+
+        final sending = notifier.sendRequest();
+        notifier.update(id: id, name: 'after-fast-sse', requestTabIndex: 2);
+        await sending;
+        await Future.delayed(const Duration(milliseconds: 100));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'after-fast-sse');
+        expect(updated.requestTabIndex, 2);
+        expect(updated.responseStatus, 200);
+        expect(updated.isWorking, false);
+        expect(updated.isStreaming, false);
+        expect(
+          updated.httpResponseModel?.sseOutput?.join(),
+          contains('single'),
+        );
+      },
+    );
+
+    test('does not resurrect a request deleted while in flight', () async {
+      HttpOverrides.global = null;
+      final requestReceived = Completer<void>();
+      final sendResponse = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((req) async {
+        if (!requestReceived.isCompleted) requestReceived.complete();
+        await sendResponse.future;
+        req.response
+          ..headers.set('content-type', 'application/json')
+          ..write('{"ok":true}')
+          ..close();
+      });
+
+      final container = createContainer();
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      await Future.delayed(Duration.zero);
+      notifier.add();
+      final id = container.read(selectedIdStateProvider)!;
+      notifier.update(id: id, url: 'http://127.0.0.1:${server.port}');
+
+      final sending = notifier.sendRequest();
+      await requestReceived.future;
+      notifier.remove(id: id);
+      sendResponse.complete();
+      await sending;
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      expect(notifier.getRequestModel(id), isNull);
+    });
+
+    test(
+      'ignores stale flight response when superseded by a newer sendRequest',
+      () async {
+        HttpOverrides.global = null;
+        var requestCount = 0;
+
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          requestCount++;
+          req.response
+            ..headers.set('content-type', 'application/json')
+            ..write('{"flight":$requestCount}')
+            ..close();
+        });
+
+        final firstPostStarted = Completer<void>();
+        final releaseFirstPost = Completer<void>();
+        var postCallCount = 0;
+
+        final container = createContainer(
+          overrides: [
+            jsRuntimeNotifierProvider.overrideWith(
+              (ref) => _FakeAsyncJsRuntimeNotifier(
+                ref,
+                onPreRequest: (req) async => req,
+                onPostResponse: (req) async {
+                  postCallCount++;
+                  if (postCallCount == 1) {
+                    if (!firstPostStarted.isCompleted) {
+                      firstPostStarted.complete();
+                    }
+                    await releaseFirstPost.future;
+                  }
+                  return req;
+                },
+              ),
+            ),
+          ],
+        );
+
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        notifier.update(
+          id: id,
+          name: 'flight-test',
+          url: 'http://127.0.0.1:${server.port}/test',
+          postRequestScript: 'ad.console.log("post");',
+        );
+
+        final firstSend = notifier.sendRequest();
+        await firstPostStarted.future;
+        await Future.delayed(const Duration(milliseconds: 50));
+
+        // Start and complete a second flight while the first awaits post-script.
+        notifier.update(id: id, name: 'edited-between-flights');
+        await notifier.sendRequest();
+
+        // Now release the stale first flight: it must NOT overwrite flight 2.
+        releaseFirstPost.complete();
+        await firstSend;
+        await Future.delayed(const Duration(milliseconds: 50));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'edited-between-flights');
+        expect(updated.isWorking, false);
+        expect(updated.responseStatus, 200);
+        expect(updated.httpResponseModel?.body, '{"flight":2}');
+      },
+    );
+
+    test(
+      'does not throw when container is disposed while a request is in flight',
+      () async {
+        HttpOverrides.global = null;
+        final requestReceived = Completer<void>();
+        final sendResponse = Completer<void>();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          if (!requestReceived.isCompleted) requestReceived.complete();
+          await sendResponse.future;
+          req.response
+            ..headers.set('content-type', 'application/json')
+            ..write('{"ok":true}')
+            ..close();
+        });
+
+        final container = createContainer();
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        notifier.update(id: id, url: 'http://127.0.0.1:${server.port}');
+
+        final sending = notifier.sendRequest();
+        await requestReceived.future;
+
+        container.dispose();
+        sendResponse.complete();
+        await sending;
+        await Future.delayed(const Duration(milliseconds: 50));
+      },
+    );
+
+    test(
+      'preserves edits made while pre-request and post-response scripts await',
+      () async {
+        HttpOverrides.global = null;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) {
+          req.response
+            ..headers.set('content-type', 'application/json')
+            ..write('{"raw":true}')
+            ..close();
+        });
+
+        final preStarted = Completer<void>();
+        final releasePre = Completer<void>();
+        final postStarted = Completer<void>();
+        final releasePost = Completer<void>();
+
+        final container = createContainer(
+          overrides: [
+            jsRuntimeNotifierProvider.overrideWith(
+              (ref) => _FakeAsyncJsRuntimeNotifier(
+                ref,
+                onPreRequest: (req) async {
+                  if (!preStarted.isCompleted) preStarted.complete();
+                  await releasePre.future;
+                  return req;
+                },
+                onPostResponse: (req) async {
+                  if (!postStarted.isCompleted) postStarted.complete();
+                  await releasePost.future;
+                  return req.copyWith(
+                    httpResponseModel: req.httpResponseModel?.copyWith(
+                      body: '{"postScript":true}',
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        notifier.update(
+          id: id,
+          name: 'initial-name',
+          url: 'http://127.0.0.1:${server.port}/scripted',
+          preRequestScript: 'ad.console.log("pre");',
+          postRequestScript: 'ad.console.log("post");',
+        );
+
+        final sending = notifier.sendRequest();
+        await preStarted.future;
+
+        // Edit while pre-request script is awaiting.
+        notifier.update(id: id, name: 'edited-during-pre');
+        releasePre.complete();
+
+        await postStarted.future;
+        // Edit while post-response script is awaiting.
+        notifier.update(id: id, name: 'edited-during-post', requestTabIndex: 4);
+        releasePost.complete();
+
+        await sending;
+        await Future.delayed(const Duration(milliseconds: 50));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'edited-during-post');
+        expect(updated.requestTabIndex, 4);
+        expect(updated.isWorking, false);
+        expect(updated.responseStatus, 200);
+        expect(updated.httpResponseModel?.body, '{"postScript":true}');
+      },
+    );
+  });
 
   group('CollectionStateNotifier Auth Tests', () {
     late ProviderContainer container;
@@ -1369,4 +1797,33 @@ void main() async {
       container.dispose();
     });
   });
+}
+
+class _FakeAsyncJsRuntimeNotifier extends JsRuntimeNotifier {
+  _FakeAsyncJsRuntimeNotifier(
+    super.ref, {
+    required this.onPreRequest,
+    required this.onPostResponse,
+  });
+
+  final Future<RequestModel> Function(RequestModel) onPreRequest;
+  final Future<RequestModel> Function(RequestModel) onPostResponse;
+
+  @override
+  Future<RequestModel> handlePreRequestScript(
+    RequestModel requestModel,
+    EnvironmentModel? originalEnvironmentModel,
+    void Function(EnvironmentModel, List<EnvironmentVariableModel>)? updateEnv,
+  ) {
+    return onPreRequest(requestModel);
+  }
+
+  @override
+  Future<RequestModel> handlePostResponseScript(
+    RequestModel requestModel,
+    EnvironmentModel? originalEnvironmentModel,
+    void Function(EnvironmentModel, List<EnvironmentVariableModel>)? updateEnv,
+  ) {
+    return onPostResponse(requestModel);
+  }
 }
