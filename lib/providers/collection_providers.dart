@@ -1427,6 +1427,9 @@ class CollectionStateNotifier
       return;
     }
 
+    final sendToken = Object();
+    _activeRequestTokens[requestId] = sendToken;
+
     final defaultUriScheme = ref.read(settingsProvider).defaultUriScheme;
     final EnvironmentModel? originalEnvironmentModel = ref.read(
       activeEnvironmentModelProvider,
@@ -1441,6 +1444,7 @@ class CollectionStateNotifier
             executionRequestModel,
             originalEnvironmentModel,
             (envModel, updatedValues) {
+              if (!mounted) return;
               ref
                   .read(environmentsStateNotifierProvider.notifier)
                   .updateEnvironment(
@@ -1450,6 +1454,9 @@ class CollectionStateNotifier
                   );
             },
           );
+      if (!_isActiveFlight(requestId, sendToken)) {
+        return;
+      }
     }
 
     APIType apiType = executionRequestModel.apiType;
@@ -1488,13 +1495,12 @@ class CollectionStateNotifier
       isStreaming: true,
     );
 
-    state = {
-      ...state!,
-      requestId: requestModel.copyWith(
-        isWorking: true,
-        sendingTime: DateTime.now(),
-      ),
-    };
+    _applyResponseUpdate(
+      requestId,
+      sendToken,
+      isWorking: true,
+      sendingTime: DateTime.now(),
+    );
     bool streamingMode = true;
 
     final stream = await streamHttpRequest(
@@ -1504,6 +1510,9 @@ class CollectionStateNotifier
       defaultUriScheme: defaultUriScheme,
       noSSL: noSSL,
     );
+    if (!_isActiveFlight(requestId, sendToken)) {
+      return;
+    }
 
     HttpResponseModel? httpResponseModel;
     HistoryRequestModel? historyModel;
