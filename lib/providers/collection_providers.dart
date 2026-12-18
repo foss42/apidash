@@ -1518,6 +1518,8 @@ class CollectionStateNotifier
     HistoryRequestModel? historyModel;
     RequestModel newRequestModel = requestModel;
     bool isStreamingResponse = false;
+    bool streamCompleted = false;
+    bool responseApplied = false;
     final completer = Completer<(Response?, Duration?, String?)>();
 
     StreamSubscription? sub;
@@ -1530,6 +1532,14 @@ class CollectionStateNotifier
         final response = rec.$2;
         final duration = rec.$3;
         final errorMessage = rec.$4;
+
+        if (!_isActiveFlight(requestId, sendToken)) {
+          streamingMode = false;
+          if (!completer.isCompleted) {
+            completer.complete((response, duration, errorMessage));
+          }
+          return;
+        }
 
         if (isStreamingResponse) {
           httpResponseModel = httpResponseModel?.copyWith(
@@ -1544,7 +1554,13 @@ class CollectionStateNotifier
             httpResponseModel: httpResponseModel,
             isStreaming: true,
           );
-          state = {...state!, requestId: newRequestModel};
+          _applyResponseUpdate(
+            requestId,
+            sendToken,
+            httpResponseModel: httpResponseModel,
+            updateHttpResponseModel: true,
+            isStreaming: true,
+          );
           if (response != null && response.body.isNotEmpty) {
             terminal.addNetworkChunk(
               logId,
@@ -1575,30 +1591,50 @@ class CollectionStateNotifier
       },
       onDone: () {
         sub?.cancel();
-        state = {
-          ...state!,
-          requestId: newRequestModel.copyWith(isStreaming: false),
-        };
+        streamCompleted = true;
+        if (!streamingMode || !_isActiveFlight(requestId, sendToken)) {
+          return;
+        }
+        _applyResponseUpdate(requestId, sendToken, isStreaming: false);
+        if (responseApplied && _activeRequestTokens[requestId] == sendToken) {
+          _activeRequestTokens.remove(requestId);
+        }
         unsave();
       },
       onError: (e) {
         if (!completer.isCompleted) {
+          streamingMode = false;
           completer.complete((null, null, 'StreamError: $e'));
         }
-        terminal.failNetwork(logId, 'StreamError: $e');
+        if (_isActiveFlight(requestId, sendToken)) {
+          terminal.failNetwork(logId, 'StreamError: $e');
+        }
       },
     );
 
     final (response, duration, errorMessage) = await completer.future;
+    if (!_isActiveFlight(requestId, sendToken)) {
+      return;
+    }
 
     if (response == null) {
-      newRequestModel = newRequestModel.copyWith(
+      streamingMode = false;
+      _applyResponseUpdate(
+        requestId,
+        sendToken,
         responseStatus: -1,
+        updateResponseStatus: true,
         message: errorMessage,
+        updateMessage: true,
         isWorking: false,
         isStreaming: false,
       );
       terminal.failNetwork(logId, errorMessage ?? 'Unknown error');
+      if (_activeRequestTokens[requestId] == sendToken) {
+        _activeRequestTokens.remove(requestId);
+      }
+      unsave();
+      return;
     } else {
       final statusCode = response.statusCode;
       httpResponseModel = baseHttpResponseModel.fromResponse(
@@ -1673,6 +1709,7 @@ class CollectionStateNotifier
               newRequestModel,
               originalEnvironmentModel,
               (envModel, updatedValues) {
+                if (!mounted) return;
                 ref
                     .read(environmentsStateNotifierProvider.notifier)
                     .updateEnvironment(
@@ -1682,10 +1719,29 @@ class CollectionStateNotifier
                     );
               },
             );
+        if (!_isActiveFlight(requestId, sendToken)) {
+          return;
+        }
       }
     }
 
-    state = {...state!, requestId: newRequestModel};
+    _applyResponseUpdate(
+      requestId,
+      sendToken,
+      responseStatus: newRequestModel.responseStatus,
+      updateResponseStatus: true,
+      message: newRequestModel.message,
+      updateMessage: true,
+      httpResponseModel: newRequestModel.httpResponseModel,
+      updateHttpResponseModel: true,
+      isWorking: false,
+      isStreaming: streamCompleted ? false : null,
+    );
+    responseApplied = true;
+    if ((!streamingMode || streamCompleted) &&
+        _activeRequestTokens[requestId] == sendToken) {
+      _activeRequestTokens.remove(requestId);
+    }
     unsave();
   }
 
