@@ -1518,6 +1518,7 @@ class CollectionStateNotifier
     HistoryRequestModel? historyModel;
     RequestModel newRequestModel = requestModel;
     bool isStreamingResponse = false;
+    bool isSseStream = false;
     bool streamCompleted = false;
     bool responseApplied = false;
     final completer = Completer<(Response?, Duration?, String?)>();
@@ -1542,6 +1543,7 @@ class CollectionStateNotifier
         }
 
         if (isStreamingResponse) {
+          isSseStream = true;
           httpResponseModel = httpResponseModel?.copyWith(
             time: duration,
             sseOutput: [
@@ -1592,7 +1594,7 @@ class CollectionStateNotifier
       onDone: () {
         sub?.cancel();
         streamCompleted = true;
-        if (!streamingMode || !_isActiveFlight(requestId, sendToken)) {
+        if (!isSseStream || !_isActiveFlight(requestId, sendToken)) {
           return;
         }
         _applyResponseUpdate(requestId, sendToken, isStreaming: false);
@@ -1738,7 +1740,7 @@ class CollectionStateNotifier
       isStreaming: streamCompleted ? false : null,
     );
     responseApplied = true;
-    if ((!streamingMode || streamCompleted) &&
+    if ((!isSseStream || streamCompleted) &&
         _activeRequestTokens[requestId] == sendToken) {
       _activeRequestTokens.remove(requestId);
     }

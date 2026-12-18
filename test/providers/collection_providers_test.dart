@@ -268,6 +268,97 @@ void main() async {
         expect(updated.responseStatus, -1);
       },
     );
+
+    test(
+      'preserves edits made while an SSE response is streaming and after onDone',
+      () async {
+        HttpOverrides.global = null;
+        final finishStream = Completer<void>();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          req.response.bufferOutput = false;
+          req.response.headers.set('content-type', 'text/event-stream');
+          req.response.write('data: one\n\n');
+          await req.response.flush();
+          await finishStream.future;
+          req.response.write('data: two\n\n');
+          await req.response.close();
+        });
+
+        final container = createContainer();
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        notifier.update(
+          id: id,
+          name: 'before-sse',
+          url: 'http://127.0.0.1:${server.port}/events',
+        );
+
+        await notifier.sendRequest();
+        expect(notifier.getRequestModel(id)!.isStreaming, true);
+
+        notifier.update(id: id, name: 'after-sse', requestTabIndex: 3);
+
+        finishStream.complete();
+        await Future.delayed(const Duration(milliseconds: 200));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'after-sse');
+        expect(updated.requestTabIndex, 3);
+        expect(updated.isStreaming, false);
+        expect(updated.isWorking, false);
+        expect(updated.httpResponseModel?.sseOutput?.join(), contains('two'));
+      },
+    );
+
+    test(
+      'preserves edits and completes status on a fast single-chunk SSE stream',
+      () async {
+        HttpOverrides.global = null;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          req.response.bufferOutput = false;
+          req.response.headers.set('content-type', 'text/event-stream');
+          req.response.write('data: single\n\n');
+          await req.response.close();
+        });
+
+        final container = createContainer();
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        notifier.update(
+          id: id,
+          name: 'before-fast-sse',
+          url: 'http://127.0.0.1:${server.port}/fast-events',
+        );
+
+        final sending = notifier.sendRequest();
+        notifier.update(id: id, name: 'after-fast-sse', requestTabIndex: 2);
+        await sending;
+        await Future.delayed(const Duration(milliseconds: 100));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'after-fast-sse');
+        expect(updated.requestTabIndex, 2);
+        expect(updated.responseStatus, 200);
+        expect(updated.isWorking, false);
+        expect(updated.isStreaming, false);
+        expect(
+          updated.httpResponseModel?.sseOutput?.join(),
+          contains('single'),
+        );
+      },
+    );
   });
 
   group('CollectionStateNotifier Auth Tests', () {
