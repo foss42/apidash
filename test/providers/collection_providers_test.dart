@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:apidash/screens/home_page/editor_pane/details_card/request_pane/request_body.dart';
 import 'package:apidash/widgets/editor.dart';
@@ -156,6 +157,118 @@ void main() async {
       expect(requestModel.httpResponseModel?.body, '<html>Proxy error</html>');
     },
   );
+
+  group('CollectionStateNotifier in-flight edits', () {
+    test(
+      'preserves edits to name, url, headers, body, and tab when HTTP response arrives',
+      () async {
+        HttpOverrides.global = null;
+        final requestReceived = Completer<void>();
+        final sendResponse = Completer<void>();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          if (!requestReceived.isCompleted) requestReceived.complete();
+          await sendResponse.future;
+          req.response
+            ..headers.set('content-type', 'application/json')
+            ..write('{"ok":true}')
+            ..close();
+        });
+
+        final container = createContainer();
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        final sentUrl = 'http://127.0.0.1:${server.port}/sent';
+        notifier.update(id: id, name: 'abc', url: sentUrl);
+
+        final sending = notifier.sendRequest();
+        await requestReceived.future;
+
+        final editedUrl = 'http://127.0.0.1:${server.port}/edited';
+        notifier.update(
+          id: id,
+          name: 'x',
+          url: editedUrl,
+          requestTabIndex: 2,
+          headers: const [NameValueModel(name: 'X-Custom', value: '1')],
+          isHeaderEnabledList: const [true],
+          body: '{"updated":true}',
+        );
+
+        sendResponse.complete();
+        await sending;
+        await Future.delayed(const Duration(milliseconds: 50));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'x');
+        expect(updated.requestTabIndex, 2);
+        expect(updated.httpRequestModel?.url, editedUrl);
+        expect(updated.httpRequestModel?.headers?.single.name, 'X-Custom');
+        expect(updated.httpRequestModel?.body, '{"updated":true}');
+        expect(updated.isWorking, false);
+        expect(updated.isStreaming, false);
+        expect(updated.responseStatus, 200);
+        expect(updated.httpResponseModel?.body, '{"ok":true}');
+
+        final history = container
+            .read(historyMetaStateNotifier)!
+            .values
+            .singleWhere((meta) => meta.requestId == id);
+        expect(history.name, 'abc');
+        expect(history.url, sentUrl);
+      },
+    );
+
+    test(
+      'preserves edits made while an in-flight request fails with an error',
+      () async {
+        HttpOverrides.global = null;
+        final requestReceived = Completer<void>();
+        final failResponse = Completer<void>();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          if (!requestReceived.isCompleted) requestReceived.complete();
+          await failResponse.future;
+          final socket = await req.response.detachSocket(writeHeaders: false);
+          socket.destroy();
+        });
+
+        final container = createContainer();
+        final notifier = container.read(
+          collectionStateNotifierProvider.notifier,
+        );
+        await Future.delayed(Duration.zero);
+        notifier.add();
+        final id = container.read(selectedIdStateProvider)!;
+        notifier.update(
+          id: id,
+          name: 'before-error',
+          url: 'http://127.0.0.1:${server.port}/fail',
+        );
+
+        final sending = notifier.sendRequest();
+        await requestReceived.future;
+
+        notifier.update(id: id, name: 'after-error', requestTabIndex: 1);
+        failResponse.complete();
+        await sending;
+        await Future.delayed(const Duration(milliseconds: 50));
+
+        final updated = notifier.getRequestModel(id)!;
+        expect(updated.name, 'after-error');
+        expect(updated.requestTabIndex, 1);
+        expect(updated.isWorking, false);
+        expect(updated.isStreaming, false);
+        expect(updated.responseStatus, -1);
+      },
+    );
+  });
 
   group('CollectionStateNotifier Auth Tests', () {
     late ProviderContainer container;
