@@ -38,4 +38,82 @@ void main() {
       );
     },
   );
+
+  testWidgets('reuses controller across rebuilds and preserves selection', (
+    WidgetTester tester,
+  ) async {
+    const key = ValueKey('readonly');
+    const initialValue = 'https://api.apidash.dev/v1/users';
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ReadOnlyTextField(key: key, initialValue: initialValue),
+        ),
+      ),
+    );
+
+    final firstController = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+
+    firstController.selection = const TextSelection(
+      baseOffset: 0,
+      extentOffset: 5,
+    );
+    await tester.pump();
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ReadOnlyTextField(key: key, initialValue: initialValue),
+        ),
+      ),
+    );
+
+    final secondController = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+
+    expect(identical(firstController, secondController), isTrue);
+    expect(secondController.selection.baseOffset, 0);
+    expect(secondController.selection.extentOffset, 5);
+  });
+
+  testWidgets('updates text when initialValue changes including null', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: ReadOnlyTextField(initialValue: 'first value')),
+      ),
+    );
+
+    expect(find.text('first value'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: ReadOnlyTextField(initialValue: 'second value')),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('second value'), findsOneWidget);
+    expect(find.text('first value'), findsNothing);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: ReadOnlyTextField(initialValue: null)),
+      ),
+    );
+    await tester.pump();
+
+    final controller = tester
+        .widget<TextField>(find.byType(TextField))
+        .controller!;
+    expect(controller.text, '');
+  });
 }
