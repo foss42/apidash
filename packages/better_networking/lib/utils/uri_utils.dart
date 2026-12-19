@@ -75,11 +75,15 @@ String getWebSocketUrl(
 
   Map<String, List<String>> queryParams = uri.queryParametersAll;
 
-  Map<String, List<String>>? requestQueryParams = rowsToRequestMap(requestParams);
- if (requestQueryParams != null) {
-  queryParams = mergeMaps(queryParams, requestQueryParams, value: (v1, v2) => v1 + v2);
-}
-  
+  Map<String, List<String>>? requestQueryParams = rowsToRequestMap(
+    requestParams,
+  );
+  if (requestQueryParams != null) {
+    // Params-tab rows override matching keys in the URL while preserving
+    // URL-only keys; repeated Params rows are grouped by rowsToRequestMap.
+    queryParams = mergeMaps(queryParams, requestQueryParams);
+  }
+
   if (queryParams.isNotEmpty) {
     uri = uri.replace(queryParameters: queryParams);
   }
