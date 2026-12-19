@@ -403,5 +403,32 @@ void main() {
       expect(result['postData']['params'][0]['comment'], '');
       expect(result['postData']['params'][1]['fileName'], 'file.txt');
     });
+
+    test(
+      'Test requestModelToHARJsonRequest lets enabled Params override URL key',
+      () {
+        const requestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://api.apidash.dev/country/data?code=IND&lang=en',
+          params: [
+            NameValueModel(name: 'code', value: 'US'),
+            NameValueModel(name: 'lang', value: 'FR'),
+          ],
+          isParamEnabledList: [true, false],
+        );
+        final result = requestModelToHARJsonRequest(
+          requestModel,
+          useEnabled: true,
+        );
+        expect(
+          result['url'],
+          'https://api.apidash.dev/country/data?code=US&lang=en',
+        );
+        expect(result['queryString'], [
+          {'name': 'code', 'value': 'US'},
+          {'name': 'lang', 'value': 'en'},
+        ]);
+      },
+    );
   });
 }
