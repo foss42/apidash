@@ -269,4 +269,83 @@ void main() {
       );
     });
   });
+
+  group('streamHttpRequest: query parameter precedence (#2032)', () {
+    test(
+      'enabled Params rows override same URL query key while preserving URL-only and disabled keys',
+      () async {
+        Uri? receivedUri;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          receivedUri = req.uri;
+          req.response
+            ..statusCode = 200
+            ..write('ok')
+            ..close();
+        });
+
+        final model = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'http://127.0.0.1:${server.port}/country/data?code=IND&lang=en',
+          params: const [
+            NameValueModel(name: 'code', value: 'US'),
+            NameValueModel(name: 'lang', value: 'FR'),
+          ],
+          isParamEnabledList: const [true, false],
+        );
+
+        final (resp, _, err) = await sendHttpRequest(
+          'param_override_test',
+          APIType.rest,
+          model,
+        );
+
+        expect(err, isNull);
+        expect(resp?.statusCode, 200);
+        expect(receivedUri?.queryParametersAll, {
+          'code': ['US'],
+          'lang': ['en'],
+        });
+      },
+    );
+
+    test(
+      'repeated enabled Params rows replace repeated URL query values',
+      () async {
+        Uri? receivedUri;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        server.listen((req) async {
+          receivedUri = req.uri;
+          req.response
+            ..statusCode = 200
+            ..write('ok')
+            ..close();
+        });
+
+        final model = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'http://127.0.0.1:${server.port}/items?id=1&id=2',
+          params: const [
+            NameValueModel(name: 'id', value: '3'),
+            NameValueModel(name: 'id', value: '4'),
+          ],
+          isParamEnabledList: const [true, true],
+        );
+
+        final (resp, _, err) = await sendHttpRequest(
+          'param_repeated_override_test',
+          APIType.rest,
+          model,
+        );
+
+        expect(err, isNull);
+        expect(resp?.statusCode, 200);
+        expect(receivedUri?.queryParametersAll, {
+          'id': ['3', '4'],
+        });
+      },
+    );
+  });
 }
