@@ -75,11 +75,16 @@ String getWebSocketUrl(
 
   Map<String, List<String>> queryParams = uri.queryParametersAll;
 
-  Map<String, List<String>>? requestQueryParams = rowsToRequestMap(requestParams);
- if (requestQueryParams != null) {
-  queryParams = mergeMaps(queryParams, requestQueryParams, value: (v1, v2) => v1 + v2);
-}
-  
+  Map<String, List<String>>? requestQueryParams = rowsToRequestMap(
+    requestParams,
+  );
+  if (requestQueryParams != null) {
+    // Params-tab rows win over the same key in the URL, so a stale URL
+    // value is not sent alongside the edited one. Repeated rows still
+    // work because rowsToRequestMap groups them into a list.
+    queryParams = mergeMaps(queryParams, requestQueryParams);
+  }
+
   if (queryParams.isNotEmpty) {
     uri = uri.replace(queryParameters: queryParams);
   }
