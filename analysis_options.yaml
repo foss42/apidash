@@ -7,6 +7,7 @@ analyzer:
     - "**/*.freezed.dart"
     - "**/*.g.dart"
     - "doc/*"
+    - build/**
 
 linter:
   rules:
