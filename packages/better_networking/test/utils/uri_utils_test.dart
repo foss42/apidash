@@ -165,6 +165,72 @@ void main() {
         expect(getValidRequestUri(url6, [kvRow6]), (uri6Expected, null));
       },
     );
+    test(
+      'Testing getValidRequestUri keeps url-only params when a kvrow overrides another key',
+      () {
+        String url = "api.apidash.dev/country/data?code=IND&lang=en";
+        const kvRow = NameValueModel(name: "code", value: "US");
+        Uri uriExpected = Uri(
+          scheme: 'https',
+          host: 'api.apidash.dev',
+          path: 'country/data',
+          queryParameters: {'code': 'US', 'lang': 'en'},
+        );
+        expect(getValidRequestUri(url, [kvRow]), (uriExpected, null));
+      },
+    );
+    test(
+      'Testing getValidRequestUri repeated kvrows replace repeated url params for same key',
+      () {
+        String url = "api.apidash.dev/items?id=1&id=2";
+        const kvRows = [
+          NameValueModel(name: "id", value: "3"),
+          NameValueModel(name: "id", value: "4"),
+        ];
+        final (uri, error) = getValidRequestUri(url, kvRows);
+        expect(error, isNull);
+        expect(uri?.queryParametersAll, {
+          'id': ['3', '4'],
+        });
+      },
+    );
+    test(
+      'Testing getValidRequestUri keeps repeated url params when kvrows use a different key',
+      () {
+        String url = "api.apidash.dev/items?id=1&id=2";
+        const kvRow = NameValueModel(name: "page", value: "1");
+        final (uri, error) = getValidRequestUri(url, [kvRow]);
+        expect(error, isNull);
+        expect(uri?.queryParametersAll, {
+          'id': ['1', '2'],
+          'page': ['1'],
+        });
+      },
+    );
+    test(
+      'Testing getValidRequestUri empty-value kvrow overrides url param for same key',
+      () {
+        String url = "api.apidash.dev/country/data?code=IND";
+        const kvRow = NameValueModel(name: "code", value: "");
+        final (uri, error) = getValidRequestUri(url, [kvRow]);
+        expect(error, isNull);
+        expect(uri?.queryParametersAll, {
+          'code': [''],
+        });
+      },
+    );
+    test(
+      'Testing getValidRequestUri ignores whitespace-only kvrow key and keeps url param',
+      () {
+        String url = "api.apidash.dev/country/data?code=IND";
+        const kvRow = NameValueModel(name: "   ", value: "US");
+        final (uri, error) = getValidRequestUri(url, [kvRow]);
+        expect(error, isNull);
+        expect(uri?.queryParametersAll, {
+          'code': ['IND'],
+        });
+      },
+    );
     test('Testing getValidRequestUri when kvrow is null', () {
       String url7 = "api.apidash.dev/country/data?code=US";
       Uri uri7Expected = Uri(
