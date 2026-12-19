@@ -1,5 +1,6 @@
 import 'package:apidash/codegen/codegen.dart';
 import 'package:apidash/consts.dart';
+import 'package:apidash/models/models.dart';
 import 'package:apidash_core/apidash_core.dart';
 import 'package:test/test.dart';
 import '../models/request_models.dart';
@@ -52,6 +53,41 @@ void main() {
     test('GET 3', () {
       const expectedCode = r"""{
   "method": "GET",
+  "url": "https://api.apidash.dev/country/filtercodes?country=United+States",
+  "httpVersion": "HTTP/1.1",
+  "queryString": [
+    {
+      "name": "country",
+      "value": "United States"
+    }
+  ],
+  "headers": []
+}""";
+      expect(
+        codeGen.getCode(
+          CodegenLanguage.har,
+          requestModelGet3,
+          SupportedUriSchemes.https,
+        ),
+        expectedCode,
+      );
+    });
+
+    test('GET 3 repeated params', () {
+      const repeatedParamsModel = RequestModel(
+        id: 'get3-repeated',
+        apiType: APIType.rest,
+        httpRequestModel: HttpRequestModel(
+          url: 'https://api.apidash.dev/country/filtercodes',
+          method: HTTPVerb.get,
+          params: [
+            NameValueModel(name: 'country', value: 'India'),
+            NameValueModel(name: 'country', value: 'United States'),
+          ],
+        ),
+      );
+      const expectedCode = r"""{
+  "method": "GET",
   "url": "https://api.apidash.dev/country/filtercodes?country=India&country=United+States",
   "httpVersion": "HTTP/1.1",
   "queryString": [
@@ -69,7 +105,7 @@ void main() {
       expect(
         codeGen.getCode(
           CodegenLanguage.har,
-          requestModelGet3,
+          repeatedParamsModel,
           SupportedUriSchemes.https,
         ),
         expectedCode,
