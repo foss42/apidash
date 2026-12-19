@@ -21,6 +21,13 @@ As API Dash is a monorepo with multi-package architecture we use [melos](https:/
 dart pub global activate melos
 ```
 
+If `melos` is not found after activation, the Dart global executable directory is probably not on your `PATH`. Add it and open a new terminal:
+
+- macOS/Linux: add `$HOME/.pub-cache/bin` to your `PATH`, for example `export PATH="$PATH:$HOME/.pub-cache/bin"` in your shell profile.
+- Windows: add `%LOCALAPPDATA%\Pub\Cache\bin` to your `PATH` environment variable.
+
+See the official Dart documentation on [running a script from your PATH](https://dart.dev/tools/pub/cmd/pub-global#running-a-script-from-your-path) for details. Verify with `melos --version` before continuing.
+
 Bootstrap to initialize the workspace, link local packages together and install remaining package dependencies. 
 
 ```
