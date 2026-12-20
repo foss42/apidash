@@ -57,6 +57,105 @@ message HelloReply {
       expect(ageField.type, 'int32');
     });
 
+    test('parseProtoFile resolves client-streaming requests', () async {
+      await tempProtoFile.writeAsString('''
+syntax = "proto3";
+service UploadService {
+  rpc Upload (stream UploadRequest) returns (UploadReply) {}
+}
+message UploadRequest {
+  string data = 1;
+}
+message UploadReply {
+  bool success = 1;
+}
+''');
+
+      final result = await GrpcUtils.parseProtoFile(tempProtoFile.path);
+
+      expect(result['methods']['UploadService'], ['Upload']);
+      expect(result['methods']['UploadService/Upload'], ['UploadRequest']);
+    });
+
+    test('parseProtoFile resolves bidirectional-streaming requests', () async {
+      await tempProtoFile.writeAsString('''
+syntax = "proto3";
+service ChatService {
+  rpc Chat (stream ChatRequest) returns (stream ChatReply) {}
+}
+message ChatRequest {
+  string text = 1;
+}
+message ChatReply {
+  string response = 1;
+}
+''');
+
+      final result = await GrpcUtils.parseProtoFile(tempProtoFile.path);
+
+      expect(result['methods']['ChatService'], ['Chat']);
+      expect(result['methods']['ChatService/Chat'], ['ChatRequest']);
+    });
+
+    test('parseProtoFile handles a tab after the stream keyword', () async {
+      await tempProtoFile.writeAsString('''
+syntax = "proto3";
+service UploadService {
+  rpc Upload (stream\tUploadRequest) returns (UploadReply) {}
+}
+message UploadRequest {
+  string data = 1;
+}
+message UploadReply {
+  bool success = 1;
+}
+''');
+
+      final result = await GrpcUtils.parseProtoFile(tempProtoFile.path);
+
+      expect(result['methods']['UploadService/Upload'], ['UploadRequest']);
+    });
+
+    test('parseProtoFile handles a newline after the stream keyword', () async {
+      await tempProtoFile.writeAsString('''
+syntax = "proto3";
+service UploadService {
+  rpc Upload (stream
+    UploadRequest) returns (UploadReply) {}
+}
+message UploadRequest {
+  string data = 1;
+}
+message UploadReply {
+  bool success = 1;
+}
+''');
+
+      final result = await GrpcUtils.parseProtoFile(tempProtoFile.path);
+
+      expect(result['methods']['UploadService/Upload'], ['UploadRequest']);
+    });
+
+    test('parseProtoFile preserves request types starting with stream',
+        () async {
+      await tempProtoFile.writeAsString('''
+syntax = "proto3";
+service UploadService {
+  rpc Upload (streamRequest) returns (UploadReply) {}
+}
+message streamRequest {
+  string data = 1;
+}
+message UploadReply {
+  bool success = 1;
+}
+''');
+
+      final result = await GrpcUtils.parseProtoFile(tempProtoFile.path);
+
+      expect(result['methods']['UploadService/Upload'], ['streamRequest']);
+    });
+
     test('parseProtoFile handles non-existent file', () async {
       final result = await GrpcUtils.parseProtoFile('non_existent_file.proto');
       expect(result, isEmpty);

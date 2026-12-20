@@ -120,10 +120,8 @@ class GrpcUtils {
         for (final mMatch in methodRegex.allMatches(inner)) {
           final methodName = mMatch.group(1)!;
           var requestType = mMatch.group(2)!.trim();
-          // Drop a leading `stream ` qualifier so the type resolves cleanly.
-          if (requestType.startsWith('stream ')) {
-            requestType = requestType.substring(7).trim();
-          }
+          // Strip the stream qualifier followed by whitespace.
+          requestType = requestType.replaceFirst(RegExp(r'^stream\s+'), '');
           serviceMethods.add(methodName);
           methods['$name/$methodName'] = [requestType];
         }
