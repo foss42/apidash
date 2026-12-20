@@ -39,10 +39,64 @@ void main() {
       expect(body['messages'][0]['content'], 'Generate');
     });
 
-    test('streamOutputFormatter', () {
+    test('streamOutputFormatter extracts text from content_block_delta', () {
+      // Anthropic SSE data payloads carry text nested under
+      // delta.text on content_block_delta events; there is no
+      // top-level 'text' field (#1592).
       expect(
-        AnthropicModel.instance.streamOutputFormatter({'text': 'hello'}),
-        'hello',
+        AnthropicModel.instance.streamOutputFormatter({
+          'type': 'content_block_delta',
+          'index': 0,
+          'delta': {'type': 'text_delta', 'text': 'Hello'},
+        }),
+        'Hello',
+      );
+    });
+
+    test('streamOutputFormatter ignores non-text stream events', () {
+      for (final event in [
+        {
+          'type': 'message_start',
+          'message': {'id': 'msg_1'},
+        },
+        {'type': 'content_block_start', 'index': 0},
+        {'type': 'ping'},
+        {
+          'type': 'message_delta',
+          'delta': {'stop_reason': 'end_turn'},
+        },
+        {'type': 'message_stop'},
+        {'text': 'hello'},
+      ]) {
+        expect(
+          AnthropicModel.instance.streamOutputFormatter(event),
+          isNull,
+          reason: 'event: $event',
+        );
+      }
+    });
+
+    test('streamOutputFormatter survives a malformed delta', () {
+      expect(
+        AnthropicModel.instance.streamOutputFormatter({
+          'type': 'content_block_delta',
+          'index': 0,
+        }),
+        isNull,
+      );
+      expect(
+        AnthropicModel.instance.streamOutputFormatter({
+          'type': 'content_block_delta',
+          'delta': 'not-a-map',
+        }),
+        isNull,
+      );
+      expect(
+        AnthropicModel.instance.streamOutputFormatter({
+          'type': 'content_block_delta',
+          'delta': {'type': 'thinking_delta', 'thinking': 'hmm'},
+        }),
+        isNull,
       );
     });
 
