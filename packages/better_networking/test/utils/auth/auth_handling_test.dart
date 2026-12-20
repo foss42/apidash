@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:better_networking/better_networking.dart';
+import 'package:crypto/crypto.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -436,6 +439,127 @@ void main() {
 
         expect(result.headers, isEmpty);
         expect(result.isHeaderEnabledList, isEmpty);
+      },
+    );
+
+    // Regression tests for #1968: the OAuth 1.0 signature must cover the
+    // enabled Params-tab rows and every value of a repeated query key.
+    // The nonce/timestamp are random, so each test reads them back from the
+    // Authorization header and recomputes the expected HMAC-SHA1 signature
+    // over the parameter string that RFC 5849 requires.
+    String expectedOAuth1Signature(
+      String authorizationHeader, {
+      required String baseUri,
+      required List<(String, String)> queryParams,
+    }) {
+      String headerValue(String name) {
+        final match = RegExp('$name="([^"]*)"').firstMatch(authorizationHeader);
+        expect(match, isNotNull, reason: '$name missing from header');
+        return Uri.decodeComponent(match!.group(1)!);
+      }
+
+      String encode(String s) => Uri.encodeComponent(s)
+          .replaceAll('!', '%21')
+          .replaceAll('*', '%2A')
+          .replaceAll("'", '%27')
+          .replaceAll('(', '%28')
+          .replaceAll(')', '%29');
+
+      final pairs =
+          <(String, String)>[
+            ('oauth_consumer_key', 'consumer-key'),
+            ('oauth_nonce', headerValue('oauth_nonce')),
+            ('oauth_signature_method', 'HMAC-SHA1'),
+            ('oauth_timestamp', headerValue('oauth_timestamp')),
+            ('oauth_version', '1.0'),
+            ...queryParams,
+          ].map((p) => (encode(p.$1), encode(p.$2))).toList()..sort((a, b) {
+            final byKey = a.$1.compareTo(b.$1);
+            return byKey != 0 ? byKey : a.$2.compareTo(b.$2);
+          });
+      final baseParams = pairs.map((p) => '${p.$1}=${p.$2}').join('&');
+      final baseString = 'GET&${encode(baseUri)}&${encode(baseParams)}';
+      final digest = Hmac(
+        sha1,
+        utf8.encode('consumer-secret&'),
+      ).convert(utf8.encode(baseString)).bytes;
+      return base64Encode(digest);
+    }
+
+    Future<String> oauth1AuthorizationHeader(HttpRequestModel request) async {
+      const authModel = AuthModel(
+        type: APIAuthType.oauth1,
+        oauth1: AuthOAuth1Model(
+          consumerKey: 'consumer-key',
+          consumerSecret: 'consumer-secret',
+        ),
+      );
+      final result = await handleAuth(request, authModel);
+      final header = result.headers?.firstWhere(
+        (h) => h.name.toLowerCase() == 'authorization',
+      );
+      expect(header?.value, isNotNull);
+      return header!.value!;
+    }
+
+    String signatureOf(String authorizationHeader) {
+      final match = RegExp(
+        r'oauth_signature="([^"]*)"',
+      ).firstMatch(authorizationHeader);
+      expect(match, isNotNull);
+      return Uri.decodeComponent(match!.group(1)!);
+    }
+
+    test(
+      'given handleAuth when OAuth1 request has Params-tab rows then signature covers them and ignores disabled rows',
+      () async {
+        const httpRequestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://api.apidash.dev/users?code=IND',
+          params: [
+            NameValueModel(name: 'q', value: 'search term'),
+            NameValueModel(name: 'debug', value: '1'),
+          ],
+          isParamEnabledList: [true, false],
+        );
+
+        final header = await oauth1AuthorizationHeader(httpRequestModel);
+
+        expect(
+          signatureOf(header),
+          equals(
+            expectedOAuth1Signature(
+              header,
+              baseUri: 'https://api.apidash.dev/users',
+              queryParams: [('code', 'IND'), ('q', 'search term')],
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'given handleAuth when OAuth1 request repeats a query key then signature covers every value',
+      () async {
+        const httpRequestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://api.apidash.dev/users?tag=b&tag=a',
+          params: [NameValueModel(name: 'tag', value: 'c')],
+          isParamEnabledList: [true],
+        );
+
+        final header = await oauth1AuthorizationHeader(httpRequestModel);
+
+        expect(
+          signatureOf(header),
+          equals(
+            expectedOAuth1Signature(
+              header,
+              baseUri: 'https://api.apidash.dev/users',
+              queryParams: [('tag', 'a'), ('tag', 'b'), ('tag', 'c')],
+            ),
+          ),
+        );
       },
     );
 

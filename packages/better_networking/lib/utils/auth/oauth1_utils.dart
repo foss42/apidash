@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:crypto/crypto.dart';
 import '../../models/models.dart';
 import '../../consts.dart';
+import '../uri_utils.dart';
 
 /// Generates a simple OAuth 1.0a Authorization header directly from AuthOAuth1Model model
 ///
@@ -38,9 +39,18 @@ String generateOAuth1AuthHeader(
     oauthParams['oauth_token'] = oauth1Model.accessToken!;
   }
 
-  // Create signature base string and signing key
+  // Create signature base string and signing key.
+  // Sign the final request URI: the URL with the enabled Params-tab rows
+  // merged in, exactly as it will be sent. Signing request.url alone would
+  // omit Params-tab parameters and the server would reject the signature.
   final method = request.method.name.toUpperCase();
-  final uri = Uri.parse(request.url);
+  final (uri, uriError) = getValidRequestUri(
+    request.url,
+    request.enabledParams,
+  );
+  if (uri == null) {
+    throw FormatException(uriError ?? 'Invalid request URL');
+  }
   final baseString = _createSignatureBaseString(method, uri, oauthParams);
 
   // Generate signature based on signature method
@@ -53,7 +63,7 @@ String generateOAuth1AuthHeader(
 
   // Build Authorization header
   final authParts = oauthParams.entries
-      .map((e) => '${e.key}="${Uri.encodeComponent(e.value)}"')
+      .map((e) => '${e.key}="${_encodeParam(e.value)}"')
       .join(',');
 
   return 'OAuth $authParts';
@@ -93,30 +103,35 @@ String _createSignatureBaseString(
   Uri uri,
   Map<String, String> parameters,
 ) {
-  // 1. Percent encode every key and value that will be signed
-  final Map<String, String> encodedParams = <String, String>{};
+  // 1. Percent encode every key and value that will be signed.
+  // Keep a list of pairs, not a map: repeated query keys (for example
+  // ?tag=a&tag=b) must each be signed (RFC 5849 section 3.4.1.3.2).
+  final List<(String, String)> encodedParams = <(String, String)>[];
 
   // Encode OAuth parameters
   parameters.forEach((String k, String v) {
-    encodedParams[_encodeParam(k)] = _encodeParam(v);
+    encodedParams.add((_encodeParam(k), _encodeParam(v)));
   });
 
-  // Add and encode query parameters from the URI
-  uri.queryParameters.forEach((String k, String v) {
-    encodedParams[_encodeParam(k)] = _encodeParam(v);
+  // Add and encode every query parameter value from the URI
+  uri.queryParametersAll.forEach((String k, List<String> values) {
+    for (final v in values) {
+      encodedParams.add((_encodeParam(k), _encodeParam(v)));
+    }
   });
 
   // Remove 'realm' parameter if present (not included in signature)
-  encodedParams.remove('realm');
+  encodedParams.removeWhere((pair) => pair.$1 == 'realm');
 
-  // 2. Sort the list of parameters alphabetically by encoded key
-  final List<String> sortedEncodedKeys = encodedParams.keys.toList()..sort();
+  // 2. Sort by encoded key, then by encoded value for repeated keys
+  encodedParams.sort((a, b) {
+    final byKey = a.$1.compareTo(b.$1);
+    return byKey != 0 ? byKey : a.$2.compareTo(b.$2);
+  });
 
   // 3-7. Create parameter string
-  final String baseParams = sortedEncodedKeys
-      .map((String k) {
-        return '$k=${encodedParams[k]}';
-      })
+  final String baseParams = encodedParams
+      .map((pair) => '${pair.$1}=${pair.$2}')
       .join('&');
 
   // Create base URI (origin + path)
@@ -124,8 +139,8 @@ String _createSignatureBaseString(
 
   // Create signature base string
   return '${method.toUpperCase()}&'
-      '${Uri.encodeComponent(baseUri)}&'
-      '${Uri.encodeComponent(baseParams)}';
+      '${_encodeParam(baseUri)}&'
+      '${_encodeParam(baseParams)}';
 }
 
 /// Generates signature based on the specified signature method
@@ -141,13 +156,13 @@ String _generateSignature(
   switch (signatureMethod) {
     case OAuth1SignatureMethod.hmacSha1:
       final signingKey =
-          '${Uri.encodeComponent(oauth1Model.consumerSecret)}&'
-          '${Uri.encodeComponent(oauth1Model.tokenSecret ?? '')}';
+          '${_encodeParam(oauth1Model.consumerSecret)}&'
+          '${_encodeParam(oauth1Model.tokenSecret ?? '')}';
       return _generateHmacSha1Signature(baseString, signingKey);
     case OAuth1SignatureMethod.plaintext:
       final signingKey =
-          '${Uri.encodeComponent(oauth1Model.consumerSecret)}&'
-          '${Uri.encodeComponent(oauth1Model.tokenSecret ?? '')}';
+          '${_encodeParam(oauth1Model.consumerSecret)}&'
+          '${_encodeParam(oauth1Model.tokenSecret ?? '')}';
       return signingKey;
   }
 }
