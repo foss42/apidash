@@ -185,7 +185,11 @@ class HistoryRequestPane extends ConsumerWidget {
         ],
         children: [
           RequestDataTable(rows: params, keyName: kNameURLParam),
-          AuthPage(authModel: authModel, readOnly: true),
+          AuthPage(
+            key: ValueKey(selectedId),
+            authModel: authModel,
+            readOnly: true,
+          ),
           RequestDataTable(rows: headers, keyName: kNameHeader),
           const HisRequestBody(),
           const HistoryScriptsTab(),
@@ -215,7 +219,11 @@ class HistoryRequestPane extends ConsumerWidget {
         ],
         children: [
           RequestDataTable(rows: headers, keyName: kNameHeader),
-          AuthPage(authModel: authModel, readOnly: true),
+          AuthPage(
+            key: ValueKey(selectedId),
+            authModel: authModel,
+            readOnly: true,
+          ),
           const HisRequestBody(),
           const HistoryScriptsTab(),
         ],

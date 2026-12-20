@@ -12,6 +12,7 @@ class EditGrpcRequestAuth extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final selectedId = ref.watch(selectedIdStateProvider);
     final grpcModel = ref.watch(
       selectedRequestModelProvider.select((r) => r?.grpcRequestModel),
     );
@@ -20,12 +21,15 @@ class EditGrpcRequestAuth extends ConsumerWidget {
     }
 
     return AuthPage(
+      key: ValueKey(selectedId),
       authModel: grpcModel.authModel,
       onChangedAuthType: (newType) {
         if (newType == null) return;
         final grpc = ref.read(selectedRequestModelProvider)?.grpcRequestModel;
         if (grpc == null) return;
-        ref.read(collectionStateNotifierProvider.notifier).update(
+        ref
+            .read(collectionStateNotifierProvider.notifier)
+            .update(
               grpcRequestModel: grpc.copyWith(
                 authModel:
                     (grpc.authModel ?? const AuthModel(type: APIAuthType.none))
@@ -36,7 +40,9 @@ class EditGrpcRequestAuth extends ConsumerWidget {
       updateAuthData: (model) {
         final grpc = ref.read(selectedRequestModelProvider)?.grpcRequestModel;
         if (grpc == null) return;
-        ref.read(collectionStateNotifierProvider.notifier).update(
+        ref
+            .read(collectionStateNotifierProvider.notifier)
+            .update(
               grpcRequestModel: grpc.copyWith(
                 authModel: model ?? const AuthModel(type: APIAuthType.none),
               ),

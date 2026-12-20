@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:apidash/consts.dart';
 import 'package:flutter/material.dart';
 import 'package:apidash_design_system/apidash_design_system.dart';
@@ -13,15 +12,16 @@ class EnvAuthField extends StatefulWidget {
   final String? infoText;
   final String? initialValue;
 
-  const EnvAuthField(
-      {super.key,
-      this.title,
-      required this.hintText,
-      required this.onChanged,
-      this.readOnly = false,
-      this.isObscureText = false,
-      this.infoText,
-      this.initialValue = ""});
+  const EnvAuthField({
+    super.key,
+    this.title,
+    required this.hintText,
+    required this.onChanged,
+    this.readOnly = false,
+    this.isObscureText = false,
+    this.infoText,
+    this.initialValue = "",
+  });
 
   @override
   State<EnvAuthField> createState() => _AuthFieldState();
@@ -77,7 +77,7 @@ class _AuthFieldState extends State<EnvAuthField> {
           ),
           const SizedBox(height: 6),
           EnvironmentTriggerField(
-            keyId: "auth-${widget.title ?? widget.hintText}-${Random.secure()}",
+            keyId: "auth-${widget.title ?? widget.hintText}",
             onChanged: (value) {
               setState(() {
                 _currentValue = value;
@@ -103,8 +103,8 @@ class _AuthFieldState extends State<EnvAuthField> {
               isDense: true,
               contentPadding: kIsMobile ? kPh6b12 : null,
               // null when initial text contains env vars
-              suffixIcon: (widget.isObscureText &&
-                      !_currentValue.contains("{{"))
+              suffixIcon:
+                  (widget.isObscureText && !_currentValue.contains("{{"))
                   ? IconButton(
                       icon: Icon(
                         _obscureText ? Icons.visibility_off : Icons.visibility,
