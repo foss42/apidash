@@ -91,6 +91,14 @@ void main() {
       ]);
     });
 
+    test('keeps order when a disabled name repeats', () async {
+      await expectPreserved([], [
+        ('k', 'one', false),
+        ('b', 'two', true),
+        ('k', 'three', true),
+      ]);
+    });
+
     test('keeps rows that are all enabled', () async {
       await expectPreserved(
         [('X-A', 'one', true), ('X-B', 'two', true)],
