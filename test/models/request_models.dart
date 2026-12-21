@@ -265,3 +265,45 @@ const requestModelOptions1 = RequestModel(
   apiType: APIType.rest,
   httpRequestModel: httpRequestModelOptions1,
 );
+
+/// GET request model with Basic Auth
+const requestModelGetBasicAuth = RequestModel(
+  id: 'getBasicAuth',
+  apiType: APIType.rest,
+  httpRequestModel: httpRequestModelGetBasicAuth,
+);
+
+/// GET request model with headers & Bearer Token auth
+const requestModelGetBearerAuth = RequestModel(
+  id: 'getBearerAuth',
+  apiType: APIType.rest,
+  httpRequestModel: httpRequestModelGetBearerAuth,
+);
+
+/// GET request model with API Key auth added to the headers
+const requestModelGetApiKeyHeaderAuth = RequestModel(
+  id: 'getApiKeyHeaderAuth',
+  apiType: APIType.rest,
+  httpRequestModel: httpRequestModelGetApiKeyHeaderAuth,
+);
+
+/// GET request model with API Key auth added to the query params
+const requestModelGetApiKeyQueryAuth = RequestModel(
+  id: 'getApiKeyQueryAuth',
+  apiType: APIType.rest,
+  httpRequestModel: httpRequestModelGetApiKeyQueryAuth,
+);
+
+/// GET request model with JWT Bearer auth added to the headers
+const requestModelGetJwtAuth = RequestModel(
+  id: 'getJwtAuth',
+  apiType: APIType.rest,
+  httpRequestModel: httpRequestModelGetJwtAuth,
+);
+
+/// GET request model with Digest auth
+const requestModelGetDigestAuth = RequestModel(
+  id: 'getDigestAuth',
+  apiType: APIType.rest,
+  httpRequestModel: httpRequestModelGetDigestAuth,
+);
