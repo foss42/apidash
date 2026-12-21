@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:apidash/utils/har_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -7,6 +9,197 @@ import '../models/request_models.dart';
 
 void main() {
   group("Testing HAR Utils", () {
+    test(
+      'Test requestModelToHARJsonRequest exportMode=true preserves duplicate headers',
+      () {
+        const requestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://example.com',
+          headers: [
+            NameValueModel(name: 'X-Custom', value: 'first'),
+            NameValueModel(name: 'X-Custom', value: 'second'),
+            NameValueModel(name: 'X-Custom', value: 'third'),
+          ],
+          isHeaderEnabledList: [true, false, true],
+        );
+
+        final result = requestModelToHARJsonRequest(
+          requestModel,
+          exportMode: true,
+        );
+
+        expect(result['headers'], [
+          {
+            'name': 'X-Custom',
+            'value': 'first',
+            'comment': '',
+            'disabled': false,
+          },
+          {
+            'name': 'X-Custom',
+            'value': 'second',
+            'comment': '',
+            'disabled': true,
+          },
+          {
+            'name': 'X-Custom',
+            'value': 'third',
+            'comment': '',
+            'disabled': false,
+          },
+        ]);
+      },
+    );
+
+    test(
+      'Test requestModelToHARJsonRequest exportMode=true preserves duplicate query parameters',
+      () {
+        const requestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://example.com',
+          params: [
+            NameValueModel(name: 'tag', value: 'flutter'),
+            NameValueModel(name: 'tag', value: 'dart'),
+            NameValueModel(name: 'tag', value: 'testing'),
+          ],
+          isParamEnabledList: [true, false, true],
+        );
+
+        final result = requestModelToHARJsonRequest(
+          requestModel,
+          exportMode: true,
+        );
+
+        expect(result['queryString'], [
+          {'name': 'tag', 'value': 'flutter', 'comment': '', 'disabled': false},
+          {'name': 'tag', 'value': 'dart', 'comment': '', 'disabled': true},
+          {'name': 'tag', 'value': 'testing', 'comment': '', 'disabled': false},
+        ]);
+      },
+    );
+
+    test('exportMode=true preserves interleaved query parameter row order', () {
+      const requestModel = HttpRequestModel(
+        method: HTTPVerb.get,
+        url: 'https://example.com',
+        params: [
+          NameValueModel(name: 'k', value: 'one'),
+          NameValueModel(name: 'b', value: 'two'),
+          NameValueModel(name: 'k', value: 'three'),
+        ],
+        isParamEnabledList: [true, false, true],
+      );
+
+      final result = requestModelToHARJsonRequest(
+        requestModel,
+        exportMode: true,
+      );
+
+      expect(
+        result['queryString']
+            .map((row) => [row['name'], row['value'], row['disabled']])
+            .toList(),
+        [
+          ['k', 'one', false],
+          ['b', 'two', true],
+          ['k', 'three', false],
+        ],
+      );
+    });
+
+    test(
+      'exportMode=true avoids duplicating URL query parameters in params',
+      () {
+        const requestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://example.com?k=one&b=two&k=three',
+          params: [
+            NameValueModel(name: 'k', value: 'one'),
+            NameValueModel(name: 'b', value: 'two'),
+            NameValueModel(name: 'k', value: 'three'),
+          ],
+          isParamEnabledList: [true, false, true],
+        );
+
+        final result = requestModelToHARJsonRequest(
+          requestModel,
+          exportMode: true,
+        );
+
+        expect(result['queryString'].length, 3);
+        expect(result['queryString'].map((row) => row['name']).toList(), [
+          'k',
+          'b',
+          'k',
+        ]);
+      },
+    );
+
+    test('exportMode=true preserves URL-only query parameters once', () {
+      const requestModel = HttpRequestModel(
+        method: HTTPVerb.get,
+        url: 'https://example.com?k=one&b=two&k=three',
+      );
+
+      final result = requestModelToHARJsonRequest(
+        requestModel,
+        exportMode: true,
+      );
+
+      expect(
+        result['queryString']
+            .map((row) => [row['name'], row['value'], row['disabled']])
+            .toList(),
+        [
+          ['k', 'one', false],
+          ['b', 'two', false],
+          ['k', 'three', false],
+        ],
+      );
+    });
+
+    test(
+      'HAR export and import round trip preserves duplicate and disabled rows',
+      () {
+        const requestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://example.com',
+          headers: [
+            NameValueModel(name: 'X-Test', value: 'one'),
+            NameValueModel(name: 'X-Test', value: 'two'),
+          ],
+          params: [
+            NameValueModel(name: 'k', value: 'one'),
+            NameValueModel(name: 'b', value: 'two'),
+            NameValueModel(name: 'k', value: 'three'),
+          ],
+          isHeaderEnabledList: [true, false],
+          isParamEnabledList: [false, true, false],
+        );
+
+        final exported = requestModelToHARJsonRequest(
+          requestModel,
+          exportMode: true,
+        );
+        final content = jsonEncode({
+          'log': {
+            'entries': [
+              {'request': exported},
+            ],
+          },
+        });
+        final imported = HarParserIO()
+            .getHttpRequestModelList(content)!
+            .single
+            .$2;
+
+        expect(imported.headers, requestModel.headers);
+        expect(imported.params, requestModel.params);
+        expect(imported.isHeaderEnabledList, [true, false]);
+        expect(imported.isParamEnabledList, [false, true, false]);
+      },
+    );
+
     test('Test collectionToHAR', () async {
       Map<String, dynamic> expectedResult = {
         'log': {
@@ -54,10 +247,20 @@ void main() {
                 'url': 'https://api.github.com/repos/foss42/apidash?raw=true',
                 'httpVersion': 'HTTP/1.1',
                 'queryString': [
-                  {'name': 'raw', 'value': 'true', 'comment': ''},
+                  {
+                    'name': 'raw',
+                    'value': 'true',
+                    'comment': '',
+                    'disabled': false,
+                  },
                 ],
                 'headers': [
-                  {'name': 'User-Agent', 'value': 'Test Agent', 'comment': ''},
+                  {
+                    'name': 'User-Agent',
+                    'value': 'Test Agent',
+                    'comment': '',
+                    'disabled': false,
+                  },
                 ],
                 'comment': '',
                 'cookies': [],
@@ -104,17 +307,43 @@ void main() {
                     'https://api.apidash.dev/humanize/social?num=8700000&digits=3&system=SS&add_space=true',
                 'httpVersion': 'HTTP/1.1',
                 'queryString': [
-                  {'name': 'num', 'value': '8700000', 'comment': ''},
-                  {'name': 'digits', 'value': '3', 'comment': ''},
-                  {'name': 'system', 'value': 'SS', 'comment': ''},
-                  {'name': 'add_space', 'value': 'true', 'comment': ''},
+                  {
+                    'name': 'num',
+                    'value': '8700000',
+                    'comment': '',
+                    'disabled': false,
+                  },
+                  {
+                    'name': 'digits',
+                    'value': '3',
+                    'comment': '',
+                    'disabled': false,
+                  },
+                  {
+                    'name': 'system',
+                    'value': 'SS',
+                    'comment': '',
+                    'disabled': true,
+                  },
+                  {
+                    'name': 'add_space',
+                    'value': 'true',
+                    'comment': '',
+                    'disabled': true,
+                  },
                 ],
                 'headers': [
-                  {'name': 'User-Agent', 'value': 'Test Agent', 'comment': ''},
+                  {
+                    'name': 'User-Agent',
+                    'value': 'Test Agent',
+                    'comment': '',
+                    'disabled': false,
+                  },
                   {
                     'name': 'Content-Type',
                     'value': 'application/json',
                     'comment': '',
+                    'disabled': true,
                   },
                 ],
                 'comment': '',
@@ -166,8 +395,14 @@ void main() {
                     'name': 'Content-Type',
                     'value': 'application/json',
                     'comment': '',
+                    'disabled': false,
                   },
-                  {'name': 'User-Agent', 'value': 'Test Agent', 'comment': ''},
+                  {
+                    'name': 'User-Agent',
+                    'value': 'Test Agent',
+                    'comment': '',
+                    'disabled': false,
+                  },
                 ],
                 'postData': {
                   'mimeType': 'application/json',
@@ -232,10 +467,15 @@ void main() {
         'url': 'https://api.github.com/repos/foss42/apidash?raw=true',
         'httpVersion': 'HTTP/1.1',
         'queryString': [
-          {'name': 'raw', 'value': 'true', 'comment': ''},
+          {'name': 'raw', 'value': 'true', 'comment': '', 'disabled': false},
         ],
         'headers': [
-          {'name': 'User-Agent', 'value': 'Test Agent', 'comment': ''},
+          {
+            'name': 'User-Agent',
+            'value': 'Test Agent',
+            'comment': '',
+            'disabled': false,
+          },
         ],
         'comment': '',
         'cookies': [],
@@ -284,7 +524,12 @@ void main() {
         'httpVersion': 'HTTP/1.1',
         'queryString': [],
         'headers': [
-          {'name': 'Content-Type', 'value': 'application/json', 'comment': ''},
+          {
+            'name': 'Content-Type',
+            'value': 'application/json',
+            'comment': '',
+            'disabled': false,
+          },
         ],
         'postData': {
           'mimeType': 'application/json',
