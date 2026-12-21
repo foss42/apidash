@@ -197,6 +197,112 @@ void main() {
       );
       expect(res, isNull);
     });
+
+    test('apply_to_selected preserves params from List payload', () async {
+      result = await service.applyCurl(
+        payload: {
+          'method': 'GET',
+          'url': 'https://api.apidash.dev/items',
+          'params': [
+            {'name': 'size', 'value': '10'},
+            {'name': 'page', 'value': '2'},
+          ],
+        },
+        target: 'apply_to_selected',
+        requestId: 'r1',
+        updateSelected:
+            ({
+              required String id,
+              HTTPVerb? method,
+              String? url,
+              List<NameValueModel>? headers,
+              List<bool>? isHeaderEnabledList,
+              String? body,
+              ContentType? bodyContentType,
+              List<FormDataModel>? formData,
+              List<NameValueModel>? params,
+              List<bool>? isParamEnabledList,
+              String? postRequestScript,
+            }) {
+              lastUpdate = {
+                'params': params,
+                'isParamEnabledList': isParamEnabledList,
+              };
+            },
+        addNewRequest: (_, {name}) {},
+        ensureBaseUrl: (b) async => 'BASE_URL_API_APIDASH_DEV',
+      );
+      expect(result!.systemMessage, contains('Applied cURL'));
+      expect(lastUpdate!['params'], const [
+        NameValueModel(name: 'size', value: '10'),
+        NameValueModel(name: 'page', value: '2'),
+      ]);
+      expect(lastUpdate!['isParamEnabledList'], [true, true]);
+    });
+
+    test('apply_to_new preserves params from List and Map payloads', () async {
+      result = await service.applyCurl(
+        payload: {
+          'method': 'GET',
+          'url': 'https://api.apidash.dev/items',
+          'params': [
+            {'name': 'size', 'value': '10'},
+          ],
+        },
+        target: 'apply_to_new',
+        requestId: 'r1',
+        updateSelected:
+            ({
+              required String id,
+              HTTPVerb? method,
+              String? url,
+              List<NameValueModel>? headers,
+              List<bool>? isHeaderEnabledList,
+              String? body,
+              ContentType? bodyContentType,
+              List<FormDataModel>? formData,
+              List<NameValueModel>? params,
+              List<bool>? isParamEnabledList,
+              String? postRequestScript,
+            }) {},
+        addNewRequest: (model, {name}) => newModel = model,
+        ensureBaseUrl: (b) async => 'BASE_URL_API_APIDASH_DEV',
+      );
+      expect(newModel!.params, const [
+        NameValueModel(name: 'size', value: '10'),
+      ]);
+      expect(newModel!.isParamEnabledList, [true]);
+
+      await service.applyCurl(
+        payload: {
+          'method': 'GET',
+          'url': 'https://api.apidash.dev/items',
+          'params': {'filter': 'active'},
+        },
+        target: 'apply_to_new',
+        requestId: 'r1',
+        updateSelected:
+            ({
+              required String id,
+              HTTPVerb? method,
+              String? url,
+              List<NameValueModel>? headers,
+              List<bool>? isHeaderEnabledList,
+              String? body,
+              ContentType? bodyContentType,
+              List<FormDataModel>? formData,
+              List<NameValueModel>? params,
+              List<bool>? isParamEnabledList,
+              String? postRequestScript,
+            }) {},
+        addNewRequest: (model, {name}) => newModel = model,
+        ensureBaseUrl: (b) async => 'BASE_URL_API_APIDASH_DEV',
+      );
+      expect(newModel!.params, const [
+        NameValueModel(name: 'filter', value: 'active'),
+      ]);
+      expect(newModel!.isParamEnabledList, [true]);
+    });
   });
 
   group('RequestApplyService.applyOpenApi', () {

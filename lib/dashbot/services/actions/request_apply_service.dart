@@ -51,6 +51,7 @@ class RequestApplyService {
     final headers = headersMap.entries
         .map((e) => NameValueModel(name: e.key, value: e.value.toString()))
         .toList();
+    final params = _parseParams(payload['params']);
 
     final body = payload['body'] as String?;
     final formFlag = payload['form'] == true;
@@ -105,8 +106,8 @@ class RequestApplyService {
         body: body,
         bodyContentType: bodyContentType,
         formData: formData.isEmpty ? null : formData,
-        params: const [],
-        isParamEnabledList: const [],
+        params: params,
+        isParamEnabledList: List<bool>.filled(params.length, true),
       );
       return const ApplyResult(
         systemMessage: 'Applied cURL to the selected request.',
@@ -121,6 +122,9 @@ class RequestApplyService {
         body: body,
         bodyContentType: bodyContentType,
         formData: formData.isEmpty ? null : formData,
+        params: params.isEmpty ? null : params,
+        isParamEnabledList:
+            params.isEmpty ? null : List<bool>.filled(params.length, true),
       );
       addNewRequest(model, name: 'Imported cURL');
       return const ApplyResult(
@@ -129,6 +133,33 @@ class RequestApplyService {
       );
     }
     return null;
+  }
+
+  List<NameValueModel> _parseParams(dynamic raw) {
+    if (raw is List) {
+      return raw
+          .whereType<Map>()
+          .map(
+            (e) => NameValueModel(
+              name: (e['name'] as String?) ?? '',
+              value: (e['value'] ?? '').toString(),
+            ),
+          )
+          .where((p) => p.name.isNotEmpty)
+          .toList();
+    }
+    if (raw is Map) {
+      return raw.entries
+          .map(
+            (e) => NameValueModel(
+              name: e.key.toString(),
+              value: (e.value ?? '').toString(),
+            ),
+          )
+          .where((p) => p.name.isNotEmpty)
+          .toList();
+    }
+    return const [];
   }
 
   Future<ApplyResult?> applyOpenApi({
