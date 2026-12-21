@@ -598,4 +598,76 @@ void main() {
       ),
     );
   });
+
+  group('repeated -b / --cookie flags', () {
+    test('two -b flags keep both cookies', () {
+      expect(
+        Curl.parse("curl -b 'a=1' -b 'b=2' https://api.apidash.dev/echo"),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev/echo'),
+          cookie: 'a=1; b=2',
+        ),
+      );
+    });
+
+    test('three -b flags keep all cookies in order', () {
+      expect(
+        Curl.parse(
+          "curl -b 'a=1' -b 'b=2' -b 'c=3' https://api.apidash.dev/echo",
+        ),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev/echo'),
+          cookie: 'a=1; b=2; c=3',
+        ),
+      );
+    });
+
+    test('repeated --cookie long form keeps both cookies', () {
+      expect(
+        Curl.parse(
+          "curl --cookie 'a=1' --cookie 'b=2' https://api.apidash.dev/echo",
+        ),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev/echo'),
+          cookie: 'a=1; b=2',
+        ),
+      );
+    });
+
+    test('multi-cookie -b followed by another -b keeps all cookies', () {
+      expect(
+        Curl.parse("curl -b 'a=1; b=2' -b 'c=3' https://api.apidash.dev/echo"),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev/echo'),
+          cookie: 'a=1; b=2; c=3',
+        ),
+      );
+    });
+
+    test('single -b with multiple cookies is unchanged', () {
+      expect(
+        Curl.parse("curl -b 'a=1; b=2' https://api.apidash.dev/echo"),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev/echo'),
+          cookie: 'a=1; b=2',
+        ),
+      );
+    });
+
+    test('single -b with "=" in the value is unchanged', () {
+      expect(
+        Curl.parse("curl -b 'token=abc=def' https://api.apidash.dev/echo"),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev/echo'),
+          cookie: 'token=abc=def',
+        ),
+      );
+    });
+  });
 }
