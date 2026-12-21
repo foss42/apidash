@@ -182,6 +182,79 @@ void main() {
       String expected = "{{url1}}/humanize/social?num=8940000";
       expect(substituteVariables(input, combinedEnvVarsMap), expected);
     });
+
+    test(
+      "Testing substituteVariables escapes regex special characters in keys",
+      () {
+        const specialEnvMap = {
+          "auth(v2)": "token-parens",
+          "api.url": "https://example.com",
+          "foo+bar": "plus-val",
+          "foo*bar": "star-val",
+          "foo?bar": "question-val",
+          "arr[0]": "bracket-val",
+          "a|b": "pipe-val",
+          "unclosed(key": "unclosed-val",
+          r"path\seg": "slash-val",
+          r"cost$1": "dollar-val",
+          "^start": "caret-val",
+          "{nested}": "brace-val",
+        };
+        expect(
+          substituteVariables("Bearer {{auth(v2)}}", specialEnvMap),
+          "Bearer token-parens",
+        );
+        expect(
+          substituteVariables("{{api.url}}/{{api-url}}", specialEnvMap),
+          "https://example.com/{{api-url}}",
+        );
+        expect(
+          substituteVariables(
+            "{{foo+bar}} {{foo*bar}} {{foo?bar}} {{arr[0]}} {{a|b}} {{a}}",
+            specialEnvMap,
+          ),
+          "plus-val star-val question-val bracket-val pipe-val {{a}}",
+        );
+        expect(
+          substituteVariables(
+            r"{{unclosed(key}} {{path\seg}} {{cost$1}} {{^start}} {{{nested}}}",
+            specialEnvMap,
+          ),
+          "unclosed-val slash-val dollar-val caret-val brace-val",
+        );
+        expect(
+          substituteHttpRequestModel(
+            const HttpRequestModel(
+              url: "{{api.url}}/v1",
+              authModel: AuthModel(
+                type: APIAuthType.bearer,
+                bearer: AuthBearerModel(token: "{{auth(v2)}}"),
+              ),
+            ),
+            {
+              "activeEnv": [
+                EnvironmentVariableModel(
+                  key: "api.url",
+                  value: "https://example.com",
+                ),
+                EnvironmentVariableModel(
+                  key: "auth(v2)",
+                  value: "token-parens",
+                ),
+              ],
+            },
+            "activeEnv",
+          ),
+          const HttpRequestModel(
+            url: "https://example.com/v1",
+            authModel: AuthModel(
+              type: APIAuthType.bearer,
+              bearer: AuthBearerModel(token: "token-parens"),
+            ),
+          ),
+        );
+      },
+    );
   });
 
   group("Testing substituteHttpRequestModel function", () {
