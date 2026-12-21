@@ -168,4 +168,32 @@ void main() {
 
     expect(focusNode.hasFocus, false);
   });
+
+  testWidgets('Testing Json Search Field', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    String? changedValue;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        title: 'Json Search Field',
+        theme: kThemeDataLight,
+        home: Scaffold(
+          body: JsonSearchField(
+            controller: controller,
+            onChanged: (value) => changedValue = value,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Search..'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'name');
+    await tester.pump();
+
+    expect(changedValue, 'name');
+    expect(controller.text, 'name');
+  });
 }
