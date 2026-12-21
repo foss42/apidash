@@ -1,7 +1,7 @@
 import 'package:apidash_design_system/apidash_design_system.dart';
 import 'package:flutter/material.dart';
 
-class ReadOnlyTextField extends StatelessWidget {
+class ReadOnlyTextField extends StatefulWidget {
   const ReadOnlyTextField({
     super.key,
     this.initialValue,
@@ -14,12 +14,43 @@ class ReadOnlyTextField extends StatelessWidget {
   final InputDecoration? decoration;
 
   @override
+  State<ReadOnlyTextField> createState() => _ReadOnlyTextFieldState();
+}
+
+class _ReadOnlyTextFieldState extends State<ReadOnlyTextField> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant ReadOnlyTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialValue != oldWidget.initialValue) {
+      final nextText = widget.initialValue ?? '';
+      if (_controller.text != nextText) {
+        _controller.text = nextText;
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return TextField(
       readOnly: true,
-      controller: TextEditingController(text: initialValue),
-      style: style,
-      decoration: decoration ??
+      controller: _controller,
+      style: widget.style,
+      decoration:
+          widget.decoration ??
           const InputDecoration(
             isDense: true,
             border: InputBorder.none,
