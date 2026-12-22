@@ -90,8 +90,8 @@ Map<String, dynamic> _$HeaderToJson(_Header instance) => <String, dynamic>{
 _Url _$UrlFromJson(Map json) => _Url(
   raw: json['raw'] as String?,
   protocol: json['protocol'] as String?,
-  host: (json['host'] as List<dynamic>?)?.map((e) => e as String).toList(),
-  path: (json['path'] as List<dynamic>?)?.map((e) => e as String).toList(),
+  host: _hostFromJson(json['host']),
+  path: _pathFromJson(json['path']),
   query: (json['query'] as List<dynamic>?)
       ?.map((e) => Query.fromJson(Map<String, dynamic>.from(e as Map)))
       .toList(),

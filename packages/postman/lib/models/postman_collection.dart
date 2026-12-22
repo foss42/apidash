@@ -108,12 +108,24 @@ abstract class Url with _$Url {
   const factory Url({
     String? raw,
     String? protocol,
-    List<String>? host,
-    List<String>? path,
+    @JsonKey(fromJson: _hostFromJson) List<String>? host,
+    @JsonKey(fromJson: _pathFromJson) List<String>? path,
     List<Query>? query,
   }) = _Url;
 
   factory Url.fromJson(Map<String, dynamic> json) => _$UrlFromJson(json);
+}
+
+List<String>? _hostFromJson(Object? host) {
+  if (host is String) return host.split('.');
+  return (host as List?)?.cast<String>().toList();
+}
+
+List<String>? _pathFromJson(Object? path) {
+  if (path is! String) return (path as List?)?.cast<String>().toList();
+  // Only the leading slash is structural. Keep encoded and empty segments.
+  final relative = path.startsWith('/') ? path.substring(1) : path;
+  return relative.isEmpty ? <String>[] : relative.split('/');
 }
 
 @freezed
