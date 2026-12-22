@@ -57,7 +57,42 @@ class InsomniaIO {
     String? body;
     List<FormDataModel>? formData;
     if (resource.body != null && resource.body?.mimeType != null) {
-      if (bodyContentType == ContentType.formdata) {
+      final mediaType = getMediaTypeFromContentType(resource.body?.mimeType);
+      final isUrlEncoded =
+          mediaType?.type == kTypeApplication &&
+          mediaType?.subtype == kSubTypeXWwwFormUrlencoded;
+      if (isUrlEncoded) {
+        // Insomnia exports urlencoded bodies as params with no text.
+        // API Dash has no urlencoded ContentType, so preserve the wire
+        // format as an encoded text body plus the Content-Type header
+        // instead of converting the fields to multipart form data.
+        bodyContentType = ContentType.text;
+        final bodyParams = resource.body?.params ?? <Formdatum>[];
+        body = bodyParams.isNotEmpty
+            ? bodyParams
+                  .map(
+                    (param) =>
+                        '${Uri.encodeQueryComponent(param.name ?? "")}'
+                        '=${Uri.encodeQueryComponent(param.value ?? "")}',
+                  )
+                  .join('&')
+            : resource.body?.text;
+        final hasEnabledContentTypeHeader = headers.asMap().entries.any(
+          (entry) =>
+              isHeaderEnabledList[entry.key] &&
+              entry.value.name.toLowerCase() ==
+                  kHeaderContentType.toLowerCase(),
+        );
+        if (body != null && body.isNotEmpty && !hasEnabledContentTypeHeader) {
+          headers.add(
+            const NameValueModel(
+              name: kHeaderContentType,
+              value: '$kTypeApplication/$kSubTypeXWwwFormUrlencoded',
+            ),
+          );
+          isHeaderEnabledList.add(true);
+        }
+      } else if (bodyContentType == ContentType.formdata) {
         formData = [];
         for (var fd in resource.body?.params ?? <Formdatum>[]) {
           var name = fd.name ?? "";
