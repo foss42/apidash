@@ -231,7 +231,7 @@ The monorepo contains reusable packages managed by Melos:
 | `apidash_core` | Core models, HTTP client, utilities shared across the app |
 | `apidash_design_system` | Material 3 design tokens, reusable UI components |
 | `curl_parser` | Parse cURL commands into request models |
-| `postman` | Parse Postman Collection v2.1 files |
+| `postman` | Parse Postman Collection v2.1 files, including string and object request URLs |
 | `insomnia_collection` | Parse Insomnia v4 exports |
 | `har` | Parse HTTP Archive v1.2 files |
 | `genai` | AI provider integration (model management, API calls) |

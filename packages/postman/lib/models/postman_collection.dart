@@ -74,11 +74,30 @@ abstract class Request with _$Request {
     String? method,
     List<Header>? header,
     Body? body,
-    Url? url,
+    @JsonKey(fromJson: _requestUrlFromJson) Url? url,
   }) = _Request;
 
   factory Request.fromJson(Map<String, dynamic> json) =>
       _$RequestFromJson(json);
+}
+
+Url? _requestUrlFromJson(Object? value) {
+  if (value == null) return null;
+  if (value is! String) {
+    return Url.fromJson(Map<String, dynamic>.from(value as Map));
+  }
+
+  final parameters = Uri.tryParse(value)?.queryParametersAll;
+  return Url(
+    raw: value,
+    query: parameters == null || parameters.isEmpty
+        ? null
+        : [
+            for (final entry in parameters.entries)
+              for (final value in entry.value)
+                Query(key: entry.key, value: value),
+          ],
+  );
 }
 
 @freezed
