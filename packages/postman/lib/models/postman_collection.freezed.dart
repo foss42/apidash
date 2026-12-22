@@ -1497,7 +1497,7 @@ as bool?,
 /// @nodoc
 mixin _$Url {
 
- String? get raw; String? get protocol; List<String>? get host; List<String>? get path; List<Query>? get query;
+ String? get raw; String? get protocol;@JsonKey(fromJson: _hostFromJson) List<String>? get host;@JsonKey(fromJson: _pathFromJson) List<String>? get path; List<Query>? get query;
 /// Create a copy of Url
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1530,7 +1530,7 @@ abstract mixin class $UrlCopyWith<$Res>  {
   factory $UrlCopyWith(Url value, $Res Function(Url) _then) = _$UrlCopyWithImpl;
 @useResult
 $Res call({
- String? raw, String? protocol, List<String>? host, List<String>? path, List<Query>? query
+ String? raw, String? protocol,@JsonKey(fromJson: _hostFromJson) List<String>? host,@JsonKey(fromJson: _pathFromJson) List<String>? path, List<Query>? query
 });
 
 
@@ -1639,7 +1639,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? raw,  String? protocol,  List<String>? host,  List<String>? path,  List<Query>? query)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? raw,  String? protocol, @JsonKey(fromJson: _hostFromJson)  List<String>? host, @JsonKey(fromJson: _pathFromJson)  List<String>? path,  List<Query>? query)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Url() when $default != null:
 return $default(_that.raw,_that.protocol,_that.host,_that.path,_that.query);case _:
@@ -1660,7 +1660,7 @@ return $default(_that.raw,_that.protocol,_that.host,_that.path,_that.query);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? raw,  String? protocol,  List<String>? host,  List<String>? path,  List<Query>? query)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? raw,  String? protocol, @JsonKey(fromJson: _hostFromJson)  List<String>? host, @JsonKey(fromJson: _pathFromJson)  List<String>? path,  List<Query>? query)  $default,) {final _that = this;
 switch (_that) {
 case _Url():
 return $default(_that.raw,_that.protocol,_that.host,_that.path,_that.query);case _:
@@ -1680,7 +1680,7 @@ return $default(_that.raw,_that.protocol,_that.host,_that.path,_that.query);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? raw,  String? protocol,  List<String>? host,  List<String>? path,  List<Query>? query)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? raw,  String? protocol, @JsonKey(fromJson: _hostFromJson)  List<String>? host, @JsonKey(fromJson: _pathFromJson)  List<String>? path,  List<Query>? query)?  $default,) {final _that = this;
 switch (_that) {
 case _Url() when $default != null:
 return $default(_that.raw,_that.protocol,_that.host,_that.path,_that.query);case _:
@@ -1695,13 +1695,13 @@ return $default(_that.raw,_that.protocol,_that.host,_that.path,_that.query);case
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _Url implements Url {
-  const _Url({this.raw, this.protocol, final  List<String>? host, final  List<String>? path, final  List<Query>? query}): _host = host,_path = path,_query = query;
+  const _Url({this.raw, this.protocol, @JsonKey(fromJson: _hostFromJson) final  List<String>? host, @JsonKey(fromJson: _pathFromJson) final  List<String>? path, final  List<Query>? query}): _host = host,_path = path,_query = query;
   factory _Url.fromJson(Map<String, dynamic> json) => _$UrlFromJson(json);
 
 @override final  String? raw;
 @override final  String? protocol;
  final  List<String>? _host;
-@override List<String>? get host {
+@override@JsonKey(fromJson: _hostFromJson) List<String>? get host {
   final value = _host;
   if (value == null) return null;
   if (_host is EqualUnmodifiableListView) return _host;
@@ -1710,7 +1710,7 @@ class _Url implements Url {
 }
 
  final  List<String>? _path;
-@override List<String>? get path {
+@override@JsonKey(fromJson: _pathFromJson) List<String>? get path {
   final value = _path;
   if (value == null) return null;
   if (_path is EqualUnmodifiableListView) return _path;
@@ -1761,7 +1761,7 @@ abstract mixin class _$UrlCopyWith<$Res> implements $UrlCopyWith<$Res> {
   factory _$UrlCopyWith(_Url value, $Res Function(_Url) _then) = __$UrlCopyWithImpl;
 @override @useResult
 $Res call({
- String? raw, String? protocol, List<String>? host, List<String>? path, List<Query>? query
+ String? raw, String? protocol,@JsonKey(fromJson: _hostFromJson) List<String>? host,@JsonKey(fromJson: _pathFromJson) List<String>? path, List<Query>? query
 });
 
 
