@@ -27,78 +27,103 @@ class Dashboard extends ConsumerWidget {
     final isDashBotPopped = ref.watch(
       dashbotWindowNotifierProvider.select((value) => value.isPopped),
     );
+
+    Widget railItem({
+      required String label,
+      required bool isSelected,
+      required VoidCallback onPressed,
+      required IconData icon,
+      required IconData selectedIcon,
+      bool showBadge = false,
+    }) {
+      final theme = Theme.of(context);
+      final paddedIcon = Padding(
+        padding: const EdgeInsets.all(8),
+        child: Icon(
+          isSelected ? selectedIcon : icon,
+          color: isSelected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.onSurfaceVariant,
+        ),
+      );
+
+      return Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: Semantics(
+          button: true,
+          selected: isSelected,
+          child: InkWell(
+            onTap: onPressed,
+            mouseCursor: SystemMouseCursors.click,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 64),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  showBadge ? Badge(child: paddedIcon) : paddedIcon,
+                  Text(label, style: theme.textTheme.labelSmall),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Row(
           children: <Widget>[
             Column(
               children: [
-                SizedBox(height: kIsMacOS ? 32.0 : 16.0, width: 64),
+                SizedBox(height: kIsMacOS ? 32.0 : 16.0),
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    IconButton(
-                      tooltip: kLabelRequests,
+                    railItem(
+                      label: kLabelRequests,
                       isSelected: railIdx == 0,
                       onPressed: () {
                         ref.read(navRailIndexStateProvider.notifier).state = 0;
                       },
-                      icon: const Icon(Icons.auto_awesome_mosaic_outlined),
-                      selectedIcon: const Icon(Icons.auto_awesome_mosaic),
-                    ),
-                    Text(
-                      kLabelRequests,
-                      style: Theme.of(context).textTheme.labelSmall,
+                      icon: Icons.auto_awesome_mosaic_outlined,
+                      selectedIcon: Icons.auto_awesome_mosaic,
                     ),
                     kVSpacer10,
-                    IconButton(
-                      tooltip: kLabelVariables,
+                    railItem(
+                      label: kLabelVariables,
                       isSelected: railIdx == 1,
                       onPressed: () {
                         ref.read(navRailIndexStateProvider.notifier).state = 1;
                       },
-                      icon: const Icon(Icons.laptop_windows_outlined),
-                      selectedIcon: const Icon(Icons.laptop_windows),
-                    ),
-                    Text(
-                      kLabelVariables,
-                      style: Theme.of(context).textTheme.labelSmall,
+                      icon: Icons.laptop_windows_outlined,
+                      selectedIcon: Icons.laptop_windows,
                     ),
                     kVSpacer10,
-                    IconButton(
-                      tooltip: kLabelHistory,
+                    railItem(
+                      label: kLabelHistory,
                       isSelected: railIdx == 2,
                       onPressed: () {
                         ref.read(navRailIndexStateProvider.notifier).state = 2;
                       },
-                      icon: const Icon(Icons.history_outlined),
-                      selectedIcon: const Icon(Icons.history_rounded),
-                    ),
-                    Text(
-                      kLabelHistory,
-                      style: Theme.of(context).textTheme.labelSmall,
+                      icon: Icons.history_outlined,
+                      selectedIcon: Icons.history_rounded,
                     ),
                     kVSpacer10,
-                    Badge(
-                      backgroundColor: Theme.of(context).colorScheme.error,
-                      isLabelVisible:
+                    railItem(
+                      label: kLabelLogs,
+                      isSelected: railIdx == 3,
+                      showBadge:
                           ref.watch(showTerminalBadgeProvider) && railIdx != 3,
-                      child: IconButton(
-                        tooltip: kLabelLogs,
-                        isSelected: railIdx == 3,
-                        onPressed: () {
-                          ref.read(navRailIndexStateProvider.notifier).state =
-                              3;
-                          ref.read(showTerminalBadgeProvider.notifier).state =
-                              false;
-                        },
-                        icon: const Icon(Icons.terminal_outlined),
-                        selectedIcon: const Icon(Icons.terminal),
-                      ),
-                    ),
-                    Text(
-                      kLabelLogs,
-                      style: Theme.of(context).textTheme.labelSmall,
+                      onPressed: () {
+                        ref.read(navRailIndexStateProvider.notifier).state = 3;
+                        ref.read(showTerminalBadgeProvider.notifier).state =
+                            false;
+                      },
+                      icon: Icons.terminal_outlined,
+                      selectedIcon: Icons.terminal,
                     ),
                   ],
                 ),
