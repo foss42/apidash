@@ -112,6 +112,33 @@ void main() {
       ]);
     });
 
+    test('imports multipart text fields without contentType as text', () {
+      final request = importPostData({
+        'mimeType': 'multipart/form-data',
+        'params': [
+          {'name': 'field', 'value': 'hello'},
+          {'name': 'payload', 'value': '{"a":1}', 'contentType': 'application/json'},
+          {'name': 'avatar', 'fileName': 'photo.png', 'contentType': 'image/png'},
+          {'name': 'emptyFile', 'contentType': 'image/png'},
+        ],
+      });
+      expect(request.bodyContentType, ContentType.formdata);
+      expect(request.formData, const [
+        FormDataModel(name: 'field', value: 'hello', type: FormDataType.text),
+        FormDataModel(
+          name: 'payload',
+          value: '{"a":1}',
+          type: FormDataType.text,
+        ),
+        FormDataModel(
+          name: 'avatar',
+          value: 'photo.png',
+          type: FormDataType.file,
+        ),
+        FormDataModel(name: 'emptyFile', value: '', type: FormDataType.file),
+      ]);
+    });
+
     test('keeps a plain text body', () {
       final request = importPostData({
         'mimeType': 'text/plain; charset=utf-8',

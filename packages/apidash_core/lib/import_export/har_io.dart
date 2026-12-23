@@ -73,12 +73,17 @@ class HarParserIO {
       String? name, val;
       for (var fd in request.postData?.params ?? <har.Param>[]) {
         name = fd.name;
-        if (fd.contentType == "text/plain") {
-          formDataType = FormDataType.text;
-          val = fd.value;
-        } else {
+        final isFile = (fd.fileName?.isNotEmpty ?? false) ||
+            (fd.contentType != null &&
+                fd.contentType!.isNotEmpty &&
+                fd.contentType != "text/plain" &&
+                fd.value == null);
+        if (isFile) {
           formDataType = FormDataType.file;
           val = fd.fileName;
+        } else {
+          formDataType = FormDataType.text;
+          val = fd.value;
         }
         formData.add(FormDataModel(
           name: name ?? "",
