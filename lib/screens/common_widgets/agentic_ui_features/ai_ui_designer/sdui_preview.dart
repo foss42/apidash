@@ -29,11 +29,30 @@ class _SDUIPreviewPageState extends ConsumerState<SDUIPreviewPage> {
     setState(() {
       exportingCode = true;
     });
-    final ans = await APIDashAgentCaller.instance.call(
-      StacToFlutterBot(),
-      ref: ref,
-      input: AgentInputs(variables: {'VAR_CODE': widget.sduiCode}),
-    );
+    final dynamic ans;
+    try {
+      ans = await APIDashAgentCaller.instance.call(
+        StacToFlutterBot(),
+        ref: ref,
+        input: AgentInputs(variables: {'VAR_CODE': widget.sduiCode}),
+      );
+    } catch (e) {
+      if (!e.toString().contains('AGENT_TIMEOUT')) rethrow;
+      if (!mounted) return;
+      setState(() {
+        exportingCode = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            kMsgAgentTimedOut,
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
     final exportedCode = ans?['CODE'];
 
     if (exportedCode == null) {
