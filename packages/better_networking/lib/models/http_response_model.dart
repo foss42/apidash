@@ -72,8 +72,8 @@ abstract class HttpResponseModel with _$HttpResponseModel {
     }, response.headers);
     MediaType? mediaType = getMediaTypeFromHeaders(responseHeaders);
 
-    final body = (mediaType?.subtype == kSubTypeJson)
-        ? utf8.decode(response.bodyBytes)
+    final body = (mediaType?.subtype.contains(kSubTypeJson) ?? false)
+        ? utf8.decode(response.bodyBytes, allowMalformed: true)
         : response.body;
 
     return HttpResponseModel(
