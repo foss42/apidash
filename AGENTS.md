@@ -287,6 +287,7 @@ Hive boxes:
 ### Imports
 
 - `lib/importer/importer.dart` is the root import facade for cURL, Postman, Insomnia, and HAR.
+- The import facade generates sidebar names from the HTTP method and URL path for cURL and HAR. Preserve names supplied by Postman and Insomnia.
 - Format-specific parsing belongs in the corresponding package or `packages/apidash_core/lib/import_export/`.
 - Importers should return `HttpRequestModel` data and leave collection insertion to app-level state notifiers.
 - OpenAPI import assistance currently lives in Dashbot services, not in the generic `ImportFormat` enum.

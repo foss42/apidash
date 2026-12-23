@@ -222,6 +222,8 @@ User selects file → Import dialog →
         Added to collection via CollectionStateNotifier
 ```
 
+The import facade names cURL and HAR requests using the HTTP method and path (for example, `GET /users`). Postman and Insomnia imports preserve the request names from the collection.
+
 ## Packages Overview
 
 The monorepo contains reusable packages managed by Melos:
