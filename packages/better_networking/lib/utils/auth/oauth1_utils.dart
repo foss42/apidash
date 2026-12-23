@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:crypto/crypto.dart';
 import '../../models/models.dart';
 import '../../consts.dart';
+import '../uri_utils.dart';
 
 /// Generates a simple OAuth 1.0a Authorization header directly from AuthOAuth1Model model
 ///
@@ -17,8 +18,9 @@ import '../../consts.dart';
 /// - Formats the Authorization header
 String generateOAuth1AuthHeader(
   AuthOAuth1Model oauth1Model,
-  HttpRequestModel request,
-) {
+  HttpRequestModel request, {
+  SupportedUriSchemes defaultUriScheme = kDefaultUriScheme,
+}) {
   // Generate OAuth parameters
   final timestamp = (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
   final nonce = _generateNonce();
@@ -38,9 +40,17 @@ String generateOAuth1AuthHeader(
     oauthParams['oauth_token'] = oauth1Model.accessToken!;
   }
 
-  // Create signature base string and signing key
+  // Create signature base string and signing key using the resolved URI
+  // (including enabled Params-tab query parameters and repeated keys)
   final method = request.method.name.toUpperCase();
-  final uri = Uri.parse(request.url);
+  final (uri, uriError) = getValidRequestUri(
+    request.url,
+    request.enabledParams,
+    defaultUriScheme: defaultUriScheme,
+  );
+  if (uri == null) {
+    throw FormatException(uriError ?? 'Invalid URL');
+  }
   final baseString = _createSignatureBaseString(method, uri, oauthParams);
 
   // Generate signature based on signature method
@@ -94,29 +104,32 @@ String _createSignatureBaseString(
   Map<String, String> parameters,
 ) {
   // 1. Percent encode every key and value that will be signed
-  final Map<String, String> encodedParams = <String, String>{};
+  final List<(String, String)> encodedParams = <(String, String)>[];
 
-  // Encode OAuth parameters
+  // Encode OAuth parameters (excluding 'realm', which is not included in signature)
   parameters.forEach((String k, String v) {
-    encodedParams[_encodeParam(k)] = _encodeParam(v);
+    if (k != 'realm') {
+      encodedParams.add((_encodeParam(k), _encodeParam(v)));
+    }
   });
 
-  // Add and encode query parameters from the URI
-  uri.queryParameters.forEach((String k, String v) {
-    encodedParams[_encodeParam(k)] = _encodeParam(v);
+  // Add and encode all query parameters from the URI (preserving repeated keys)
+  uri.queryParametersAll.forEach((String k, List<String> values) {
+    final encodedKey = _encodeParam(k);
+    for (final v in values) {
+      encodedParams.add((encodedKey, _encodeParam(v)));
+    }
   });
 
-  // Remove 'realm' parameter if present (not included in signature)
-  encodedParams.remove('realm');
-
-  // 2. Sort the list of parameters alphabetically by encoded key
-  final List<String> sortedEncodedKeys = encodedParams.keys.toList()..sort();
+  // 2. Sort the list of parameters alphabetically by encoded key, then by encoded value (RFC 5849 §3.4.1.3.2)
+  encodedParams.sort((a, b) {
+    final keyCompare = a.$1.compareTo(b.$1);
+    return keyCompare != 0 ? keyCompare : a.$2.compareTo(b.$2);
+  });
 
   // 3-7. Create parameter string
-  final String baseParams = sortedEncodedKeys
-      .map((String k) {
-        return '$k=${encodedParams[k]}';
-      })
+  final String baseParams = encodedParams
+      .map((pair) => '${pair.$1}=${pair.$2}')
       .join('&');
 
   // Create base URI (origin + path)

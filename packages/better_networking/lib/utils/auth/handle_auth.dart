@@ -11,8 +11,9 @@ import 'oauth1_utils.dart';
 
 Future<HttpRequestModel> handleAuth(
   HttpRequestModel httpRequestModel,
-  AuthModel? authData,
-) async {
+  AuthModel? authData, {
+  SupportedUriSchemes defaultUriScheme = kDefaultUriScheme,
+}) async {
   if (authData == null || authData.type == APIAuthType.none) {
     return httpRequestModel;
   }
@@ -165,6 +166,7 @@ Future<HttpRequestModel> handleAuth(
           final client = generateOAuth1AuthHeader(
             oauth1Model,
             httpRequestModel,
+            defaultUriScheme: defaultUriScheme,
           );
 
           updatedHeaders.add(
