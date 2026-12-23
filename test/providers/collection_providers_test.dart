@@ -157,6 +157,44 @@ void main() async {
     },
   );
 
+  test('removing an in-flight HTTP request does not restore it', () async {
+    HttpOverrides.global = null;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final requestReceived = Completer<void>();
+    final releaseResponse = Completer<void>();
+    addTearDown(() => server.close(force: true));
+    server.listen((request) async {
+      if (!requestReceived.isCompleted) requestReceived.complete();
+      await releaseResponse.future;
+      try {
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..write('late response');
+        await request.response.close();
+      } on SocketException {
+        // The client is intentionally cancelled by the test.
+      }
+    });
+
+    final container = createContainer();
+    final notifier = container.read(collectionStateNotifierProvider.notifier);
+    final id = notifier.state!.keys.first;
+    notifier.update(
+      id: id,
+      url: 'http://${server.address.host}:${server.port}',
+    );
+
+    final sending = notifier.sendRequest();
+    await requestReceived.future.timeout(const Duration(seconds: 2));
+
+    notifier.remove(id: id);
+    releaseResponse.complete();
+    await sending.timeout(const Duration(seconds: 2));
+
+    expect(notifier.getRequestModel(id), isNull);
+    expect(container.read(requestSequenceProvider), isNot(contains(id)));
+  });
+
   group('CollectionStateNotifier Auth Tests', () {
     late ProviderContainer container;
     late CollectionStateNotifier notifier;
