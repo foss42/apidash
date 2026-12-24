@@ -5,7 +5,7 @@
 **Step 2 -** Create a clone of the forked project on your computer to run it locally.
 
 **Step 3 -** Based on your desktop environment, enable Windows, macOS, or Linux for the project. Select the same target device.  
-Choose any of the following platforms: `windows`, `macos`, `linux`, `android` or `ios`.
+For Windows, follow the [Windows runner instructions](platform_specific_instructions.md#windows) instead of the generic command below to preserve `pubspec.lock`. For other platforms, choose `macos`, `linux`, `android` or `ios`.
 
 ```bash
 flutter create --platforms=<platform> .
