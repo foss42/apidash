@@ -27,7 +27,8 @@ class InsomniaIO {
     } catch (e) {
       method = kDefaultHttpMethod;
     }
-    String url = stripUrlParams(resource.url ?? "");
+    final rawUrl = resource.url ?? "";
+    final url = stripUrlParams(rawUrl);
     List<NameValueModel> headers = [];
     List<bool> isHeaderEnabledList = [];
 
@@ -48,6 +49,25 @@ class InsomniaIO {
       var activeQuery = query.disabled ?? false;
       params.add(NameValueModel(name: name, value: value));
       isParamEnabledList.add(!activeQuery);
+    }
+
+    // Explicit rows, even disabled ones, take precedence over inline keys.
+    // Decode one pair at a time to preserve repeated keys in their input order.
+    final query = Uri.tryParse(rawUrl)?.query ?? '';
+    if (query.isNotEmpty) {
+      final explicitKeys = params.map((row) => row.name.trim()).toSet();
+      for (final pair in query.split('&')) {
+        try {
+          Uri.splitQueryString(pair).forEach((name, value) {
+            if (explicitKeys.contains(name.trim())) return;
+            params.add(NameValueModel(name: name, value: value));
+            isParamEnabledList.add(true);
+          });
+        } on FormatException {
+          // Invalid UTF-8 in one pair should not discard the entire collection.
+          continue;
+        }
+      }
     }
 
     ContentType bodyContentType =
