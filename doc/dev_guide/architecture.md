@@ -222,6 +222,8 @@ User selects file → Import dialog →
         Added to collection via CollectionStateNotifier
 ```
 
+Insomnia imports append URL query pairs to the Params table in source order. A key already present in the exported parameter rows keeps its explicit values and enabled state.
+
 ## Packages Overview
 
 The monorepo contains reusable packages managed by Melos:
