@@ -259,6 +259,13 @@ Key differences:
 
 ## Key Patterns
 
+### Query Parameter Precedence
+
+`getValidRequestUri()` and `HttpRequestModel.enabledParamsMap` preserve repeated
+values from the URL or enabled Params rows. When both sources define the same
+key, the enabled Params rows replace the URL values. This keeps sent requests,
+generated code, and HAR exports consistent.
+
 ### UUID Generation
 All requests, environments, and history entries use UUIDs as identifiers:
 ```dart

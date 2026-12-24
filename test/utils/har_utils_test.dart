@@ -226,6 +226,24 @@ void main() {
       );
     });
 
+    test('Params rows override matching URL query parameters', () {
+      const request = HttpRequestModel(
+        url: 'https://api.apidash.dev/country/data?code=IND&lang=en',
+        params: [NameValueModel(name: 'code', value: 'US')],
+      );
+
+      final result = requestModelToHARJsonRequest(request);
+
+      expect(
+        result['url'],
+        'https://api.apidash.dev/country/data?code=US&lang=en',
+      );
+      expect(result['queryString'], [
+        {'name': 'code', 'value': 'US'},
+        {'name': 'lang', 'value': 'en'},
+      ]);
+    });
+
     test('Test requestModelToHARJsonRequest exportMode=true', () {
       Map<String, dynamic> expectedResult = {
         'method': 'GET',

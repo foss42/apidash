@@ -45,6 +45,27 @@ void main() {
       expect(model.enabledParamsMap.containsKey('search'), true);
     });
 
+    test('enabled Params rows override matching URL query parameters', () {
+      const model = HttpRequestModel(
+        url: 'https://api.example.com?id=1&id=2&code=IND&lang=en',
+        params: [
+          NameValueModel(name: 'id', value: '3'),
+          NameValueModel(name: 'id', value: '4'),
+          NameValueModel(name: 'code', value: 'US'),
+          NameValueModel(name: 'empty', value: ''),
+          NameValueModel(name: 'lang', value: 'fr'),
+        ],
+        isParamEnabledList: [true, true, true, true, false],
+      );
+
+      expect(model.enabledParamsMap, {
+        'id': ['3', '4'],
+        'code': ['US'],
+        'lang': ['en'],
+        'empty': [''],
+      });
+    });
+
     test('content type checks', () {
       const model = HttpRequestModel(bodyContentType: ContentType.formdata);
       expect(model.hasFormDataContentType, true);

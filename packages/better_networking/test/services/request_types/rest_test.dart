@@ -96,6 +96,47 @@ void main() {
       expect(output?.$2?.body, contains('doc'));
     });
 
+    test('enabled Params rows override matching URL query values', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final receivedUri = server.first.then((request) async {
+        final uri = request.uri;
+        request.response.write('{}');
+        await request.response.close();
+        return uri;
+      });
+      final model = HttpRequestModel(
+        method: HTTPVerb.get,
+        url:
+            'http://${server.address.address}:${server.port}'
+            '/resource?id=1&id=2&code=IND&lang=en',
+        params: const [
+          NameValueModel(name: 'id', value: '3'),
+          NameValueModel(name: 'id', value: '4'),
+          NameValueModel(name: 'code', value: 'US'),
+          NameValueModel(name: 'lang', value: 'fr'),
+        ],
+        isParamEnabledList: const [true, true, true, false],
+      );
+
+      try {
+        final stream = await streamHttpRequest(
+          'query_param_precedence',
+          APIType.rest,
+          model,
+        );
+        final output = await stream.first;
+
+        expect(output?.$2?.statusCode, 200);
+        expect((await receivedUri).queryParametersAll, {
+          'id': ['3', '4'],
+          'code': ['US'],
+          'lang': ['en'],
+        });
+      } finally {
+        await server.close(force: true);
+      }
+    });
+
     test('POST (JSON Body)', () async {
       const model = HttpRequestModel(
         url: 'https://api.apidash.dev/case/lower',

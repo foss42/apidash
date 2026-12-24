@@ -13,11 +13,14 @@ const httpRequestModelGet2 = HttpRequestModel(
   params: [NameValueModel(name: 'code', value: 'US')],
 );
 
-/// GET request model with  query param having multiple values (The code should  handle both paramaters)
+/// GET request model with repeated Params rows.
 const httpRequestModelGet3 = HttpRequestModel(
-  url: 'https://api.apidash.dev/country/filtercodes?country=India',
+  url: 'https://api.apidash.dev/country/filtercodes',
   method: HTTPVerb.get,
-  params: [NameValueModel(name: 'country', value: 'United States')],
+  params: [
+    NameValueModel(name: 'country', value: 'United States'),
+    NameValueModel(name: 'country', value: 'India'),
+  ],
 );
 
 /// GET request model with different types of query params

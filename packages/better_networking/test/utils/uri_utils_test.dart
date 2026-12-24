@@ -165,6 +165,50 @@ void main() {
         expect(getValidRequestUri(url6, [kvRow6]), (uri6Expected, null));
       },
     );
+    test('uses repeated Params rows over repeated URL values', () {
+      const params = [
+        NameValueModel(name: 'id', value: '3'),
+        NameValueModel(name: 'id', value: '4'),
+      ];
+
+      final (uri, error) = getValidRequestUri(
+        'https://api.apidash.dev/country/data?id=1&id=2',
+        params,
+      );
+
+      expect(error, isNull);
+      expect(uri?.queryParametersAll, {
+        'id': ['3', '4'],
+      });
+    });
+    test('preserves URL-only repeated parameters and keys', () {
+      const params = [NameValueModel(name: 'code', value: 'US')];
+
+      final (uri, error) = getValidRequestUri(
+        'https://api.apidash.dev/country/data?id=1&id=2&code=IND&lang=en',
+        params,
+      );
+
+      expect(error, isNull);
+      expect(uri?.queryParametersAll, {
+        'id': ['1', '2'],
+        'code': ['US'],
+        'lang': ['en'],
+      });
+    });
+    test('allows Params rows to override a URL value with an empty value', () {
+      const params = [NameValueModel(name: 'code', value: '')];
+
+      final (uri, error) = getValidRequestUri(
+        'https://api.apidash.dev/country/data?code=IND',
+        params,
+      );
+
+      expect(error, isNull);
+      expect(uri?.queryParametersAll, {
+        'code': [''],
+      });
+    });
     test('Testing getValidRequestUri when kvrow is null', () {
       String url7 = "api.apidash.dev/country/data?code=US";
       Uri uri7Expected = Uri(

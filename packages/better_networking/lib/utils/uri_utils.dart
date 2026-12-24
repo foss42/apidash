@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart' show mergeMaps;
 import 'package:seed/seed.dart';
 import '../consts.dart';
 import 'http_request_utils.dart';
@@ -75,11 +74,11 @@ String getWebSocketUrl(
 
   Map<String, List<String>> queryParams = uri.queryParametersAll;
 
-  Map<String, List<String>>? requestQueryParams = rowsToRequestMap(requestParams);
- if (requestQueryParams != null) {
-  queryParams = mergeMaps(queryParams, requestQueryParams, value: (v1, v2) => v1 + v2);
-}
-  
+  final requestQueryParams = rowsToRequestMap(requestParams);
+  if (requestQueryParams != null) {
+    queryParams = {...queryParams, ...requestQueryParams};
+  }
+
   if (queryParams.isNotEmpty) {
     uri = uri.replace(queryParameters: queryParams);
   }

@@ -1,5 +1,6 @@
 import 'package:apidash/codegen/codegen.dart';
 import 'package:apidash/consts.dart';
+import 'package:apidash/models/models.dart';
 import 'package:apidash_core/apidash_core.dart';
 import 'package:test/test.dart';
 import '../models/request_models.dart';
@@ -35,7 +36,7 @@ void main() {
 
     test('GET 3', () {
       const expectedCode =
-          r"""curl --url 'https://api.apidash.dev/country/filtercodes?country=India&country=United+States'""";
+          r"""curl --url 'https://api.apidash.dev/country/filtercodes?country=United+States&country=India'""";
       expect(
         codeGen.getCode(
           CodegenLanguage.curl,
@@ -43,6 +44,26 @@ void main() {
           SupportedUriSchemes.https,
         ),
         expectedCode,
+      );
+    });
+
+    test('Params rows override matching URL query parameters', () {
+      const request = RequestModel(
+        id: 'query-param-precedence',
+        apiType: APIType.rest,
+        httpRequestModel: HttpRequestModel(
+          url: 'https://api.apidash.dev/country/data?code=IND&lang=en',
+          params: [NameValueModel(name: 'code', value: 'US')],
+        ),
+      );
+
+      expect(
+        codeGen.getCode(
+          CodegenLanguage.curl,
+          request,
+          SupportedUriSchemes.https,
+        ),
+        r"""curl --url 'https://api.apidash.dev/country/data?code=US&lang=en'""",
       );
     });
 
