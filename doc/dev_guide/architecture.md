@@ -125,6 +125,8 @@ User clicks Send →
         Response pane UI rebuilds with new data
 ```
 
+The collection cancels HTTP clients when clearing data. Pending HTTP results and script updates are ignored for deleted requests and while Hive clears the collection.
+
 ## Data Models
 
 Models are defined using **Freezed** for immutability and **json_serializable** for JSON conversion.

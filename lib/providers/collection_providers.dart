@@ -1379,6 +1379,16 @@ class CollectionStateNotifier
       return;
     }
 
+    // A clear may still be awaiting Hive while the old IDs are present.
+    bool isCurrent() =>
+        mounted && hasId(requestId) && !ref.read(clearDataStateProvider);
+
+    void publish(RequestModel model) {
+      if (!isCurrent()) return;
+      state = {...state!, requestId: model};
+      unsave();
+    }
+
     final defaultUriScheme = ref.read(settingsProvider).defaultUriScheme;
     final EnvironmentModel? originalEnvironmentModel = ref.read(
       activeEnvironmentModelProvider,
@@ -1393,6 +1403,7 @@ class CollectionStateNotifier
             executionRequestModel,
             originalEnvironmentModel,
             (envModel, updatedValues) {
+              if (!isCurrent()) return;
               ref
                   .read(environmentsStateNotifierProvider.notifier)
                   .updateEnvironment(
@@ -1404,6 +1415,7 @@ class CollectionStateNotifier
           );
     }
 
+    if (!isCurrent()) return;
     APIType apiType = executionRequestModel.apiType;
     bool noSSL = ref.read(settingsProvider).isSSLDisabled;
     HttpRequestModel substitutedHttpRequestModel;
@@ -1468,6 +1480,12 @@ class CollectionStateNotifier
     sub = stream.listen(
       (rec) async {
         if (rec == null) return;
+        if (!isCurrent()) {
+          if (!completer.isCompleted) {
+            completer.complete((null, null, kMsgRequestCancelled));
+          }
+          return;
+        }
 
         isStreamingResponse = rec.$1 ?? false;
         final response = rec.$2;
@@ -1487,7 +1505,7 @@ class CollectionStateNotifier
             httpResponseModel: httpResponseModel,
             isStreaming: true,
           );
-          state = {...state!, requestId: newRequestModel};
+          publish(newRequestModel);
           if (response != null && response.body.isNotEmpty) {
             terminal.addNetworkChunk(
               logId,
@@ -1498,7 +1516,6 @@ class CollectionStateNotifier
               ),
             );
           }
-          unsave();
 
           if (historyModel != null && httpResponseModel != null) {
             historyModel = historyModel!.copyWith(
@@ -1518,11 +1535,7 @@ class CollectionStateNotifier
       },
       onDone: () {
         sub?.cancel();
-        state = {
-          ...state!,
-          requestId: newRequestModel.copyWith(isStreaming: false),
-        };
-        unsave();
+        publish(newRequestModel.copyWith(isStreaming: false));
       },
       onError: (e) {
         if (!completer.isCompleted) {
@@ -1533,6 +1546,11 @@ class CollectionStateNotifier
     );
 
     final (response, duration, errorMessage) = await completer.future;
+
+    if (!isCurrent()) {
+      if (mounted) terminal.failNetwork(logId, kMsgRequestCancelled);
+      return;
+    }
 
     if (response == null) {
       newRequestModel = newRequestModel.copyWith(
@@ -1616,6 +1634,7 @@ class CollectionStateNotifier
               newRequestModel,
               originalEnvironmentModel,
               (envModel, updatedValues) {
+                if (!isCurrent()) return;
                 ref
                     .read(environmentsStateNotifierProvider.notifier)
                     .updateEnvironment(
@@ -1628,8 +1647,7 @@ class CollectionStateNotifier
       }
     }
 
-    state = {...state!, requestId: newRequestModel};
-    unsave();
+    publish(newRequestModel);
   }
 
   void cancelRequest() {
@@ -1694,6 +1712,9 @@ class CollectionStateNotifier
   Future<void> clearData() async {
     ref.read(clearDataStateProvider.notifier).state = true;
     ref.read(selectedIdStateProvider.notifier).state = null;
+    for (final id in state?.keys ?? const <String>[]) {
+      cancelHttpRequest(id);
+    }
     await hiveHandler.clear();
     ref.read(clearDataStateProvider.notifier).state = false;
     ref.read(requestSequenceProvider.notifier).state = [];
