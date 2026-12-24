@@ -255,6 +255,7 @@ Hive boxes:
 ### Request Execution
 
 - `CollectionStateNotifier.sendRequest()` is the app-level request execution coordinator.
+- HTTP callbacks must skip collection and script writes after deletion or while Clear Data awaits Hive. Cover both cases with scoped loopback tests.
 - It runs pre-request scripts, substitutes environment variables, validates the request, starts terminal logging, calls `streamHttpRequest`, updates request state, writes history, then runs post-response scripts.
 - `packages/better_networking/lib/services/http_service.dart` owns HTTP, GraphQL, multipart, auth application, cancellation, and streaming response handling.
 - `cancelHttpRequest(id)` delegates to `HttpClientManager`.
