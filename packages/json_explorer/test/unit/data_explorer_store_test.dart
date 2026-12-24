@@ -457,6 +457,28 @@ void main() {
         verify(listener.call).called(2);
       });
 
+      test('search treats regex metacharacters literally', () {
+        final store = JsonExplorerStore();
+        store.buildNodes(
+          json.decode('{"a[b": "x(y", "star": "a*b", "dot": "a.b"}'),
+        );
+
+        store.search('a[b');
+        expect(store.searchResults, hasLength(1));
+
+        store.search('x(y');
+        expect(store.searchResults, hasLength(1));
+
+        store.search('a*b');
+        expect(store.searchResults, hasLength(1));
+
+        store.search('a.b');
+        expect(store.searchResults, hasLength(1));
+
+        store.search('aXb');
+        expect(store.searchResults, isEmpty);
+      });
+
       test('a new search clears previous results', () {
         final store = JsonExplorerStore();
         store.buildNodes(json.decode(testJson));
