@@ -1,5 +1,67 @@
 # Platform-specific Additional Instructions
 
+## Windows
+
+Follow [Flutter's Windows setup guide](https://docs.flutter.dev/platform-integration/windows/setup). Install Visual Studio with **Desktop development with C++**, including the Windows SDK and CMake tools. Enable Developer Mode if Flutter reports that plugin symlinks are unavailable. Run `flutter doctor -v` and resolve Windows and Visual Studio errors.
+
+### Generate the runner and verify the build
+
+Run these commands in PowerShell from the repository root. Skip runner generation if `windows/Runner` already exists. Flutter can replace the workspace lockfile even with `--no-pub`, so preserve your current copy. The example apps have separate dependency resolution and may lack lockfiles.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+if (!(Test-Path windows/Runner)) {
+    $backup = New-TemporaryFile
+    Copy-Item pubspec.lock $backup.FullName -Force
+    try {
+        flutter create --platforms=windows --no-pub .
+        if ($LASTEXITCODE -ne 0) { throw 'Windows runner generation failed' }
+    } finally {
+        Copy-Item $backup.FullName pubspec.lock -Force
+        Remove-Item $backup.FullName
+    }
+}
+flutter pub get --enforce-lockfile --no-example
+if ($LASTEXITCODE -ne 0) { throw 'Check the Flutter SDK and workspace lockfile' }
+flutter test --no-pub test/widgets/codegen_previewer_test.dart
+if ($LASTEXITCODE -ne 0) { throw 'Previewer tests failed' }
+flutter build windows --debug --no-pub
+if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
+& .\build\windows\x64\runner\Debug\apidash.exe
+```
+
+### If CMake cannot extract the MDK SDK through a symlink
+
+Use this workaround only for the [Windows x64 failure in fvp 0.35.2](https://github.com/foss42/apidash/issues/2067) with both `Cannot extract through symlink` and `Failed to extract mdk-sdk`. Run in Developer PowerShell with `cmake` on PATH. The commands use the real plugin directory recorded by Flutter and the default nightly download in the plugin's `cmake/deps.cmake`. The SDK is shared by projects using that cached plugin version.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$plugins = Get-Content .flutter-plugins-dependencies -Raw | ConvertFrom-Json
+$fvp = $plugins.plugins.windows | Where-Object name -eq 'fvp'
+if (!$fvp.path -or (Split-Path $fvp.path.TrimEnd('\','/') -Leaf) -ne 'fvp-0.35.2') {
+    throw 'Check the installed fvp version and its cmake/deps.cmake'
+}
+$dest = Join-Path $fvp.path 'windows'
+$url = 'https://sourceforge.net/projects/mdk-sdk/files/nightly/mdk-sdk-windows-x64.7z'
+$archive = New-TemporaryFile
+try {
+    Invoke-WebRequest "$url/download" -OutFile $archive.FullName -UseBasicParsing
+    $md5 = (Invoke-RestMethod "$url.md5/download").Trim()
+    if ($md5 -notmatch '^[0-9a-f]{32}$' -or
+        (Get-FileHash $archive.FullName -Algorithm MD5).Hash -ne $md5) {
+        throw 'Invalid or mismatched checksum. Stop and fetch both files again.'
+    }
+    cmake -E chdir $dest cmake -E tar xf $archive.FullName
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path (Join-Path $dest 'mdk-sdk/lib/cmake/FindMDK.cmake'))) {
+        throw 'MDK SDK extraction failed'
+    }
+} finally {
+    Remove-Item $archive.FullName
+}
+```
+
+The nightly archive and checksum can change together. MD5 only checks the transfer and cannot authenticate the download. Retry the build and launch commands above.
+
 ## macOS
 
 > To run Flutter apps on macOS refer to the [official macOS setup guide](https://docs.flutter.dev/platform-integration/macos/setup).
