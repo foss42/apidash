@@ -62,20 +62,30 @@ class JsonUtils {
     final oldText = controller.text;
     final oldSelection = controller.selection;
 
-    controller.text =
+    final newText =
         sortJson
             ? JsonUtils.getPrettyPrintJson(
               JsonUtils.getSortJsonString(controller.text),
             )
             : JsonUtils.getPrettyPrintJson(controller.text);
 
-    final addedCharacters = controller.text.length - oldText.length;
-    final newSelectionStart = oldSelection.start + addedCharacters;
-    final newSelectionEnd = oldSelection.end + addedCharacters;
+    controller.text = newText;
+
+    // Re-serializing JSON rewrites the whole string, it is not a single
+    // insertion/deletion at the cursor, so a uniform offset shift is only an
+    // approximation. Skip restoring a selection that was never set, and
+    // clamp the shifted offsets so a shrinking reformat can't produce an
+    // out-of-range TextSelection (which TextEditingController rejects).
+    if (!oldSelection.isValid) {
+      return;
+    }
+
+    final addedCharacters = newText.length - oldText.length;
+    int clampToNewText(int offset) => offset.clamp(0, newText.length).toInt();
 
     controller.selection = TextSelection(
-      baseOffset: newSelectionStart,
-      extentOffset: newSelectionEnd,
+      baseOffset: clampToNewText(oldSelection.start + addedCharacters),
+      extentOffset: clampToNewText(oldSelection.end + addedCharacters),
     );
   }
 
