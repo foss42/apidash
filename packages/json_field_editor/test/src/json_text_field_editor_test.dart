@@ -126,4 +126,40 @@ void main() {
       ),
     );
   });
+
+  test(
+    'formatJson does not throw and skips restoring selection when the '
+    'controller has no selection set',
+    () {
+      final controller = JsonTextFieldController();
+      // Setting .text directly (as JsonTextFieldEditor does when loading a
+      // saved request body) leaves the selection unset at (-1, -1).
+      controller.text = '{"key":"value"}';
+
+      expect(() => controller.formatJson(sortJson: false), returnsNormally);
+      expect(controller.text, equals('{\n  "key": "value"\n}'));
+    },
+  );
+
+  test(
+    'formatJson clamps the restored selection into bounds when reformatting '
+    'shrinks the text',
+    () {
+      final controller = JsonTextFieldController();
+      // Wider indentation/extra spacing than the editor's 2-space style, so
+      // reformatting nets fewer characters than the original text.
+      controller.value = const TextEditingValue(
+        text: '{\n    "key":     "value"\n}',
+        selection: TextSelection.collapsed(offset: 2),
+      );
+
+      expect(() => controller.formatJson(sortJson: false), returnsNormally);
+      expect(controller.text, equals('{\n  "key": "value"\n}'));
+      expect(controller.selection.start, greaterThanOrEqualTo(0));
+      expect(
+        controller.selection.end,
+        lessThanOrEqualTo(controller.text.length),
+      );
+    },
+  );
 }
