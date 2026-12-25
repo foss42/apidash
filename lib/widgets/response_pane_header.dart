@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:apidash_design_system/apidash_design_system.dart';
 import 'package:apidash/utils/utils.dart';
@@ -10,12 +12,14 @@ class ResponsePaneHeader extends StatelessWidget {
     this.responseStatus,
     this.message,
     this.time,
+    this.bodyBytes,
     this.onClearResponse,
   });
 
   final int? responseStatus;
   final String? message;
   final Duration? time;
+  final Uint8List? bodyBytes;
   final VoidCallback? onClearResponse;
 
   @override
@@ -51,6 +55,16 @@ class ResponsePaneHeader extends StatelessWidget {
                     color: Theme.of(context).colorScheme.secondary,
                   ),
             ),
+            if (bodyBytes != null) ...[
+              kHSpacer10,
+              Text(
+                humanizeBytes(bodyBytes?.length),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontFamily: kCodeStyle.fontFamily,
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+              ),
+            ],
             kHSpacer10,
             showClearButton
                 ? ClearResponseButton(

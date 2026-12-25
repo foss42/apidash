@@ -198,4 +198,34 @@ Easily manipulate and play around with request inputs like headers, query parame
       expect(audioPosition(dur4), dur4Expected);
     });
   });
+
+  group("Testing humanizeBytes function", () {
+    test('Testing null bytes', () {
+      expect(humanizeBytes(null), "");
+    });
+
+    test('Testing negative bytes', () {
+      expect(humanizeBytes(-1), "");
+    });
+
+    test('Testing zero bytes', () {
+      expect(humanizeBytes(0), "0 B");
+    });
+
+    test('Testing bytes below 1 KB', () {
+      expect(humanizeBytes(512), "512 B");
+      expect(humanizeBytes(1023), "1023 B");
+    });
+
+    test('Testing bytes in KB', () {
+      expect(humanizeBytes(1024), "1.0 KB");
+      expect(humanizeBytes(2355), "2.3 KB");
+      expect(humanizeBytes(1024 * 1024 - 1), "1024.0 KB");
+    });
+
+    test('Testing bytes in MB', () {
+      expect(humanizeBytes(1024 * 1024), "1.0 MB");
+      expect(humanizeBytes(5 * 1024 * 1024 + 512 * 1024), "5.5 MB");
+    });
+  });
 }
