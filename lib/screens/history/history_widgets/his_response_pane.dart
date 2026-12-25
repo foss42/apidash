@@ -59,6 +59,7 @@ class HistoryResponsePane extends ConsumerWidget {
             responseStatus: statusCode,
             message: kResponseCodeReasons[statusCode],
             time: historyHttpResponseModel?.time,
+            bodyBytes: historyHttpResponseModel?.bodyBytes,
           ),
           Expanded(
             child: ResponseTabView(

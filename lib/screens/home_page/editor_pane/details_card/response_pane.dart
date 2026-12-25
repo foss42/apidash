@@ -154,6 +154,7 @@ class ResponseDetails extends ConsumerWidget {
           responseStatus: responseStatus,
           message: message,
           time: responseModel?.time,
+          bodyBytes: responseModel?.bodyBytes,
           onClearResponse: () {
             ref.read(collectionStateNotifierProvider.notifier).clearResponse();
           },
