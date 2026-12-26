@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_field_editor/src/json_utils.dart';
 
@@ -39,6 +40,28 @@ void main() {
         },
       );
       expect(onErrorCalled, isTrue);
+    });
+  });
+
+  group('formatTextFieldJson', () {
+    test('does not throw when formatting shrinks JSON', () {
+      final controller = TextEditingController(
+        text: '{\n\n        "key":     "value"\n\n}',
+      );
+      controller.selection = const TextSelection.collapsed(offset: 1);
+
+      expect(
+        () => JsonUtils.formatTextFieldJson(
+          sortJson: false,
+          controller: controller,
+        ),
+        returnsNormally,
+      );
+      expect(controller.selection.start, greaterThanOrEqualTo(0));
+      expect(
+        controller.selection.end,
+        lessThanOrEqualTo(controller.text.length),
+      );
     });
   });
 }
