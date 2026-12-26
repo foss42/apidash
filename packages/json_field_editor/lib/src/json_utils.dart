@@ -70,8 +70,14 @@ class JsonUtils {
             : JsonUtils.getPrettyPrintJson(controller.text);
 
     final addedCharacters = controller.text.length - oldText.length;
-    final newSelectionStart = oldSelection.start + addedCharacters;
-    final newSelectionEnd = oldSelection.end + addedCharacters;
+    final newSelectionStart = (oldSelection.start + addedCharacters).clamp(
+      0,
+      controller.text.length,
+    );
+    final newSelectionEnd = (oldSelection.end + addedCharacters).clamp(
+      0,
+      controller.text.length,
+    );
 
     controller.selection = TextSelection(
       baseOffset: newSelectionStart,
