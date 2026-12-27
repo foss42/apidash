@@ -214,8 +214,6 @@ url = '{{url}}'
 
 The import module at `lib/importer/` supports Postman, cURL, Insomnia, and HAR formats. Parsing is delegated to dedicated packages under `packages/`:
 
-The cURL package recognizes `--json` as JSON POST data and supplies JSON `Accept` and `Content-Type` defaults without replacing explicit headers.
-
 ```
 User selects file → Import dialog →
   Importer.getHttpRequestModelList(format, content) →

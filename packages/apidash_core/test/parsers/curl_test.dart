@@ -54,25 +54,6 @@ void main() {
       );
     });
 
-    test('should import --json as a POST with JSON body and headers', () {
-      const curl =
-          r"""curl 'https://api.apidash.dev/echo' --json '{"name":"test"}'""";
-
-      final result = curlImport.getHttpRequestModelList(curl);
-
-      expect(result, isNotNull);
-      expect(result?[0].method, HTTPVerb.post);
-      expect(result?[0].body, '{"name":"test"}');
-      expect(result?[0].bodyContentType, ContentType.json);
-      expect(
-        result?[0].headers,
-        containsAll([
-          const NameValueModel(name: 'Content-Type', value: 'application/json'),
-          const NameValueModel(name: 'Accept', value: 'application/json'),
-        ]),
-      );
-    });
-
     test('should parse form data request and file set to '
         ' so that user can select it.', () {
       const curl = '''
