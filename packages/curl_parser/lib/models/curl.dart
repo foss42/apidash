@@ -224,7 +224,21 @@ abstract class Curl with _$Curl {
     addDataList(result['data-raw']);
     addDataList(result['data-binary']);
     addDataList(result['data']);
+    addDataList(result['json']);
     final String? data = dataPieces.isNotEmpty ? dataPieces.join('&') : null;
+
+    final List<String> jsonData = result['json'] as List<String>;
+    if (jsonData.isNotEmpty) {
+      headers ??= <String, String>{};
+      bool hasHeader(String name) =>
+          headers!.keys.any((key) => key.toLowerCase() == name.toLowerCase());
+      if (!hasHeader(kHeaderContentType)) {
+        headers[kHeaderContentType] = 'application/json';
+      }
+      if (!hasHeader('Accept')) {
+        headers['Accept'] = 'application/json';
+      }
+    }
 
     final String? cookie = result['cookie'];
     final String? user = result['user'];
@@ -346,6 +360,7 @@ abstract class Curl with _$Curl {
     parser.addMultiOption('data-raw', splitCommas: false);
     parser.addMultiOption('data-binary', splitCommas: false);
     parser.addMultiOption('data-urlencode', splitCommas: false);
+    parser.addMultiOption('json', splitCommas: false);
 
     // Auth & identity
     parser.addOption('cookie', abbr: 'b');
