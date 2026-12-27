@@ -145,5 +145,114 @@ void main() {
         ('k', 'one', true),
       ]);
     });
+
+    test('keeps URL rows before editor rows with the same name', () async {
+      final result = await roundTrip(
+        const HttpRequestModel(
+          url: '$kTestUrl?k=one&b=two+k&k=a%26b',
+          params: [
+            NameValueModel(name: '', value: ''),
+            NameValueModel(name: 'k', value: 'editor'),
+          ],
+          isParamEnabledList: [true, false],
+        ),
+      );
+      expect(combine(result.params, result.isParamEnabledList), [
+        ('k', 'one', true),
+        ('b', 'two k', true),
+        ('k', 'a&b', true),
+        ('k', 'editor', false),
+      ]);
+    });
+
+    test('keeps a query on a bare IP with a port', () async {
+      final result = await roundTrip(
+        const HttpRequestModel(url: '127.0.0.1:8080/t?a=1&b=2#fragment'),
+      );
+      expect(combine(result.params, result.isParamEnabledList), [
+        ('a', '1', true),
+        ('b', '2', true),
+      ]);
+    });
+
+    test('combines a bare IP query with editor rows', () async {
+      final result = await roundTrip(
+        const HttpRequestModel(
+          url: '127.0.0.1:8080/t?a=1',
+          params: [NameValueModel(name: 'b', value: '2')],
+        ),
+      );
+      expect(combine(result.params, result.isParamEnabledList), [
+        ('a', '1', true),
+        ('b', '2', true),
+      ]);
+    });
+
+    test('ignores a question mark inside a URL fragment', () async {
+      final result = await roundTrip(
+        const HttpRequestModel(url: '127.0.0.1:8080/t#fragment?not=aQuery'),
+      );
+      expect(combine(result.params, result.isParamEnabledList), isEmpty);
+    });
+
+    for (final (query, value) in [
+      ('中文', '中文'),
+      ('中文%20x+%E2%9C%93', '中文 x ✓'),
+      ('100%', '100%'),
+      ('%xyz', '%xyz'),
+      ('%2526%253D', '%26%3D'),
+    ]) {
+      test('decodes URL value $query exactly once', () async {
+        final result = await roundTrip(
+          HttpRequestModel(url: '$kTestUrl?q=$query'),
+        );
+        expect(combine(result.params, result.isParamEnabledList), [
+          ('q', value, true),
+        ]);
+      });
+    }
+
+    test('keeps empty and valueless rows around encoded delimiters', () async {
+      final result = await roundTrip(
+        const HttpRequestModel(url: '$kTestUrl?k=&a%3Db=x%26y%23z&k'),
+      );
+      expect(combine(result.params, result.isParamEnabledList), [
+        ('k', '', true),
+        ('a=b', 'x&y#z', true),
+        ('k', '', true),
+      ]);
+    });
+
+    test(
+      'keeps empty query names in URL order and skips empty pairs',
+      () async {
+        final result = await roundTrip(
+          const HttpRequestModel(url: '$kTestUrl?=a&&k=two&=b%26c+d=e&='),
+        );
+        expect(combine(result.params, result.isParamEnabledList), [
+          ('', 'a', true),
+          ('k', 'two', true),
+          ('', 'b&c d=e', true),
+          ('', '', true),
+        ]);
+      },
+    );
+
+    test('ignores mismatched enabled lists like getEnabledRows', () async {
+      final result = await roundTrip(
+        const HttpRequestModel(
+          url: kTestUrl,
+          headers: [
+            NameValueModel(name: 'X-A', value: 'one'),
+            NameValueModel(name: 'X-B', value: 'two'),
+          ],
+          isHeaderEnabledList: [false],
+        ),
+      );
+      expect(combine(result.headers, result.isHeaderEnabledList), [
+        ('X-A', 'one', true),
+        ('X-B', 'two', true),
+      ]);
+    });
   });
 }

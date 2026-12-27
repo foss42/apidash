@@ -106,14 +106,25 @@ void main() {
                 'queryString': [
                   {'name': 'num', 'value': '8700000', 'comment': ''},
                   {'name': 'digits', 'value': '3', 'comment': ''},
-                  {'name': 'system', 'value': 'SS', 'comment': ''},
-                  {'name': 'add_space', 'value': 'true', 'comment': ''},
+                  {
+                    'name': 'system',
+                    'value': 'SS',
+                    'comment': '',
+                    'disabled': true,
+                  },
+                  {
+                    'name': 'add_space',
+                    'value': 'true',
+                    'comment': '',
+                    'disabled': true,
+                  },
                 ],
                 'headers': [
                   {'name': 'User-Agent', 'value': 'Test Agent', 'comment': ''},
                   {
                     'name': 'Content-Type',
                     'value': 'application/json',
+                    'disabled': true,
                     'comment': '',
                   },
                 ],
