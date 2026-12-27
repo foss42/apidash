@@ -305,6 +305,29 @@ void main() {
     );
   });
 
+  test('--json sends a POST with JSON body and default headers', () {
+    final curl = Curl.parse(
+      r"""curl 'https://example.com/echo' --json '{"name":"test"}'""",
+    );
+
+    expect(curl.method, 'POST');
+    expect(curl.data, '{"name":"test"}');
+    expect(curl.headers?['Content-Type'], 'application/json');
+    expect(curl.headers?['Accept'], 'application/json');
+  });
+
+  test('--json preserves explicit JSON headers and request method', () {
+    final curl = Curl.parse(r"""curl -X PUT 'https://example.com/echo' \
+-H 'content-type: application/vnd.example+json' \
+-H 'accept: application/vnd.example' \
+--json '{"name":"test"}'""");
+
+    expect(curl.method, 'PUT');
+    expect(curl.data, '{"name":"test"}');
+    expect(curl.headers?['content-type'], 'application/vnd.example+json');
+    expect(curl.headers?['accept'], 'application/vnd.example');
+  });
+
   test('merges multiple data flags and defaults to POST', () {
     const cmd = r"""curl \
   --url 'https://api.apidash.dev/submit' \
