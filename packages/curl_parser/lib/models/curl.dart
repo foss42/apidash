@@ -143,9 +143,7 @@ abstract class Curl with _$Curl {
       for (final headerString in headersList) {
         final colonIndex = headerString.indexOf(':');
         if (colonIndex == -1) {
-          throw FormatException(
-            'Failed to split the `$headerString` header',
-          );
+          throw FormatException('Failed to split the `$headerString` header');
         }
         final key = headerString.substring(0, colonIndex).trim();
         final value = headerString.substring(colonIndex + 1).trim();
@@ -173,11 +171,7 @@ abstract class Curl with _$Curl {
                 value: value.substring(1),
                 type: FormDataType.file,
               )
-            : FormDataModel(
-                name: key,
-                value: value,
-                type: FormDataType.text,
-              );
+            : FormDataModel(name: key, value: value, type: FormDataType.text);
         formData.add(model);
       }
       headers ??= <String, String>{};
@@ -224,6 +218,9 @@ abstract class Curl with _$Curl {
     addDataList(result['data-raw']);
     addDataList(result['data-binary']);
     addDataList(result['data']);
+    // Like curl, repeated --json values are joined with no separator.
+    final jsonPieces = result['json'] as List<String>;
+    if (jsonPieces.isNotEmpty) dataPieces.add(jsonPieces.join());
     final String? data = dataPieces.isNotEmpty ? dataPieces.join('&') : null;
 
     final String? cookie = result['cookie'];
@@ -238,10 +235,22 @@ abstract class Curl with _$Curl {
     // Apply oauth2-bearer to headers if present and no Authorization provided
     if (oauth2Bearer != null && oauth2Bearer.isNotEmpty) {
       headers ??= <String, String>{};
-      final hasAuthHeader =
-          headers.keys.any((k) => k.toLowerCase() == 'authorization');
+      final hasAuthHeader = headers.keys.any(
+        (k) => k.toLowerCase() == 'authorization',
+      );
       if (!hasAuthHeader) {
         headers['Authorization'] = 'Bearer $oauth2Bearer';
+      }
+    }
+
+    // --json implies JSON headers, unless the command sets its own
+    if (jsonPieces.isNotEmpty) {
+      headers ??= <String, String>{};
+      for (final name in [kHeaderContentType, 'Accept']) {
+        final exists = headers.keys.any(
+          (k) => k.toLowerCase() == name.toLowerCase(),
+        );
+        if (!exists) headers[name] = 'application/json';
       }
     }
 
@@ -345,6 +354,7 @@ abstract class Curl with _$Curl {
     parser.addMultiOption('data', abbr: 'd', splitCommas: false);
     parser.addMultiOption('data-raw', splitCommas: false);
     parser.addMultiOption('data-binary', splitCommas: false);
+    parser.addMultiOption('json', splitCommas: false);
     parser.addMultiOption('data-urlencode', splitCommas: false);
 
     // Auth & identity
