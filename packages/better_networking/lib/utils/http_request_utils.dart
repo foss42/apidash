@@ -17,7 +17,12 @@ Map<String, String>? rowsToMap(
       if (isHeader) {
         key = key.toLowerCase();
       }
-      finalMap[key] = row.value.toString();
+      String value = row.value.toString();
+      if (finalMap.containsKey(key)) {
+        finalMap[key] = "${finalMap[key]}, $value";
+      } else {
+        finalMap[key] = value;
+      }
     }
   }
   return finalMap;

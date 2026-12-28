@@ -84,6 +84,14 @@ void main() {
       const kvRow2 = NameValueModel(name: "Text", value: "ABC");
       expect(rowsToMap([kvRow2], isHeader: true), {"text": "ABC"});
     });
+    test("Duplicate header keys combine values instead of overwriting", () {
+    const row1 = NameValueModel(name: "X-Test", value: "first");
+    const row2 = NameValueModel(name: "x-test", value: "second");
+    expect(
+      rowsToMap([row1, row2], isHeader: true),
+      {"x-test": "first, second"},
+    );
+    });
     test('Testing when header is false and key is in upper case', () {
       const kvRow3 = <NameValueModel>[
         NameValueModel(name: "TEXT", value: "ABC"),
