@@ -257,6 +257,7 @@ Hive boxes:
 - `CollectionStateNotifier.sendRequest()` is the app-level request execution coordinator.
 - It runs pre-request scripts, substitutes environment variables, validates the request, starts terminal logging, calls `streamHttpRequest`, updates request state, writes history, then runs post-response scripts.
 - `packages/better_networking/lib/services/http_service.dart` owns HTTP, GraphQL, multipart, auth application, cancellation, and streaming response handling.
+- Keep localhost and IPv4 scheme detection consistent across HTTP and WebSocket requests. Test queries and fragments without a leading slash in `packages/better_networking/test/utils/uri_utils_test.dart`.
 - `cancelHttpRequest(id)` delegates to `HttpClientManager`.
 - Streaming is MIME-driven through `kStreamingResponseTypes`; do not add protocol-specific behavior in UI widgets.
 

@@ -29,6 +29,29 @@ void main() {
   });
 
   group("Testing getValidRequestUri", () {
+    for (final host in ['localhost:8080', '127.0.0.1']) {
+      test('uses HTTP for $host with a query and no path', () {
+        expect(
+          getValidRequestUri('$host?q=1', []),
+          (Uri.parse('http://$host?q=1'), null),
+        );
+      });
+
+      test('uses HTTP for $host with a fragment and no path', () {
+        expect(
+          getValidRequestUri('$host#section', []),
+          (Uri.parse('http://$host'), null),
+        );
+      });
+    }
+
+    test('keeps the default scheme for a domain starting with localhost', () {
+      expect(
+        getValidRequestUri('localhost.example.com?q=1', []),
+        (Uri.parse('https://localhost.example.com?q=1'), null),
+      );
+    });
+
     test(
       'Testing getValidRequestUri with localhost URL without port or path',
       () {
@@ -192,6 +215,11 @@ void main() {
         ),
         "ws://api.apidash.dev/ws/echo",
       );
+    });
+    test('uses ws for localhost and IPv4 queries without a path', () {
+      for (final host in ['localhost', '127.0.0.1:8765']) {
+        expect(getWebSocketUrl('$host?q=1'), 'ws://$host?q=1');
+      }
     });
     test('localhost and bare IPs get ws://', () {
       expect(getWebSocketUrl("localhost:8765/ws"), "ws://localhost:8765/ws");

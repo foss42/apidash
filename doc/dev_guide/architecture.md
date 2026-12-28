@@ -117,6 +117,8 @@ final navRailIndexStateProvider = StateProvider<int>((ref) => 0);
 
 ### Data Flow Example
 
+When a URL omits its scheme, `better_networking` defaults localhost and IPv4 hosts to `http://` for HTTP and `ws://` for WebSockets. A query or fragment can follow the host or port directly.
+
 ```
 User clicks Send →
   collectionStateNotifierProvider sends HTTP request →
