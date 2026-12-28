@@ -63,9 +63,10 @@ class _TextFieldEditorState extends State<TextFieldEditor> {
     }
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.tab): () {
-          insertTab();
-        },
+        if (!widget.readOnly)
+          const SingleActivator(LogicalKeyboardKey.tab): () {
+            insertTab();
+          },
       },
       child: TextFormField(
         key: Key(widget.fieldKey),

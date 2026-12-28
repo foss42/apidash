@@ -89,9 +89,10 @@ class _JsonTextFieldEditorState extends State<JsonTextFieldEditor> {
       children: [
         CallbackShortcuts(
           bindings: <ShortcutActivator, VoidCallback>{
-            const SingleActivator(LogicalKeyboardKey.tab): () {
-              insertTab();
-            },
+            if (!widget.readOnly)
+              const SingleActivator(LogicalKeyboardKey.tab): () {
+                insertTab();
+              },
           },
           child: JsonField(
             key: ValueKey("${widget.fieldKey}-fld"),
