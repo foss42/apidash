@@ -41,13 +41,12 @@ String? substituteVariables(
   Map<String, String> envVarMap,
 ) {
   if (input == null) return null;
-  if (envVarMap.keys.isEmpty) {
+  final keys = envVarMap.keys.where((k) => k.isNotEmpty).toList();
+  if (keys.isEmpty) {
     return input;
   }
-  final escapedKeys =
-      (envVarMap.keys.toList()..sort((a, b) => b.length.compareTo(a.length)))
-          .map(RegExp.escape)
-          .join('|');
+  keys.sort((a, b) => b.length.compareTo(a.length));
+  final escapedKeys = keys.map(RegExp.escape).join('|');
   final regex = RegExp("{{($escapedKeys)}}");
 
   String result = input.replaceAllMapped(regex, (match) {

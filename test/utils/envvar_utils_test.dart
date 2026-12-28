@@ -255,6 +255,36 @@ void main() {
         );
       },
     );
+
+    test("Testing substituteVariables ignores empty keys", () {
+      expect(
+        substituteVariables("{{}} {{api}}", {
+          "": "EMPTY-ROW-VALUE",
+          "api": "x",
+        }),
+        "{{}} x",
+      );
+      expect(
+        substituteVariables("{{}}", {"": "EMPTY-ROW-VALUE"}),
+        "{{}}",
+      );
+      const request = HttpRequestModel(
+        url: "https://example.com/{{}}/{{api}}",
+        headers: [NameValueModel(name: "X-Empty", value: "{{}}")],
+      );
+      final substituted = substituteHttpRequestModel(
+        request,
+        {
+          "active": const [
+            EnvironmentVariableModel(key: "", value: "EMPTY-ROW-VALUE"),
+            EnvironmentVariableModel(key: "api", value: "x"),
+          ],
+        },
+        "active",
+      );
+      expect(substituted.url, "https://example.com/{{}}/x");
+      expect(substituted.headers?.single.value, "{{}}");
+    });
   });
 
   group("Testing substituteHttpRequestModel function", () {
