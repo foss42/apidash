@@ -50,7 +50,14 @@ class Codegen {
       url = kDefaultUri;
     }
     if (!url.contains("://") && url.isNotEmpty) {
-      url = "${defaultUriScheme.name}://$url";
+      final (uri, _) = getValidRequestUri(
+        url,
+        null,
+        defaultUriScheme: defaultUriScheme,
+      );
+
+      final scheme = uri?.scheme ?? defaultUriScheme.name;
+      url = "$scheme://$url";
     }
     var rM = httpRequestModel.copyWith(url: url);
 
