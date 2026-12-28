@@ -325,7 +325,7 @@ url = 'https://api.apidash.dev/case/lower'
 
 payload = r'''{
 "text": "I LOVE Flutter"
-}'''
+}'''.encode('utf-8')
 
 headers = {
   "content-type": "text/plain"
@@ -589,6 +589,36 @@ print('Response Body:', response.text)
         ),
         expectedCode,
       );
+    });
+
+    test('POST with unicode body', () {
+      final unicodeRequestModel = requestModelPost1.copyWith(
+        httpRequestModel: requestModelPost1.httpRequestModel?.copyWith(
+          body: r'{"message": "Hello 🚀"}',
+        ),
+      );
+      const expectedCode = r"""import requests
+
+url = 'https://api.apidash.dev/case/lower'
+
+payload = r'''{"message": "Hello 🚀"}'''.encode('utf-8')
+
+headers = {
+  "content-type": "text/plain"
+}
+
+response = requests.post(url, data=payload, headers=headers)
+
+print('Status Code:', response.status_code)
+print('Response Body:', response.text)
+""";
+      final result = codeGen.getCode(
+        CodegenLanguage.pythonRequests,
+        unicodeRequestModel,
+        SupportedUriSchemes.https,
+      );
+      expect(result, expectedCode);
+      expect(result, contains(".encode('utf-8')"));
     });
   });
 
