@@ -169,7 +169,7 @@ body = b'\r\n'.join(dataList)
         var templateRequest = jj.Template(kTemplateRequest);
         result += templateRequest.render({
           "method": requestModel.method.name.toUpperCase(),
-          "path": uri.path,
+          "path": uri.path.isEmpty ? "/" : uri.path,
           "queryParamsStr": hasQuery ? " + queryParamsStr" : "",
         });
 

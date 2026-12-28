@@ -12,7 +12,7 @@ void main() {
       const expectedCode = r"""import http.client
 
 conn = http.client.HTTPSConnection("api.apidash.dev")
-conn.request("GET", "")
+conn.request("GET", "/")
 
 res = conn.getresponse()
 data = res.read()
@@ -164,7 +164,7 @@ print(data.decode("utf-8"))
       const expectedCode = r"""import http.client
 
 conn = http.client.HTTPSConnection("api.apidash.dev")
-conn.request("GET", "")
+conn.request("GET", "/")
 
 res = conn.getresponse()
 data = res.read()
@@ -318,7 +318,7 @@ print(data.decode("utf-8"))
       const expectedCode = r"""import http.client
 
 conn = http.client.HTTPSConnection("api.apidash.dev")
-conn.request("HEAD", "")
+conn.request("HEAD", "/")
 
 res = conn.getresponse()
 data = res.read()
@@ -339,7 +339,7 @@ print(data.decode("utf-8"))
       const expectedCode = r"""import http.client
 
 conn = http.client.HTTPConnection("api.apidash.dev")
-conn.request("HEAD", "")
+conn.request("HEAD", "/")
 
 res = conn.getresponse()
 data = res.read()
