@@ -207,21 +207,9 @@ abstract class Curl with _$Curl {
         ? 'HEAD'
         : ((result['request'] as String?)?.toUpperCase() ?? 'GET');
 
-    // Data (preserve order)
-    final dataPieces = <String>[];
-    void addDataList(Object? v) {
-      if (v is List<String>) dataPieces.addAll(v);
-      if (v is String) dataPieces.add(v);
-    }
-
-    addDataList(result['data-urlencode']);
-    addDataList(result['data-raw']);
-    addDataList(result['data-binary']);
-    addDataList(result['data']);
-    // Like curl, repeated --json values are joined with no separator.
-    final jsonPieces = result['json'] as List<String>;
-    if (jsonPieces.isNotEmpty) dataPieces.add(jsonPieces.join());
-    final String? data = dataPieces.isNotEmpty ? dataPieces.join('&') : null;
+    // Data, joined in command order like curl does
+    final String? data = _joinData(parser, filteredTokens);
+    final bool hasJson = (result['json'] as List<String>).isNotEmpty;
 
     final String? cookie = result['cookie'];
     final String? user = result['user'];
@@ -244,7 +232,7 @@ abstract class Curl with _$Curl {
     }
 
     // --json implies JSON headers, unless the command sets its own
-    if (jsonPieces.isNotEmpty) {
+    if (hasJson) {
       headers ??= <String, String>{};
       for (final name in [kHeaderContentType, 'Accept']) {
         final exists = headers.keys.any(
@@ -275,6 +263,45 @@ abstract class Curl with _$Curl {
       insecure: insecure,
       location: location,
     );
+  }
+
+  /// Joins the values of all data options in the order they were given.
+  ///
+  /// [ArgParser] groups values by option, so the order across options has
+  /// to be read from [tokens]. Like curl, `--json` appends its value as is,
+  /// while the `--data` options put a `&` before theirs.
+  static String? _joinData(ArgParser parser, List<String> tokens) {
+    StringBuffer? data;
+    for (var i = 0; i < tokens.length; i++) {
+      final token = tokens[i];
+      if (token == '--') break;
+
+      String? name;
+      String? value;
+      if (token.startsWith('--')) {
+        final eqIndex = token.indexOf('=');
+        name = token.substring(2, eqIndex == -1 ? null : eqIndex);
+        if (eqIndex != -1) value = token.substring(eqIndex + 1);
+      } else if (token.startsWith('-') && token.length == 2) {
+        name = parser.findByAbbreviation(token[1])?.name;
+      }
+
+      final option = parser.options[name];
+      if (option == null || option.isFlag) continue;
+      // Consume the value, so it is never mistaken for an option
+      value ??= tokens[++i];
+
+      final isJson = name == 'json';
+      if (!isJson && !name!.startsWith('data')) continue;
+
+      if (data == null) {
+        data = StringBuffer();
+      } else if (!isJson) {
+        data.write('&');
+      }
+      data.write(value);
+    }
+    return data?.toString();
   }
 
   /// Converts this [Curl] object to a formatted cURL command string.

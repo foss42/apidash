@@ -624,4 +624,15 @@ void main() {
     );
     expect(curl.data, '{"a":1,"b":2}');
   });
+
+  test('joins mixed data and --json values in command order, like curl', () {
+    String? dataOf(String args) =>
+        Curl.parse('curl https://example.com $args').data;
+
+    expect(dataOf('-d x=1 --json data'), 'x=1data');
+    expect(dataOf('--json data -d x=1'), 'data&x=1');
+    expect(dataOf('--json a -d x=1 --json=b'), 'a&x=1b');
+    expect(dataOf('--data-raw r --data-binary b -d d'), 'r&b&d');
+    expect(dataOf("-A '-d' -d x=1"), 'x=1');
+  });
 }
