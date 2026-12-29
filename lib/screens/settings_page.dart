@@ -77,7 +77,7 @@ class SettingsPage extends ConsumerWidget {
                 hoverColor: kColorTransparent,
                 title: const Text(kLabelDefaultUriScheme),
                 subtitle: Text(
-                  '$kDefaultUri → ${settings.defaultUriScheme}://$kDefaultUri',
+                  '$kDefaultUri → ${settings.defaultUriScheme.name}://$kDefaultUri',
                 ),
                 trailing: DefaultUriSchemePopupMenu(
                   value: settings.defaultUriScheme,
