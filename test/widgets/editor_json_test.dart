@@ -31,6 +31,30 @@ void main() {
     expect(changedValue, contains('{\n  "a": 1\n}'));
   });
 
+  testWidgets('Format JSON clamps selection when formatting shrinks text', (
+    tester,
+  ) async {
+    String changedValue = '';
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: JsonTextFieldEditor(
+            fieldKey: 'test_key_shrink',
+            initialValue: '{\n    "key":     "value"\n}',
+            onChanged: (val) => changedValue = val,
+            isDark: false,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(ADIconButton));
+    await tester.pumpAndSettle();
+
+    expect(changedValue, contains('{\n  "key": "value"\n}'));
+  });
+
   testWidgets('Testing JsonTextFieldEditor insertTab', (tester) async {
     String changedValue = '';
 
