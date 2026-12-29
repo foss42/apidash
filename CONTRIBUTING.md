@@ -33,6 +33,8 @@ In case you are new to the open source ecosystem, we would be more than happy to
 - PRs with precise changes (like adding a new test, resolving a bug/issue, adding a new feature) are always preferred over a single PR with a ton of file changes as they are easier to review and merge.
 - PRs must include both Before & After video of API Dash running after making the changes to clearly show the impact of change after making the fix or adding the feature.
 - PR description must be human readable and not an AI slop. Write it in your own words as much as possible.
+- New project contributors are currently limited to 1 Open PR.
+- If a PR is closed due to incomplete information, it will not be re-opened. You can create a new PR.
 - Carefully read the AI Usage Policy in this guide.
 
 We currently do not accept PRs that involve:
