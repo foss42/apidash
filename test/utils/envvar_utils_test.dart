@@ -256,6 +256,38 @@ void main() {
       },
     );
 
+    test("ignores whitespace-only keys without changing the placeholder", () {
+      expect(
+        substituteVariables("{{ }} {{api}}", {" ": "WS", "api": "x"}),
+        "{{ }} x",
+      );
+      expect(substituteVariables("{{\t}}", {"\t": "TAB"}), "{{\t}}");
+      final request = substituteHttpRequestModel(
+        const HttpRequestModel(url: "https://example.com/{{ }}/{{api}}"),
+        {
+          "active": const [
+            EnvironmentVariableModel(key: "", value: "EMPTY"),
+            EnvironmentVariableModel(key: " ", value: "WS"),
+            EnvironmentVariableModel(key: "api", value: "x"),
+          ],
+        },
+        "active",
+      );
+      expect(request.url, "https://example.com/{{ }}/x");
+    });
+
+    test("matches nonblank keys literally, including spaces", () {
+      expect(substituteVariables("{{ api }}", {"api": "x"}), "{{ api }}");
+      expect(
+        substituteVariables("{{ api }} {{api}} {{api key}}", {
+          " api ": "padded",
+          "api": "plain",
+          "api key": "internal",
+        }),
+        "padded plain internal",
+      );
+    });
+
     test("Testing substituteVariables ignores empty keys", () {
       expect(
         substituteVariables("{{}} {{api}}", {
@@ -264,24 +296,17 @@ void main() {
         }),
         "{{}} x",
       );
-      expect(
-        substituteVariables("{{}}", {"": "EMPTY-ROW-VALUE"}),
-        "{{}}",
-      );
+      expect(substituteVariables("{{}}", {"": "EMPTY-ROW-VALUE"}), "{{}}");
       const request = HttpRequestModel(
         url: "https://example.com/{{}}/{{api}}",
         headers: [NameValueModel(name: "X-Empty", value: "{{}}")],
       );
-      final substituted = substituteHttpRequestModel(
-        request,
-        {
-          "active": const [
-            EnvironmentVariableModel(key: "", value: "EMPTY-ROW-VALUE"),
-            EnvironmentVariableModel(key: "api", value: "x"),
-          ],
-        },
-        "active",
-      );
+      final substituted = substituteHttpRequestModel(request, {
+        "active": const [
+          EnvironmentVariableModel(key: "", value: "EMPTY-ROW-VALUE"),
+          EnvironmentVariableModel(key: "api", value: "x"),
+        ],
+      }, "active");
       expect(substituted.url, "https://example.com/{{}}/x");
       expect(substituted.headers?.single.value, "{{}}");
     });

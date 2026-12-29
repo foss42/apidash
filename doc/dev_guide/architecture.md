@@ -259,6 +259,10 @@ Key differences:
 
 ## Key Patterns
 
+### Environment Variable Substitution
+
+Use `substituteVariables` in `lib/utils/envvar_utils.dart` to match placeholder keys literally. Ignore empty and whitespace-only keys. Preserve spaces in other keys so `{{ api }}` and `{{api}}` can refer to different values.
+
 ### UUID Generation
 All requests, environments, and history entries use UUIDs as identifiers:
 ```dart
