@@ -47,20 +47,33 @@ class _TextFieldEditorState extends State<TextFieldEditor> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialValue != null) {
+      controller.text = widget.initialValue!;
+    }
     editorFocusNode = FocusNode(debugLabel: "Editor Focus Node");
   }
 
   @override
+  void didUpdateWidget(covariant TextFieldEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialValue != null &&
+        widget.initialValue != controller.text) {
+      controller.value = TextEditingValue(
+        text: widget.initialValue!,
+        selection: TextSelection.collapsed(offset: widget.initialValue!.length),
+      );
+    }
+  }
+
+  @override
   void dispose() {
+    controller.dispose();
     editorFocusNode.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.initialValue != null) {
-      controller.text = widget.initialValue!;
-    }
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
         const SingleActivator(LogicalKeyboardKey.tab): () {

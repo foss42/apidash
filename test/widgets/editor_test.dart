@@ -125,4 +125,68 @@ void main() {
     await tester.tap(find.byKey(const Key('outside')));
     await tester.pumpAndSettle();
   });
+
+  testWidgets(
+    'Typing in the middle preserves cursor position when parent rebuilds with initialValue',
+    (tester) async {
+      String textValue = 'Hello World';
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                return TextFieldEditor(
+                  fieldKey: 'cursor_preserve_key',
+                  initialValue: textValue,
+                  onChanged: (value) {
+                    setState(() {
+                      textValue = value;
+                    });
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      final textFormFinder = find.byKey(const Key('cursor_preserve_key'));
+      await tester.tap(textFormFinder);
+      await tester.pump();
+
+      final editable = tester.widget<EditableText>(
+        find.descendant(
+          of: textFormFinder,
+          matching: find.byType(EditableText),
+        ),
+      );
+      editable.controller.selection = const TextSelection.collapsed(offset: 6);
+      await tester.pump();
+
+      void typeCharAtCursor(String ch) {
+        final current = editable.controller.value;
+        final sel = current.selection;
+        final nextText = current.text.replaceRange(sel.start, sel.end, ch);
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(
+            text: nextText,
+            selection: TextSelection.collapsed(offset: sel.start + ch.length),
+          ),
+        );
+      }
+
+      for (final ch in ['1', '2', '3']) {
+        typeCharAtCursor(ch);
+        await tester.pump();
+      }
+
+      expect(textValue, 'Hello 123World');
+      expect(editable.controller.text, 'Hello 123World');
+      expect(
+        editable.controller.selection,
+        const TextSelection.collapsed(offset: 9),
+      );
+    },
+  );
 }
