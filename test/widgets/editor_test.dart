@@ -189,4 +189,42 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'Unrelated parent rebuild with unchanged initialValue does not overwrite active edits',
+    (tester) async {
+      late StateSetter parentSetState;
+      String hintText = 'Hint A';
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                parentSetState = setState;
+                return TextFieldEditor(
+                  fieldKey: 'unchanged_initial_key',
+                  initialValue: 'foo',
+                  hintText: hintText,
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      final textFormFinder = find.byKey(const Key('unchanged_initial_key'));
+      await tester.enterText(textFormFinder, 'bar');
+      await tester.pump();
+      expect(find.text('bar'), findsOneWidget);
+
+      parentSetState(() {
+        hintText = 'Hint B';
+      });
+      await tester.pump();
+
+      expect(find.text('bar'), findsOneWidget);
+      expect(find.text('foo'), findsNothing);
+    },
+  );
 }

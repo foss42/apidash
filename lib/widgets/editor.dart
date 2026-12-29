@@ -57,6 +57,7 @@ class _TextFieldEditorState extends State<TextFieldEditor> {
   void didUpdateWidget(covariant TextFieldEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialValue != null &&
+        widget.initialValue != oldWidget.initialValue &&
         widget.initialValue != controller.text) {
       controller.value = TextEditingValue(
         text: widget.initialValue!,
