@@ -4,39 +4,38 @@ We value your participation in this open source project. This page will give you
 
 You can contribute to the project in any or all of the following ways:
 
-- [Ask a question](https://github.com/foss42/apidash/discussions)
 - [Submit a bug report](https://github.com/foss42/apidash/issues/new/choose)
 - [Request a new feature](https://github.com/foss42/apidash/issues/new/choose)
-- [Suggest ways to improve the developer experience of an existing feature](https://github.com/foss42/apidash/issues/new/choose)
+- [Improve an existing feature](https://github.com/foss42/apidash/issues/new/choose)
 - Add documentation
 - Add a new feature, resolve an existing issue or add a new test to the project. (Goto [Code Contribution Guidelines](#code-contribution-guidelines)).
 
 ## Resources for New Contributors
 
-- API Dash Code Walkthrough - [Video](https://www.youtube.com/live/rIlwCTKNz-A?si=iMxTxzkpY_ySo4Ow&t=339)
 - Getting Started with Flutter - [Video](https://www.youtube.com/watch?v=8K2gV1P6ZHI)
 - API Dash Developer Guide - [Read](https://github.com/foss42/apidash/blob/main/doc/dev_guide/README.md)
 
 ## Code Contribution Guidelines
 
-### Why we do not assign issues to anyone?
+### We do not assign issues to anyone
 
-- By not assigning issues upfront, anyone can feel welcome to contribute without feeling like the issue is already "taken."
+- By not assigning issues upfront, anyone can feel welcome to contribute without feeling like the issue is already "taken".
 - This also prevents discouraging new contributors who might feel locked out if issues are pre-assigned.
-- Contributors are encouraged to pick issues that align with their skills and interests. To take initiative rather than waiting for permission or being "assigned" work.
-- Sometimes contributors express interest but never follow through. If issues are assigned prematurely, others might avoid working on them, delaying progress.
-- Leaving issues unassigned ensures that work can proceed without bottlenecks if someone goes inactive.
-- Open issues encourage community discussion and brainstorming. Prematurely assigning an issue can stifle input from others who might have better ideas or solutions.
 - As open-source work is often voluntary, and contributors' availability can change. Keeping issues unassigned allows anyone to step in if the original contributor becomes unavailable.
-  This also supports multiple contributors collaborating on larger or complex issues.
 
 ### I have not contributed to any open source project before. Will I get any guidance?
 
-In case you are new to the open source ecosystem, we would be more than happy to guide you through the entire process. Just join our [Discord server](https://bit.ly/heyfoss) and drop a message in the **#foss** channel.
+In case you are new to the open source ecosystem, we would be more than happy to guide you through the entire process. Just join our [Discord server](https://bit.ly/heyfoss) and drop a message in the **#apidash** channel.
 
+### 🚨🚨🚨 
 ### Some things to keep in mind before opening a PR
 
-> PRs with precise changes (like adding a new test, resolving a bug/issue, adding a new feature) are always preferred over a single PR with a ton of file changes as they are easier to review and merge.
+- PRs with precise changes (like adding a new test, resolving a bug/issue, adding a new feature) are always preferred over a single PR with a ton of file changes as they are easier to review and merge.
+- PRs must include both Before & After video of API Dash running after making the changes to clearly show the impact of change after making the fix or adding the feature.
+- PR description must be human readable and not an AI slop. Write it in your own words as much as possible.
+- New project contributors are currently limited to 1 Open PR.
+- If a PR is closed due to incomplete information, it will not be re-opened. You can create a new PR.
+- Carefully read the AI Usage Policy in this guide.
 
 We currently do not accept PRs that involve:
 
@@ -105,13 +104,9 @@ Check out [here](https://github.com/foss42/apidash/blob/main/doc/dev_guide/setup
 
 Check out [here](https://github.com/foss42/apidash/blob/main/doc/dev_guide/testing.md)
 
-### How to add a new package to pubspec.yaml?
-
-Instead of copy pasting from pub.dev, it is recommended that you use `flutter pub add package_name` to add a new package to `pubspec.yaml`. You can read more [here](https://docs.flutter.dev/packages-and-plugins/using-packages#adding-a-package-dependency-to-an-app-using-flutter-pub-add).
-
 ## AI Usage Policy
 
-We welcome the responsible use of AI tools (e.g., code assistants, LLMs, copilots) to improve productivity, learning, and developer experience. However, contributors are fully accountable for all submitted work.
+We welcome the responsible use of AI tools (e.g., code assistants, Agents) to improve productivity, learning, and developer experience. However, contributors are fully accountable for all submitted work.
 
 ### Acceptable Use
 

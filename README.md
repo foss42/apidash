@@ -266,10 +266,6 @@ Visit [CHANGELOG.md](CHANGELOG.md)
 
 Just click on the [Issue tab](https://github.com/foss42/apidash/issues) to raise a new issue in this repo.
 
-## Roadmap
-
-Please find the Roadmap for API Dash [here](https://github.com/orgs/foss42/projects/1).
-
 ## Documentation (User Guide & Developer Guide)
 
 All docs are currently available in the [doc](https://github.com/foss42/apidash/blob/main/doc/) folder.
@@ -281,15 +277,7 @@ All docs are currently available in the [doc](https://github.com/foss42/apidash/
 
 ## Contribute to API Dash
 
-You can contribute to API Dash in any or all of the following ways:
-
-- [Ask a question](https://discord.com/invite/bBeSdtJ6Ue)
-- [Submit a bug report](https://github.com/foss42/apidash/issues/new/choose)
-- [Request a new feature](https://github.com/foss42/apidash/issues/new/choose)
-- [Choose from our existing list of ideas](https://github.com/foss42/apidash/discussions/1054)
-- [Suggest ways to improve the developer experience of an existing feature](https://github.com/foss42/apidash/issues/new/choose)
-- Add documentation
-- To add a new feature, resolve an existing issue or add a new test to the project, check out our [Contribution Guidelines](CONTRIBUTING.md).
+Check out our [Contribution Guidelines](CONTRIBUTING.md).
 
 ## Need Any Help?
 
