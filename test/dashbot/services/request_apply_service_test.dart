@@ -302,6 +302,38 @@ void main() {
         NameValueModel(name: 'filter', value: 'active'),
       ]);
       expect(newModel!.isParamEnabledList, [true]);
+
+      await service.applyCurl(
+        payload: {
+          'method': 'GET',
+          'url': 'https://api.apidash.dev/items',
+          'params': [
+            {'name': 123, 'value': 'x'},
+          ],
+        },
+        target: 'apply_to_new',
+        requestId: 'r1',
+        updateSelected:
+            ({
+              required String id,
+              HTTPVerb? method,
+              String? url,
+              List<NameValueModel>? headers,
+              List<bool>? isHeaderEnabledList,
+              String? body,
+              ContentType? bodyContentType,
+              List<FormDataModel>? formData,
+              List<NameValueModel>? params,
+              List<bool>? isParamEnabledList,
+              String? postRequestScript,
+            }) {},
+        addNewRequest: (model, {name}) => newModel = model,
+        ensureBaseUrl: (b) async => 'BASE_URL_API_APIDASH_DEV',
+      );
+      expect(newModel!.params, const [
+        NameValueModel(name: '123', value: 'x'),
+      ]);
+      expect(newModel!.isParamEnabledList, [true]);
     });
   });
 

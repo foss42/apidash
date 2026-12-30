@@ -141,7 +141,7 @@ class RequestApplyService {
           .whereType<Map>()
           .map(
             (e) => NameValueModel(
-              name: (e['name'] as String?) ?? '',
+              name: (e['name'] ?? '').toString(),
               value: (e['value'] ?? '').toString(),
             ),
           )
