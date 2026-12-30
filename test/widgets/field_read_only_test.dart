@@ -38,4 +38,55 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'ReadOnlyTextField reuses controller, updates on initialValue change, and disposes on unmount',
+    (WidgetTester tester) async {
+      Widget buildHarness(String? value, {TextStyle? style}) {
+        return MaterialApp(
+          home: Scaffold(
+            body: ReadOnlyTextField(initialValue: value, style: style),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildHarness('Initial Value'));
+
+      final initialController = tester
+          .widget<TextField>(find.byType(TextField))
+          .controller!;
+      expect(initialController.text, 'Initial Value');
+
+      // Simulate user text selection and trigger a parent rebuild with the same value.
+      initialController.selection = const TextSelection(
+        baseOffset: 0,
+        extentOffset: 7,
+      );
+      await tester.pumpWidget(
+        buildHarness('Initial Value', style: const TextStyle(fontSize: 16)),
+      );
+
+      final rebuiltController = tester
+          .widget<TextField>(find.byType(TextField))
+          .controller!;
+      expect(identical(rebuiltController, initialController), isTrue);
+      expect(
+        rebuiltController.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 7),
+      );
+
+      // Updating initialValue updates the controller text.
+      await tester.pumpWidget(buildHarness('Updated Value'));
+      expect(rebuiltController.text, 'Updated Value');
+      expect(find.text('Updated Value'), findsOneWidget);
+
+      // Updating initialValue to null clears the controller text.
+      await tester.pumpWidget(buildHarness(null));
+      expect(rebuiltController.text, '');
+
+      // Unmounting disposes the controller.
+      await tester.pumpWidget(const MaterialApp(home: Scaffold()));
+      expect(() => rebuiltController.addListener(() {}), throwsFlutterError);
+    },
+  );
 }
