@@ -354,6 +354,34 @@ void main() {
         );
       },
     );
+    test(
+      "Testing substituteHttpRequestModel with environment variables in query",
+      () {
+        const httpRequestModel = HttpRequestModel(
+          url: "{{url}}/humanize/social",
+          query: "query { user(id: \"{{num}}\") { name } }",
+        );
+
+        Map<String?, List<EnvironmentVariableModel>> envMap = {
+          kGlobalEnvironmentId: globalVars,
+          "activeEnvId": activeEnvVars,
+        };
+
+        String? activeEnvironmentId = "activeEnvId";
+        const expected = HttpRequestModel(
+          url: "api.apidash.dev/humanize/social",
+          query: "query { user(id: \"8940000\") { name } }",
+        );
+        expect(
+          substituteHttpRequestModel(
+            httpRequestModel,
+            envMap,
+            activeEnvironmentId,
+          ),
+          expected,
+        );
+      },
+    );
   });
 
   group("Testing getEnvironmentTriggerSuggestions function", () {
