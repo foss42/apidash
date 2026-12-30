@@ -9,11 +9,18 @@ import 'package:flutter/foundation.dart';
 
 import 'oauth1_utils.dart';
 
-Future<HttpRequestModel> handleAuth(
+/// Applies the auth types that can be resolved synchronously, without any
+/// network call (Basic Auth, Bearer Token, JWT Bearer and API Key), by adding
+/// the matching header or query parameter to [httpRequestModel].
+///
+/// For other auth types (None, Digest, OAuth 1.0 and OAuth 2.0) the model is
+/// returned unchanged. Used by [handleAuth] when sending a request and by code
+/// generation, so generated code carries the same auth as the sent request.
+HttpRequestModel handleStaticAuth(
   HttpRequestModel httpRequestModel,
   AuthModel? authData,
-) async {
-  if (authData == null || authData.type == APIAuthType.none) {
+) {
+  if (authData == null) {
     return httpRequestModel;
   }
 
@@ -96,6 +103,56 @@ Future<HttpRequestModel> handleAuth(
       break;
 
     case APIAuthType.none:
+    case APIAuthType.digest:
+    case APIAuthType.oauth1:
+    case APIAuthType.oauth2:
+      return httpRequestModel;
+  }
+
+  return httpRequestModel.copyWith(
+    headers: updatedHeaders,
+    params: updatedParams,
+    isHeaderEnabledList: updatedHeaderEnabledList,
+    isParamEnabledList: updatedParamEnabledList,
+  );
+}
+
+Future<HttpRequestModel> handleAuth(
+  HttpRequestModel httpRequestModel,
+  AuthModel? authData,
+) async {
+  if (authData == null || authData.type == APIAuthType.none) {
+    return httpRequestModel;
+  }
+
+  switch (authData.type) {
+    case APIAuthType.basic:
+    case APIAuthType.bearer:
+    case APIAuthType.jwt:
+    case APIAuthType.apiKey:
+      return handleStaticAuth(httpRequestModel, authData);
+    default:
+      break;
+  }
+
+  List<NameValueModel> updatedHeaders = List.from(
+    httpRequestModel.headers ?? [],
+  );
+  List<NameValueModel> updatedParams = List.from(httpRequestModel.params ?? []);
+  List<bool> updatedHeaderEnabledList = List.from(
+    httpRequestModel.isHeaderEnabledList ?? [],
+  );
+  List<bool> updatedParamEnabledList = List.from(
+    httpRequestModel.isParamEnabledList ?? [],
+  );
+
+  switch (authData.type) {
+    case APIAuthType.none:
+    case APIAuthType.basic:
+    case APIAuthType.bearer:
+    case APIAuthType.jwt:
+    case APIAuthType.apiKey:
+      // Handled above by handleStaticAuth.
       break;
     case APIAuthType.digest:
       if (authData.digest != null) {
