@@ -58,6 +58,49 @@ void main() {
     expect(find.text('entering 123 for cell field'), findsOneWidget);
   });
 
+  testWidgets('Cell Field reports each edit, including clearing the value', (
+    tester,
+  ) async {
+    final edits = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CellField(
+            keyId: 'variable-value',
+            initialValue: 'original',
+            onChanged: edits.add,
+          ),
+        ),
+      ),
+    );
+
+    final field = find.byKey(const Key('variable-value'));
+    await tester.enterText(field, 'updated');
+    await tester.enterText(field, '');
+    expect(edits, ['updated', '']);
+  });
+
+  testWidgets('Cell Field discards a draft when the cell identity changes', (
+    tester,
+  ) async {
+    Future<void> showCell(String keyId) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CellField(keyId: keyId, initialValue: 'shared value'),
+        ),
+      ),
+    );
+
+    await showCell('development');
+    await tester.enterText(find.byKey(const Key('development')), 'draft');
+    await showCell('development');
+    expect(find.text('draft'), findsOneWidget);
+
+    await showCell('production');
+    expect(find.text('draft'), findsNothing);
+    expect(find.text('shared value'), findsOneWidget);
+  });
+
   testWidgets('Cell Field refreshes when initialValue changes', (tester) async {
     // Build widget with initial value "first value"
     await tester.pumpWidget(
