@@ -598,4 +598,41 @@ void main() {
       ),
     );
   });
+
+  test('parses --json with default method and headers', () {
+    final curl = Curl.parse(
+      r'''curl https://example.com/echo --json '{"name":"test"}' ''',
+    );
+    expect(curl.method, 'POST');
+    expect(curl.data, '{"name":"test"}');
+    expect(curl.headers?['Content-Type'], 'application/json');
+    expect(curl.headers?['Accept'], 'application/json');
+  });
+
+  test('--json keeps explicit method and headers', () {
+    final curl = Curl.parse(
+      r'''curl -X PUT https://example.com -H 'accept: text/plain' --json '{}' ''',
+    );
+    expect(curl.method, 'PUT');
+    expect(curl.headers?['accept'], 'text/plain');
+    expect(curl.headers?.containsKey('Accept'), false);
+  });
+
+  test('joins repeated --json values', () {
+    final curl = Curl.parse(
+      r'''curl https://example.com --json '{"a":1,' --json '"b":2}' ''',
+    );
+    expect(curl.data, '{"a":1,"b":2}');
+  });
+
+  test('joins mixed data and --json values in command order, like curl', () {
+    String? dataOf(String args) =>
+        Curl.parse('curl https://example.com $args').data;
+
+    expect(dataOf('-d x=1 --json data'), 'x=1data');
+    expect(dataOf('--json data -d x=1'), 'data&x=1');
+    expect(dataOf('--json a -d x=1 --json=b'), 'a&x=1b');
+    expect(dataOf('--data-raw r --data-binary b -d d'), 'r&b&d');
+    expect(dataOf("-A '-d' -d x=1"), 'x=1');
+  });
 }

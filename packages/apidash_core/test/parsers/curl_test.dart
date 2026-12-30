@@ -54,6 +54,29 @@ void main() {
       );
     });
 
+    test('should parse --json as a POST with JSON body and headers', () {
+      const curl =
+          r'''curl https://api.apidash.dev/users --json '{"name": "John"}' ''';
+
+      final result = curlImport.getHttpRequestModelList(curl);
+
+      expect(
+        result?[0],
+        const HttpRequestModel(
+          method: HTTPVerb.post,
+          url: 'https://api.apidash.dev/users',
+          headers: [
+            NameValueModel(name: 'Content-Type', value: 'application/json'),
+            NameValueModel(name: 'Accept', value: 'application/json'),
+          ],
+          params: [],
+          body: '{"name": "John"}',
+          bodyContentType: ContentType.json,
+          formData: [],
+        ),
+      );
+    });
+
     test('should parse form data request and file set to '
         ' so that user can select it.', () {
       const curl = '''

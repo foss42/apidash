@@ -143,9 +143,7 @@ abstract class Curl with _$Curl {
       for (final headerString in headersList) {
         final colonIndex = headerString.indexOf(':');
         if (colonIndex == -1) {
-          throw FormatException(
-            'Failed to split the `$headerString` header',
-          );
+          throw FormatException('Failed to split the `$headerString` header');
         }
         final key = headerString.substring(0, colonIndex).trim();
         final value = headerString.substring(colonIndex + 1).trim();
@@ -173,11 +171,7 @@ abstract class Curl with _$Curl {
                 value: value.substring(1),
                 type: FormDataType.file,
               )
-            : FormDataModel(
-                name: key,
-                value: value,
-                type: FormDataType.text,
-              );
+            : FormDataModel(name: key, value: value, type: FormDataType.text);
         formData.add(model);
       }
       headers ??= <String, String>{};
@@ -213,18 +207,9 @@ abstract class Curl with _$Curl {
         ? 'HEAD'
         : ((result['request'] as String?)?.toUpperCase() ?? 'GET');
 
-    // Data (preserve order)
-    final dataPieces = <String>[];
-    void addDataList(Object? v) {
-      if (v is List<String>) dataPieces.addAll(v);
-      if (v is String) dataPieces.add(v);
-    }
-
-    addDataList(result['data-urlencode']);
-    addDataList(result['data-raw']);
-    addDataList(result['data-binary']);
-    addDataList(result['data']);
-    final String? data = dataPieces.isNotEmpty ? dataPieces.join('&') : null;
+    // Data, joined in command order like curl does
+    final String? data = _joinData(parser, filteredTokens);
+    final bool hasJson = (result['json'] as List<String>).isNotEmpty;
 
     final String? cookie = result['cookie'];
     final String? user = result['user'];
@@ -238,10 +223,22 @@ abstract class Curl with _$Curl {
     // Apply oauth2-bearer to headers if present and no Authorization provided
     if (oauth2Bearer != null && oauth2Bearer.isNotEmpty) {
       headers ??= <String, String>{};
-      final hasAuthHeader =
-          headers.keys.any((k) => k.toLowerCase() == 'authorization');
+      final hasAuthHeader = headers.keys.any(
+        (k) => k.toLowerCase() == 'authorization',
+      );
       if (!hasAuthHeader) {
         headers['Authorization'] = 'Bearer $oauth2Bearer';
+      }
+    }
+
+    // --json implies JSON headers, unless the command sets its own
+    if (hasJson) {
+      headers ??= <String, String>{};
+      for (final name in [kHeaderContentType, 'Accept']) {
+        final exists = headers.keys.any(
+          (k) => k.toLowerCase() == name.toLowerCase(),
+        );
+        if (!exists) headers[name] = 'application/json';
       }
     }
 
@@ -266,6 +263,45 @@ abstract class Curl with _$Curl {
       insecure: insecure,
       location: location,
     );
+  }
+
+  /// Joins the values of all data options in the order they were given.
+  ///
+  /// [ArgParser] groups values by option, so the order across options has
+  /// to be read from [tokens]. Like curl, `--json` appends its value as is,
+  /// while the `--data` options put a `&` before theirs.
+  static String? _joinData(ArgParser parser, List<String> tokens) {
+    StringBuffer? data;
+    for (var i = 0; i < tokens.length; i++) {
+      final token = tokens[i];
+      if (token == '--') break;
+
+      String? name;
+      String? value;
+      if (token.startsWith('--')) {
+        final eqIndex = token.indexOf('=');
+        name = token.substring(2, eqIndex == -1 ? null : eqIndex);
+        if (eqIndex != -1) value = token.substring(eqIndex + 1);
+      } else if (token.startsWith('-') && token.length == 2) {
+        name = parser.findByAbbreviation(token[1])?.name;
+      }
+
+      final option = parser.options[name];
+      if (option == null || option.isFlag) continue;
+      // Consume the value, so it is never mistaken for an option
+      value ??= tokens[++i];
+
+      final isJson = name == 'json';
+      if (!isJson && !name!.startsWith('data')) continue;
+
+      if (data == null) {
+        data = StringBuffer();
+      } else if (!isJson) {
+        data.write('&');
+      }
+      data.write(value);
+    }
+    return data?.toString();
   }
 
   /// Converts this [Curl] object to a formatted cURL command string.
@@ -345,6 +381,7 @@ abstract class Curl with _$Curl {
     parser.addMultiOption('data', abbr: 'd', splitCommas: false);
     parser.addMultiOption('data-raw', splitCommas: false);
     parser.addMultiOption('data-binary', splitCommas: false);
+    parser.addMultiOption('json', splitCommas: false);
     parser.addMultiOption('data-urlencode', splitCommas: false);
 
     // Auth & identity
