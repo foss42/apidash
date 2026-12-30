@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:better_networking/consts.dart';
 import 'package:better_networking/models/models.dart';
@@ -54,6 +55,36 @@ void main() {
       expect(model.body, '{"key":"value"}');
       expect(model.mediaType?.subtype, kSubTypeJson);
       expect(model.time?.inMilliseconds, 150);
+    });
+
+    test('fromResponse decodes +json body as UTF-8 without charset', () {
+      const body = '{"title":"Requête invalide"}';
+      final response = http.Response.bytes(
+        utf8.encode(body),
+        400,
+        headers: {'content-type': 'application/problem+json'},
+      );
+
+      final model = const HttpResponseModel().fromResponse(response: response);
+
+      expect(model.body, body);
+      expect(model.formattedBody, contains('Requête invalide'));
+    });
+
+    test('fromResponse keeps streamed chunk ending in a partial character', () {
+      final response = http.Response.bytes(
+        utf8.encode('{"title":"Requê').sublist(0, 15),
+        200,
+        headers: {'content-type': 'application/x-ndjson'},
+      );
+
+      final model = const HttpResponseModel().fromResponse(
+        response: response,
+        isStreamingResponse: true,
+      );
+
+      expect(model.body, startsWith('{"title":"Requ'));
+      expect(model.sseOutput, [model.body]);
     });
 
     test('fromResponse returns valid model (plain text body)', () {

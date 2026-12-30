@@ -369,6 +369,27 @@ void main() {
     expect(find.byType(JsonPreviewer), findsOneWidget);
   });
 
+  testWidgets('Testing when type/subtype is application/problem+json', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        title: 'Previewer',
+        home: Scaffold(
+          body: Previewer(
+            type: 'application',
+            subtype: 'problem+json',
+            bytes: Uint8List.fromList([]),
+            body: '{"title": "Not Found", "status": 404}',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(JsonPreviewer), findsOneWidget);
+    expect(find.byType(ErrorMessage), findsNothing);
+  });
+
   testWidgets('Testing when type/subtype is application/json corrupted', (
     tester,
   ) async {

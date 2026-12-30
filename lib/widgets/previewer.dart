@@ -61,7 +61,8 @@ class _PreviewerState extends State<Previewer> {
       }
     }
 
-    if (type == kTypeApplication && subtype == kSubTypeJson) {
+    if (type == kTypeApplication &&
+        (subtype?.contains(kSubTypeJson) ?? false)) {
       try {
         var preview = JsonPreviewer(code: jsonDecode(widget.body));
         return preview;
