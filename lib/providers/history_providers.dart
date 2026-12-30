@@ -8,11 +8,15 @@ final selectedHistoryIdStateProvider = StateProvider<String?>((ref) => null);
 
 final selectedRequestGroupIdStateProvider = StateProvider<String?>((ref) {
   final selectedHistoryId = ref.watch(selectedHistoryIdStateProvider);
-  final historyMetaState = ref.read(historyMetaStateNotifier);
-  if (selectedHistoryId == null) {
+  final historyMetaState = ref.watch(historyMetaStateNotifier);
+  if (selectedHistoryId == null || historyMetaState == null) {
     return null;
   }
-  return getHistoryRequestKey(historyMetaState![selectedHistoryId]!);
+  final selectedMeta = historyMetaState[selectedHistoryId];
+  if (selectedMeta == null) {
+    return null;
+  }
+  return getHistoryRequestKey(selectedMeta);
 });
 
 final selectedHistoryRequestModelProvider = StateProvider<HistoryRequestModel?>(
@@ -38,6 +42,7 @@ class HistoryMetaStateNotifier
   HistoryMetaStateNotifier(this.ref, this.hiveHandler) : super(null) {
     var status = loadHistoryMetas();
     Future.microtask(() {
+      if (!mounted) return;
       if (status) {
         final temporalGroups = getTemporalGroups(state?.values.toList());
         final latestRequestId = getLatestRequestId(temporalGroups);
@@ -52,7 +57,8 @@ class HistoryMetaStateNotifier
   final HiveHandler hiveHandler;
 
   bool loadHistoryMetas() {
-    List<String>? historyIds = hiveHandler.getHistoryIds();
+    final List<String>? historyIds = (hiveHandler.getHistoryIds() as List?)
+        ?.cast<String>();
     if (historyIds == null || historyIds.isEmpty) {
       state = null;
       return false;
@@ -73,6 +79,7 @@ class HistoryMetaStateNotifier
 
   Future<void> loadHistoryRequest(String id) async {
     var jsonModel = await hiveHandler.getHistoryRequest(id);
+    if (!mounted) return;
     if (jsonModel != null) {
       var jsonMap = Map<String, Object?>.from(jsonModel);
       var historyRequestModelFromJson = HistoryRequestModel.fromJson(jsonMap);
@@ -82,32 +89,31 @@ class HistoryMetaStateNotifier
     }
   }
 
-  void addHistoryRequest(HistoryRequestModel model) async {
+  Future<void> addHistoryRequest(HistoryRequestModel model) async {
     final id = model.historyId;
     state = {...state ?? {}, id: model.metaData};
-    final List<String> updatedHistoryKeys = state == null
-        ? [id]
-        : [...state!.keys, id];
-    hiveHandler.setHistoryIds(updatedHistoryKeys);
-    hiveHandler.setHistoryMeta(id, model.metaData.toJson());
+    final List<String> updatedHistoryKeys = state!.keys.toList();
+    await hiveHandler.setHistoryIds(updatedHistoryKeys);
+    await hiveHandler.setHistoryMeta(id, model.metaData.toJson());
     await hiveHandler.setHistoryRequest(id, model.toJson());
     await loadHistoryRequest(id);
   }
 
-  void editHistoryRequest(HistoryRequestModel model) async {
+  Future<void> editHistoryRequest(HistoryRequestModel model) async {
     final id = model.historyId;
+    final bool isNewKey = !(state?.containsKey(id) ?? false);
     state = {...state ?? {}, id: model.metaData};
-    final existingKeys = state?.keys.toList() ?? [];
-    if (!existingKeys.contains(id)) {
-      hiveHandler.setHistoryIds([...existingKeys, id]);
+    if (isNewKey) {
+      await hiveHandler.setHistoryIds(state!.keys.toList());
     }
-    hiveHandler.setHistoryMeta(id, model.metaData.toJson());
+    await hiveHandler.setHistoryMeta(id, model.metaData.toJson());
     await hiveHandler.setHistoryRequest(id, model.toJson());
     await loadHistoryRequest(id);
   }
 
   Future<void> clearAllHistory() async {
     await hiveHandler.clearAllHistory();
+    if (!mounted) return;
     ref.read(selectedHistoryIdStateProvider.notifier).state = null;
     ref.read(selectedHistoryRequestModelProvider.notifier).state = null;
     loadHistoryMetas();
