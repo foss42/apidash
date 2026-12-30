@@ -156,6 +156,51 @@ void main() async {
       expect(requestModel.httpResponseModel?.body, '<html>Proxy error</html>');
     },
   );
+  test('sendRequest does not send request when JSON body is invalid', () async {
+    HttpOverrides.global = null;
+
+    var requestReceived = false;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+
+    server.listen((req) {
+      requestReceived = true;
+      req.response
+        ..statusCode = HttpStatus.ok
+        ..close();
+    });
+
+    final container = createContainer();
+    addTearDown(container.dispose);
+
+    final notifier = container.read(collectionStateNotifierProvider.notifier);
+    final id = notifier.state!.entries.first.key;
+    container.read(selectedIdStateProvider.notifier).state = id;
+
+    notifier.update(
+      id: id,
+      url: 'http://127.0.0.1:${server.port}',
+      method: HTTPVerb.post,
+      bodyContentType: ContentType.json,
+      body: '{"message": "hello",}',
+    );
+
+    final configuredRequest = notifier.getRequestModel(id)!.httpRequestModel!;
+
+    expect(configuredRequest.method, HTTPVerb.post);
+    expect(configuredRequest.bodyContentType, ContentType.json);
+    expect(configuredRequest.body, '{"message": "hello",}');
+    expect(container.read(selectedIdStateProvider), id);
+
+    await notifier.sendRequest();
+    await Future.delayed(const Duration(milliseconds: 100));
+
+    expect(
+      requestReceived,
+      isFalse,
+      reason: 'Invalid JSON request should not reach the network',
+    );
+  });
 
   group('CollectionStateNotifier Auth Tests', () {
     late ProviderContainer container;
