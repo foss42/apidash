@@ -18,7 +18,7 @@ params = { {{params}} }
 
   String kTemplateBody = """
 
-payload = r'''{{body}}'''
+payload = r'''{{body}}'''.encode('utf-8')
 
 """;
 

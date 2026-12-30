@@ -363,7 +363,7 @@ print(data.decode("utf-8"))
 
 body = r'''{
 "text": "I LOVE Flutter"
-}'''
+}'''.encode('utf-8')
 
 headers = {
   "content-type": "text/plain"
@@ -399,7 +399,7 @@ body = r'''{
 "female": false,
 "no": 1.2,
 "arr": ["null", "true", "false", null]
-}'''
+}'''.encode('utf-8')
 
 headers = {
   "content-type": "application/json"
@@ -430,7 +430,7 @@ print(data.decode("utf-8"))
 
 body = r'''{
 "text": "I LOVE Flutter"
-}'''
+}'''.encode('utf-8')
 
 headers = {
   "User-Agent": "Test Agent",
@@ -785,6 +785,39 @@ print(data.decode("utf-8"))
         expectedCode,
       );
     });
+
+    test('POST with unicode body', () {
+      final unicodeRequestModel = requestModelPost2.copyWith(
+        httpRequestModel: requestModelPost2.httpRequestModel?.copyWith(
+          body: r'{"message": "Hello 🚀"}',
+        ),
+      );
+      const expectedCode = r"""import http.client
+
+body = r'''{"message": "Hello 🚀"}'''.encode('utf-8')
+
+headers = {
+  "content-type": "application/json"
+}
+
+conn = http.client.HTTPSConnection("api.apidash.dev")
+conn.request("POST", "/case/lower",
+              body= body,
+              headers= headers)
+
+res = conn.getresponse()
+data = res.read()
+
+print(data.decode("utf-8"))
+""";
+      final result = codeGen.getCode(
+        CodegenLanguage.pythonHttpClient,
+        unicodeRequestModel,
+        SupportedUriSchemes.https,
+      );
+      expect(result, expectedCode);
+      expect(result, contains(".encode('utf-8')"));
+    });
   });
 
   group('PUT Request', () {
@@ -794,7 +827,7 @@ print(data.decode("utf-8"))
 body = r'''{
 "name": "morpheus",
 "job": "zion resident"
-}'''
+}'''.encode('utf-8')
 
 headers = {
   "x-api-key": "reqres-free-v1",
@@ -829,7 +862,7 @@ print(data.decode("utf-8"))
 body = r'''{
 "name": "marfeus",
 "job": "accountant"
-}'''
+}'''.encode('utf-8')
 
 headers = {
   "x-api-key": "reqres-free-v1",
@@ -890,7 +923,7 @@ print(data.decode("utf-8"))
 body = r'''{
 "name": "marfeus",
 "job": "accountant"
-}'''
+}'''.encode('utf-8')
 
 headers = {
   "x-api-key": "reqres-free-v1",

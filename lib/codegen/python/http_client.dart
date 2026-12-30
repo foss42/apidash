@@ -19,7 +19,7 @@ queryParamsStr = '?' + urlencode(params,doseq=True)
 
   String kTemplateBody = """
 
-body = r'''{{body}}'''
+body = r'''{{body}}'''.encode('utf-8')
 
 """;
 
