@@ -1,5 +1,6 @@
 import 'package:apidash/codegen/codegen.dart';
 import 'package:apidash/consts.dart';
+import 'package:apidash/models/models.dart';
 import 'package:apidash_core/apidash_core.dart';
 import 'package:test/test.dart';
 import '../models/request_models.dart';
@@ -474,11 +475,13 @@ void main() async {
 
 void main() async {
   try {
+    final headers = {'content-type': 'text/plain'};
     final data = r'''{
 "text": "I LOVE Flutter"
 }''';
     final response = await dio.Dio().post(
       'https://api.apidash.dev/case/lower',
+      options: dio.Options(headers: headers),
       data: data,
     );
     print(response.statusCode);
@@ -497,6 +500,135 @@ void main() async {
         codeGen.getCode(
           CodegenLanguage.dartDio,
           requestModelPost1,
+          SupportedUriSchemes.https,
+        ),
+        expectedCode,
+      );
+    });
+
+    test('POST with an empty text body sends no Content-Type header', () {
+      const expectedCode = r"""import 'package:dio/dio.dart' as dio;
+
+void main() async {
+  try {
+    final response = await dio.Dio().post('https://api.apidash.dev/case/lower');
+    print(response.statusCode);
+    print(response.data);
+  } on dio.DioException catch (e, s) {
+    print(e.response?.statusCode);
+    print(e.response?.data);
+    print(s);
+  } catch (e, s) {
+    print(e);
+    print(s);
+  }
+}
+""";
+      expect(
+        codeGen.getCode(
+          CodegenLanguage.dartDio,
+          const RequestModel(
+            id: 'post-empty-text',
+            httpRequestModel: HttpRequestModel(
+              method: HTTPVerb.post,
+              url: 'https://api.apidash.dev/case/lower',
+              bodyContentType: ContentType.text,
+              body: '',
+            ),
+          ),
+          SupportedUriSchemes.https,
+        ),
+        expectedCode,
+      );
+    });
+
+    test('POST text body keeps a Content-Type header set by the user', () {
+      const expectedCode = r"""import 'package:dio/dio.dart' as dio;
+
+void main() async {
+  try {
+    final headers = {'Content-Type': 'text/csv'};
+    final data = r'''id,name
+1,ann''';
+    final response = await dio.Dio().post(
+      'https://api.apidash.dev/case/lower',
+      options: dio.Options(headers: headers),
+      data: data,
+    );
+    print(response.statusCode);
+    print(response.data);
+  } on dio.DioException catch (e, s) {
+    print(e.response?.statusCode);
+    print(e.response?.data);
+    print(s);
+  } catch (e, s) {
+    print(e);
+    print(s);
+  }
+}
+""";
+      expect(
+        codeGen.getCode(
+          CodegenLanguage.dartDio,
+          const RequestModel(
+            id: 'post-text-content-type',
+            httpRequestModel: HttpRequestModel(
+              method: HTTPVerb.post,
+              url: 'https://api.apidash.dev/case/lower',
+              headers: [
+                NameValueModel(name: 'Content-Type', value: 'text/csv'),
+              ],
+              bodyContentType: ContentType.text,
+              body: 'id,name\n1,ann',
+            ),
+          ),
+          SupportedUriSchemes.https,
+        ),
+        expectedCode,
+      );
+    });
+
+    test('POST text body ignores a disabled Content-Type header', () {
+      const expectedCode = r"""import 'package:dio/dio.dart' as dio;
+
+void main() async {
+  try {
+    final headers = {'content-type': 'text/plain'};
+    final data = r'''id,name
+1,ann''';
+    final response = await dio.Dio().post(
+      'https://api.apidash.dev/case/lower',
+      options: dio.Options(headers: headers),
+      data: data,
+    );
+    print(response.statusCode);
+    print(response.data);
+  } on dio.DioException catch (e, s) {
+    print(e.response?.statusCode);
+    print(e.response?.data);
+    print(s);
+  } catch (e, s) {
+    print(e);
+    print(s);
+  }
+}
+""";
+      expect(
+        codeGen.getCode(
+          CodegenLanguage.dartDio,
+          const RequestModel(
+            id: 'post-text-disabled-content-type',
+            httpRequestModel: HttpRequestModel(
+              method: HTTPVerb.post,
+              url: 'https://api.apidash.dev/case/lower',
+              headers: [
+                NameValueModel(name: 'Content-Type', value: 'text/csv'),
+              ],
+              isHeaderEnabledList: [false],
+              bodyContentType: ContentType.text,
+              body: 'id,name\n1,ann',
+            ),
+          ),
           SupportedUriSchemes.https,
         ),
         expectedCode,
