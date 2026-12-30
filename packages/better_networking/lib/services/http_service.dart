@@ -37,7 +37,11 @@ Future<(HttpResponse?, Duration?, String?)> sendHttpRequestV1(
 
   try {
     if (authData != null && authData.type != APIAuthType.none) {
-      authenticatedRequestModel = await handleAuth(requestModel, authData);
+      authenticatedRequestModel = await handleAuth(
+        requestModel,
+        authData,
+        defaultUriScheme: defaultUriScheme,
+      );
     }
   } catch (e) {
     return (null, null, e.toString());
@@ -196,8 +200,8 @@ http.Request prepareHttpRequest({
 
   if (body != null) {
     request.body = body;
-    headers[HttpHeaders.contentLengthHeader] =
-        request.bodyBytes.length.toString();
+    headers[HttpHeaders.contentLengthHeader] = request.bodyBytes.length
+        .toString();
   }
 
   // When overriding, set content-type after body to preserve
@@ -267,6 +271,7 @@ Future<Stream<HttpStreamOutput>> streamHttpRequest(
       authenticatedHttpRequestModel = await handleAuth(
         httpRequestModel,
         authData,
+        defaultUriScheme: defaultUriScheme,
       );
     }
   } catch (e) {
