@@ -241,6 +241,7 @@ ref.read(requestSequenceProvider).add(id);
 - Root settings live in shared preferences through `lib/services/shared_preferences_services.dart`.
 - Desktop workspaces use a user-selected Hive directory. Mobile uses `Hive.initFlutter()`.
 - `CollectionStateNotifier.saveData()` controls whether responses are stored, based on `SettingsModel.saveResponses`.
+- History updates from background requests should preserve the user's selection. Keep history IDs unique in the persisted index.
 
 Hive boxes:
 

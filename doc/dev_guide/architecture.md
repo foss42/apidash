@@ -140,6 +140,10 @@ The core HTTP request/response models (`HttpRequestModel`, `HttpResponseModel`) 
 
 ## Persistent Storage (Hive)
 
+History selection belongs to the UI. Background history updates should preserve
+the selected entry, and the persisted history ID index should contain each ID
+once.
+
 API Dash uses Hive, a lightweight NoSQL database optimized for Flutter.
 
 ### Storage Boxes
