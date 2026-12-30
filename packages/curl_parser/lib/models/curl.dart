@@ -220,7 +220,9 @@ abstract class Curl with _$Curl {
       if (v is String) dataPieces.add(v);
     }
 
-    addDataList(result['data-urlencode']);
+    addDataList(
+      (result['data-urlencode'] as List<String>).map(_urlEncodeData).toList(),
+    );
     addDataList(result['data-raw']);
     addDataList(result['data-binary']);
     addDataList(result['data']);
@@ -330,6 +332,21 @@ abstract class Curl with _$Curl {
     }
 
     return buffer.toString().trim();
+  }
+
+  /// Encodes a `--data-urlencode` value the way cURL does.
+  ///
+  /// `content` and `=content` encode the whole content, while `name=content`
+  /// encodes only the content. The `@filename` and `name@filename` forms are
+  /// returned unchanged because the file is not read.
+  static String _urlEncodeData(String value) {
+    final eqIndex = value.indexOf('=');
+    if (eqIndex == -1) {
+      return value.contains('@') ? value : Uri.encodeQueryComponent(value);
+    }
+    final name = value.substring(0, eqIndex);
+    final content = Uri.encodeQueryComponent(value.substring(eqIndex + 1));
+    return name.isEmpty ? content : '$name=$content';
   }
 
   /// Builds the [ArgParser] for cURL command-line options.
