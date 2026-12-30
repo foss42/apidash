@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:apidash/models/grpc_request_model.dart';
 import 'package:apidash/services/grpc_reflection_service.dart';
@@ -255,6 +256,35 @@ message HelloReply {
       expect(json, contains('['));
     });
 
+    test('decodeBinaryResponse encodes bytes fields as Base64', () {
+      // Tag 1, length 3, followed by arbitrary non-UTF-8 bytes.
+      final data = [0x0A, 0x03, 0x00, 0xFF, 0x80];
+      final schema = _schemaWith('TYPE_BYTES', 1, 'payload');
+
+      final json = GrpcUtils.decodeBinaryResponse(data, schema: schema);
+
+      expect(jsonDecode(json), {'payload': 'AP+A'});
+    });
+
+    test('decodeBinaryResponse handles an empty bytes field', () {
+      final schema = _schemaWith('TYPE_BYTES', 1, 'payload');
+
+      final json = GrpcUtils.decodeBinaryResponse([0x0A, 0x00], schema: schema);
+
+      expect(jsonDecode(json), {'payload': ''});
+    });
+
+    test('decodeBinaryResponse preserves repeated bytes fields', () {
+      final data = [0x0A, 0x01, 0xFF, 0x0A, 0x02, 0x01, 0x00];
+      final schema = _schemaWith('TYPE_BYTES', 1, 'payloads', repeated: true);
+
+      final json = GrpcUtils.decodeBinaryResponse(data, schema: schema);
+
+      expect(jsonDecode(json), {
+        'payloads': ['/w==', 'AQA='],
+      });
+    });
+
     test('parseProtoFile strips comments and handles nested messages', () async {
       const nestedProto = '''
 syntax = "proto3";
@@ -369,6 +399,8 @@ FieldDescriptorProto_Type _typeEnum(String protoType) {
       return FieldDescriptorProto_Type.TYPE_FIXED32;
     case 'TYPE_STRING':
       return FieldDescriptorProto_Type.TYPE_STRING;
+    case 'TYPE_BYTES':
+      return FieldDescriptorProto_Type.TYPE_BYTES;
     case 'TYPE_SFIXED32':
       return FieldDescriptorProto_Type.TYPE_SFIXED32;
     case 'TYPE_SINT32':
