@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:apidash/screens/home_page/editor_pane/details_card/request_pane/request_body.dart';
 import 'package:apidash/widgets/editor.dart';
@@ -156,6 +157,141 @@ void main() async {
       expect(requestModel.httpResponseModel?.body, '<html>Proxy error</html>');
     },
   );
+
+  group('Edits made while a request is in flight', () {
+    test('are kept when the response arrives', () async {
+      HttpOverrides.global = null;
+      final requestReceived = Completer<void>();
+      final sendResponse = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((req) async {
+        if (!requestReceived.isCompleted) requestReceived.complete();
+        await sendResponse.future;
+        req.response
+          ..headers.set('content-type', 'application/json')
+          ..write('{"ok":true}')
+          ..close();
+      });
+
+      final container = createContainer();
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      // let the notifier finish loading before adding a request
+      await Future.delayed(Duration.zero);
+      notifier.add();
+      final id = container.read(selectedIdStateProvider)!;
+      final sentUrl = 'http://127.0.0.1:${server.port}/sent';
+      notifier.update(id: id, name: 'before', url: sentUrl);
+
+      final sending = notifier.sendRequest();
+      await requestReceived.future;
+
+      // The user keeps editing while the response is pending.
+      final editedUrl = 'http://127.0.0.1:${server.port}/edited';
+      notifier.update(
+        id: id,
+        name: 'after',
+        url: editedUrl,
+        requestTabIndex: 2,
+      );
+
+      sendResponse.complete();
+      await sending;
+      // let onDone run before the container is disposed
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      final requestModel = notifier.getRequestModel(id)!;
+      expect(requestModel.name, 'after');
+      expect(requestModel.httpRequestModel?.url, editedUrl);
+      expect(requestModel.requestTabIndex, 2);
+      expect(requestModel.isWorking, false);
+      expect(requestModel.responseStatus, 200);
+      expect(requestModel.httpResponseModel?.body, '{"ok":true}');
+
+      // History still records the request that was actually sent.
+      final history = container
+          .read(historyMetaStateNotifier)!
+          .values
+          .singleWhere((meta) => meta.requestId == id);
+      expect(history.name, 'before');
+      expect(history.url, sentUrl);
+    });
+
+    test('are kept while a streamed response arrives', () async {
+      HttpOverrides.global = null;
+      final finishStream = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((req) async {
+        // Without bufferOutput = false, dart:io holds the first event back
+        // until the response is closed.
+        req.response.bufferOutput = false;
+        req.response.headers.set('content-type', 'text/event-stream');
+        req.response.write('data: one\n\n');
+        await req.response.flush();
+        await finishStream.future;
+        req.response.write('data: two\n\n');
+        await req.response.close();
+      });
+
+      final container = createContainer();
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      // let the notifier finish loading before adding a request
+      await Future.delayed(Duration.zero);
+      notifier.add();
+      final id = container.read(selectedIdStateProvider)!;
+      notifier.update(
+        id: id,
+        name: 'before',
+        url: 'http://127.0.0.1:${server.port}/events',
+      );
+
+      // sendRequest returns after the first event; the stream stays open.
+      await notifier.sendRequest();
+      expect(notifier.getRequestModel(id)!.isStreaming, true);
+
+      notifier.update(id: id, name: 'after');
+
+      finishStream.complete();
+      // let the last event and onDone arrive
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      final requestModel = notifier.getRequestModel(id)!;
+      expect(requestModel.name, 'after');
+      expect(requestModel.isStreaming, false);
+      expect(
+        requestModel.httpResponseModel?.sseOutput?.join(),
+        contains('two'),
+      );
+    });
+
+    test('do not bring back a request deleted while in flight', () async {
+      HttpOverrides.global = null;
+      final requestReceived = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      // Never answers: deleting the request cancels it.
+      server.listen((req) {
+        if (!requestReceived.isCompleted) requestReceived.complete();
+      });
+
+      final container = createContainer();
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      // let the notifier finish loading before adding a request
+      await Future.delayed(Duration.zero);
+      notifier.add();
+      final id = container.read(selectedIdStateProvider)!;
+      notifier.update(id: id, url: 'http://127.0.0.1:${server.port}');
+
+      final sending = notifier.sendRequest();
+      await requestReceived.future;
+      notifier.remove(id: id);
+      await sending;
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      expect(notifier.getRequestModel(id), isNull);
+    });
+  });
 
   group('CollectionStateNotifier Auth Tests', () {
     late ProviderContainer container;
