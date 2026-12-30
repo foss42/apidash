@@ -1,4 +1,5 @@
 //import 'package:spot/spot.dart';
+import 'package:apidash/consts.dart';
 import 'package:apidash/providers/providers.dart';
 import 'package:apidash/screens/common_widgets/common_widgets.dart';
 import 'package:apidash/screens/envvar/environment_page.dart';
@@ -143,6 +144,38 @@ void main() {
         expect(container.read(navRailIndexStateProvider), 4);
       },
     );
+
+    testWidgets('Sidebar labels open their pages and Logs clears the badge', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [showTerminalBadgeProvider.overrideWith((ref) => true)],
+          child: const Portal(child: MaterialApp(home: Dashboard())),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Dashboard)),
+      );
+
+      await tester.tap(find.text(kLabelVariables));
+      await tester.pump();
+      expect(find.byType(EnvironmentPage), findsOneWidget);
+
+      await tester.tap(find.text(kLabelHistory));
+      await tester.pump();
+      expect(find.byType(HistoryPage), findsOneWidget);
+
+      expect(container.read(showTerminalBadgeProvider), isTrue);
+      await tester.tap(find.text(kLabelLogs));
+      await tester.pump();
+      expect(find.byType(TerminalPage), findsOneWidget);
+      expect(container.read(showTerminalBadgeProvider), isFalse);
+
+      await tester.tap(find.text(kLabelRequests));
+      await tester.pump();
+      expect(find.byType(HomePage), findsOneWidget);
+    });
 
     testWidgets(
       'navRailIndexStateProvider should persist across widget rebuilds',
