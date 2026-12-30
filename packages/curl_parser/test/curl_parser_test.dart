@@ -598,4 +598,94 @@ void main() {
       ),
     );
   });
+
+  group('Attached short options and combined flags (#1887)', () {
+    test('attached method flag (-XDELETE)', () {
+      expect(
+        Curl.parse('curl -XDELETE https://api.apidash.dev/items/1'),
+        Curl(
+          method: 'DELETE',
+          uri: Uri.parse('https://api.apidash.dev/items/1'),
+        ),
+      );
+    });
+
+    test('attached method flag and body (-XPUT, -d)', () {
+      expect(
+        Curl.parse(
+          r'''curl -XPUT https://api.apidash.dev/items/1 -d '{"a":1}' ''',
+        ),
+        Curl(
+          method: 'PUT',
+          uri: Uri.parse('https://api.apidash.dev/items/1'),
+          data: '{"a":1}',
+        ),
+      );
+    });
+
+    test('attached header flag (-H)', () {
+      expect(
+        Curl.parse('curl -HAccept:application/json https://api.apidash.dev'),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev'),
+          headers: {'Accept': 'application/json'},
+        ),
+      );
+    });
+
+    test('combined boolean flags (-sL)', () {
+      expect(
+        Curl.parse('curl -sL https://api.apidash.dev'),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev'),
+          location: true,
+        ),
+      );
+    });
+
+    test('combined boolean flags with unrecognized character dropped (-sSL)', () {
+      expect(
+        Curl.parse('curl -sSL https://api.apidash.dev'),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev'),
+          location: true,
+        ),
+      );
+    });
+
+    test('attached credentials (-u)', () {
+      expect(
+        Curl.parse('curl -uuser:pass https://api.apidash.dev'),
+        Curl(
+          method: 'GET',
+          uri: Uri.parse('https://api.apidash.dev'),
+          user: 'user:pass',
+        ),
+      );
+    });
+
+    test('combined flag and attached option (-sXPOST)', () {
+      expect(
+        Curl.parse('curl -sXPOST https://api.apidash.dev'),
+        Curl(
+          method: 'POST',
+          uri: Uri.parse('https://api.apidash.dev'),
+        ),
+      );
+    });
+
+    test('attached data flag (-d)', () {
+      expect(
+        Curl.parse(r'''curl -d'{"hello":"world"}' https://api.apidash.dev'''),
+        Curl(
+          method: 'POST',
+          uri: Uri.parse('https://api.apidash.dev'),
+          data: '{"hello":"world"}',
+        ),
+      );
+    });
+  });
 }
