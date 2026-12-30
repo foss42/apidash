@@ -45,6 +45,24 @@ void main() {
       expect(model.enabledParamsMap.containsKey('search'), true);
     });
 
+    test('combines enabled header values in row order ignoring name case', () {
+      const model = HttpRequestModel(
+        headers: [
+          NameValueModel(name: 'X-Test', value: 'first'),
+          NameValueModel(name: 'x-test', value: 'disabled'),
+          NameValueModel(name: 'x-TEST', value: 'second'),
+          NameValueModel(name: 'Cookie', value: 'a=1'),
+          NameValueModel(name: 'cookie', value: 'b=2'),
+          NameValueModel(name: ' ', value: 'ignored'),
+        ],
+        isHeaderEnabledList: [true, false, true, true, true, true],
+      );
+      expect(model.enabledHeadersMap, {
+        'X-Test': 'first, second',
+        'Cookie': 'a=1; b=2',
+      });
+    });
+
     test('content type checks', () {
       const model = HttpRequestModel(bodyContentType: ContentType.formdata);
       expect(model.hasFormDataContentType, true);

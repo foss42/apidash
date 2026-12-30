@@ -136,7 +136,12 @@ Models are defined using **Freezed** for immutability and **json_serializable** 
 | `HistoryMetaModel` | `lib/models/history_meta_model.dart` | Metadata for history entries (timestamp, status) |
 | `SettingsModel` | `lib/models/settings_model.dart` | App preferences (theme, window, defaults) |
 
-The core HTTP request/response models (`HttpRequestModel`, `HttpResponseModel`) are defined in the `apidash_core` package.
+The HTTP request/response models (`HttpRequestModel`, `HttpResponseModel`) and
+request execution live in `packages/better_networking`.
+Enabled header rows are combined in order, ignoring name case, when converted
+to the HTTP client's string map. Cookie values use `; ` and other values use
+`, `. Request execution rejects duplicates of known single-value fields through
+`validateRequestHeaders` in `lib/utils/http_request_utils.dart` within that package.
 
 ## Persistent Storage (Hive)
 

@@ -51,11 +51,12 @@ Future<(HttpResponse?, Duration?, String?)> sendHttpRequestV1(
 
   if (uriRec.$1 != null) {
     Uri requestUrl = uriRec.$1!;
-    Map<String, String> headers = authenticatedRequestModel.enabledHeadersMap;
     bool overrideContentType = false;
     HttpResponse? response;
     String? body;
     try {
+      validateRequestHeaders(authenticatedRequestModel.enabledHeaders);
+      Map<String, String> headers = authenticatedRequestModel.enabledHeadersMap;
       Stopwatch stopwatch = Stopwatch()..start();
       if (apiType == APIType.rest) {
         var isMultiPartRequest =
@@ -196,8 +197,8 @@ http.Request prepareHttpRequest({
 
   if (body != null) {
     request.body = body;
-    headers[HttpHeaders.contentLengthHeader] =
-        request.bodyBytes.length.toString();
+    headers[HttpHeaders.contentLengthHeader] = request.bodyBytes.length
+        .toString();
   }
 
   // When overriding, set content-type after body to preserve
@@ -348,6 +349,7 @@ Future<http.StreamedResponse> makeStreamedRequest({
   required HttpRequestModel requestModel,
   required APIType apiType,
 }) async {
+  validateRequestHeaders(requestModel.enabledHeaders);
   final headers = requestModel.enabledHeadersMap;
   final hasBody = kMethodsWithBody.contains(requestModel.method);
   final isMultipart = requestModel.bodyContentType == ContentType.formdata;

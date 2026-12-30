@@ -1,7 +1,5 @@
 import 'package:better_networking/better_networking.dart';
 import 'package:json5/json5.dart' as json5;
-import 'package:seed/models/form_data_model.dart';
-import 'package:seed/models/name_value_model.dart';
 
 Map<String, String>? rowsToMap(
   List<NameValueModel>? kvRows, {
@@ -21,6 +19,48 @@ Map<String, String>? rowsToMap(
     }
   }
   return finalMap;
+}
+
+/// Converts request header rows to the single-value map used by the HTTP client.
+/// Header names are case-insensitive and repeated values retain their order.
+Map<String, String> headerRowsToMap(List<NameValueModel>? rows) {
+  final headers = <String, String>{};
+  final names = <String, String>{};
+  for (final row in rows ?? <NameValueModel>[]) {
+    final name = row.name.trim();
+    if (name.isEmpty) continue;
+    final lowerName = name.toLowerCase();
+    final originalName = names.putIfAbsent(lowerName, () => name);
+    final value = row.value.toString();
+    if (headers.containsKey(originalName)) {
+      final separator = lowerName == 'cookie' ? '; ' : ', ';
+      headers[originalName] = '${headers[originalName]}$separator$value';
+    } else {
+      headers[originalName] = value;
+    }
+  }
+  return headers;
+}
+
+/// Reject repeated fields whose definitions require a single value.
+void validateRequestHeaders(List<NameValueModel>? rows) {
+  const singleValueHeaders = {
+    'authorization',
+    'proxy-authorization',
+    'content-type',
+    'content-length',
+    'host',
+    'referer',
+    'origin',
+    'user-agent',
+  };
+  final seen = <String>{};
+  for (final row in rows ?? <NameValueModel>[]) {
+    final name = row.name.trim().toLowerCase();
+    if (singleValueHeaders.contains(name) && !seen.add(name)) {
+      throw FormatException('Duplicate request header: ${row.name}');
+    }
+  }
 }
 
 List<NameValueModel>? mapToRows(Map<String, String>? kvMap) {
@@ -79,7 +119,9 @@ List<NameValueModel>? getEnabledRows(
   List<NameValueModel>? rows,
   List<bool>? isRowEnabledList,
 ) {
-  if (rows == null || isRowEnabledList == null || rows.length != isRowEnabledList.length) {
+  if (rows == null ||
+      isRowEnabledList == null ||
+      rows.length != isRowEnabledList.length) {
     return rows;
   }
   List<NameValueModel> finalRows = rows
@@ -104,6 +146,7 @@ String? getRequestBody(APIType type, HttpRequestModel httpRequestModel) {
     APIType.grpc => null,
   };
 }
+
 Map<String, List<String>>? rowsToRequestMap(List<NameValueModel>? rows) {
   if (rows == null) {
     return null;
@@ -134,6 +177,7 @@ List<NameValueModel>? requestMapToRows(Map<String, List<String>>? requestMap) {
   });
   return finalRows;
 }
+
 // TODO: Expose this function to remove JSON comments
 String? removeJsonComments(String? json) {
   try {
