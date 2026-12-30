@@ -125,6 +125,10 @@ User clicks Send →
         Response pane UI rebuilds with new data
 ```
 
+Async request completion writes are conditional on the request still existing
+in the collection. Deleting a tab or clearing collection data cancels its work
+and prevents a late response callback from recreating that tab.
+
 ## Data Models
 
 Models are defined using **Freezed** for immutability and **json_serializable** for JSON conversion.

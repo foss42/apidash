@@ -125,6 +125,13 @@ class CollectionStateNotifier
 
   bool hasId(String id) => state?.keys.contains(id) ?? false;
 
+  /// Whether an asynchronous operation may still write results for [id].
+  ///
+  /// A request can be removed (or the complete collection cleared) while its
+  /// HTTP stream, scripts, or response callbacks are still pending. Those
+  /// callbacks must not recreate a tab that the user has already removed.
+  bool _canWriteRequestResult(String id) => mounted && hasId(id);
+
   RequestModel? getRequestModel(String id) {
     return state?[id];
   }
@@ -1404,6 +1411,10 @@ class CollectionStateNotifier
           );
     }
 
+    // The request may have been deleted while a pre-request script was
+    // running. Do not start an HTTP request or restore its state in that case.
+    if (!_canWriteRequestResult(requestId)) return;
+
     APIType apiType = executionRequestModel.apiType;
     bool noSSL = ref.read(settingsProvider).isSSLDisabled;
     HttpRequestModel substitutedHttpRequestModel;
@@ -1469,6 +1480,16 @@ class CollectionStateNotifier
       (rec) async {
         if (rec == null) return;
 
+        // Deletion/clear can race with a response event. Complete the caller
+        // so this async operation can finish, but never write the removed tab
+        // back into collection state.
+        if (!_canWriteRequestResult(requestId)) {
+          if (!completer.isCompleted) {
+            completer.complete((null, null, kMsgRequestCancelled));
+          }
+          return;
+        }
+
         isStreamingResponse = rec.$1 ?? false;
         final response = rec.$2;
         final duration = rec.$3;
@@ -1518,6 +1539,7 @@ class CollectionStateNotifier
       },
       onDone: () {
         sub?.cancel();
+        if (!_canWriteRequestResult(requestId)) return;
         state = {
           ...state!,
           requestId: newRequestModel.copyWith(isStreaming: false),
@@ -1533,6 +1555,10 @@ class CollectionStateNotifier
     );
 
     final (response, duration, errorMessage) = await completer.future;
+
+    // The request may have disappeared while waiting for its response or a
+    // post-response script. In that case, its result is intentionally dropped.
+    if (!_canWriteRequestResult(requestId)) return;
 
     if (response == null) {
       newRequestModel = newRequestModel.copyWith(
@@ -1628,6 +1654,7 @@ class CollectionStateNotifier
       }
     }
 
+    if (!_canWriteRequestResult(requestId)) return;
     state = {...state!, requestId: newRequestModel};
     unsave();
   }
@@ -1694,6 +1721,13 @@ class CollectionStateNotifier
   Future<void> clearData() async {
     ref.read(clearDataStateProvider.notifier).state = true;
     ref.read(selectedIdStateProvider.notifier).state = null;
+
+    // Stop every active transport before clearing state. The result guards in
+    // sendRequest still protect against callbacks already queued by a client.
+    for (final id in state?.keys.toList() ?? const <String>[]) {
+      cancelHttpRequest(id);
+    }
+    ConnectionManager.instance.disconnectAll();
     await hiveHandler.clear();
     ref.read(clearDataStateProvider.notifier).state = false;
     ref.read(requestSequenceProvider.notifier).state = [];
