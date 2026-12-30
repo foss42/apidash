@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'api_auth_model.dart';
@@ -9,6 +9,7 @@ part of 'api_auth_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AuthModelCopyWith<AuthModel> get copyWith => _$AuthModelCopyWithImpl<AuthModel>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthModel&&(identical(other.type, type) || other.type == type)&&(identical(other.apikey, apikey) || other.apikey == apikey)&&(identical(other.bearer, bearer) || other.bearer == bearer)&&(identical(other.basic, basic) || other.basic == basic)&&(identical(other.jwt, jwt) || other.jwt == jwt)&&(identical(other.digest, digest) || other.digest == digest)&&(identical(other.oauth1, oauth1) || other.oauth1 == oauth1)&&(identical(other.oauth2, oauth2) || other.oauth2 == oauth2));
+  final _this = this as AuthModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthModel&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.apikey, _this.apikey) || other.apikey == _this.apikey)&&(identical(other.bearer, _this.bearer) || other.bearer == _this.bearer)&&(identical(other.basic, _this.basic) || other.basic == _this.basic)&&(identical(other.jwt, _this.jwt) || other.jwt == _this.jwt)&&(identical(other.digest, _this.digest) || other.digest == _this.digest)&&(identical(other.oauth1, _this.oauth1) || other.oauth1 == _this.oauth1)&&(identical(other.oauth2, _this.oauth2) || other.oauth2 == _this.oauth2));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,apikey,bearer,basic,jwt,digest,oauth1,oauth2);
+int get hashCode {
+  final _this = this as AuthModel;
+  return Object.hash(runtimeType,_this.type,_this.apikey,_this.bearer,_this.basic,_this.jwt,_this.digest,_this.oauth1,_this.oauth2);
+}
 
 @override
 String toString() {
-  return 'AuthModel(type: $type, apikey: $apikey, bearer: $bearer, basic: $basic, jwt: $jwt, digest: $digest, oauth1: $oauth1, oauth2: $oauth2)';
+  final _this = this as AuthModel;
+  return 'AuthModel(type: ${_this.type}, apikey: ${_this.apikey}, bearer: ${_this.bearer}, basic: ${_this.basic}, jwt: ${_this.jwt}, digest: ${_this.digest}, oauth1: ${_this.oauth1}, oauth2: ${_this.oauth2})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AuthModelCopyWithImpl<$Res>
 /// Create a copy of AuthModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? apikey = freezed,Object? bearer = freezed,Object? basic = freezed,Object? jwt = freezed,Object? digest = freezed,Object? oauth1 = freezed,Object? oauth2 = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AuthModel(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as APIAuthType,apikey: freezed == apikey ? _self.apikey : apikey // ignore: cast_nullable_to_non_nullable
 as AuthApiKeyModel?,bearer: freezed == bearer ? _self.bearer : bearer // ignore: cast_nullable_to_non_nullable
@@ -325,16 +331,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthModel&&(identical(other.type, type) || other.type == type)&&(identical(other.apikey, apikey) || other.apikey == apikey)&&(identical(other.bearer, bearer) || other.bearer == bearer)&&(identical(other.basic, basic) || other.basic == basic)&&(identical(other.jwt, jwt) || other.jwt == jwt)&&(identical(other.digest, digest) || other.digest == digest)&&(identical(other.oauth1, oauth1) || other.oauth1 == oauth1)&&(identical(other.oauth2, oauth2) || other.oauth2 == oauth2));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthModel&&(identical(other.type, type) || other.type == type)&&(identical(other.apikey, apikey) || other.apikey == apikey)&&(identical(other.bearer, bearer) || other.bearer == bearer)&&(identical(other.basic, basic) || other.basic == basic)&&(identical(other.jwt, jwt) || other.jwt == jwt)&&(identical(other.digest, digest) || other.digest == digest)&&(identical(other.oauth1, oauth1) || other.oauth1 == oauth1)&&(identical(other.oauth2, oauth2) || other.oauth2 == oauth2));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,apikey,bearer,basic,jwt,digest,oauth1,oauth2);
+int get hashCode {
+    return Object.hash(runtimeType,type,apikey,bearer,basic,jwt,digest,oauth1,oauth2);
+}
 
 @override
 String toString() {
-  return 'AuthModel(type: $type, apikey: $apikey, bearer: $bearer, basic: $basic, jwt: $jwt, digest: $digest, oauth1: $oauth1, oauth2: $oauth2)';
+    return 'AuthModel(type: $type, apikey: $apikey, bearer: $bearer, basic: $basic, jwt: $jwt, digest: $digest, oauth1: $oauth1, oauth2: $oauth2)';
 }
 
 

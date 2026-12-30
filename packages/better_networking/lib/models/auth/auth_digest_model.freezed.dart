@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'auth_digest_model.dart';
@@ -9,6 +9,7 @@ part of 'auth_digest_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AuthDigestModelCopyWith<AuthDigestModel> get copyWith => _$AuthDigestModelCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthDigestModel&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.realm, realm) || other.realm == realm)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm)&&(identical(other.qop, qop) || other.qop == qop)&&(identical(other.opaque, opaque) || other.opaque == opaque));
+  final _this = this as AuthDigestModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthDigestModel&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.realm, _this.realm) || other.realm == _this.realm)&&(identical(other.nonce, _this.nonce) || other.nonce == _this.nonce)&&(identical(other.algorithm, _this.algorithm) || other.algorithm == _this.algorithm)&&(identical(other.qop, _this.qop) || other.qop == _this.qop)&&(identical(other.opaque, _this.opaque) || other.opaque == _this.opaque));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,username,password,realm,nonce,algorithm,qop,opaque);
+int get hashCode {
+  final _this = this as AuthDigestModel;
+  return Object.hash(runtimeType,_this.username,_this.password,_this.realm,_this.nonce,_this.algorithm,_this.qop,_this.opaque);
+}
 
 @override
 String toString() {
-  return 'AuthDigestModel(username: $username, password: $password, realm: $realm, nonce: $nonce, algorithm: $algorithm, qop: $qop, opaque: $opaque)';
+  final _this = this as AuthDigestModel;
+  return 'AuthDigestModel(username: ${_this.username}, password: ${_this.password}, realm: ${_this.realm}, nonce: ${_this.nonce}, algorithm: ${_this.algorithm}, qop: ${_this.qop}, opaque: ${_this.opaque})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AuthDigestModelCopyWithImpl<$Res>
 /// Create a copy of AuthDigestModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? username = null,Object? password = null,Object? realm = null,Object? nonce = null,Object? algorithm = null,Object? qop = null,Object? opaque = null,}) {
-  return _then(_self.copyWith(
+  return _then(AuthDigestModel(
 username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,realm: null == realm ? _self.realm : realm // ignore: cast_nullable_to_non_nullable
@@ -239,16 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthDigestModel&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.realm, realm) || other.realm == realm)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm)&&(identical(other.qop, qop) || other.qop == qop)&&(identical(other.opaque, opaque) || other.opaque == opaque));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthDigestModel&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.realm, realm) || other.realm == realm)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm)&&(identical(other.qop, qop) || other.qop == qop)&&(identical(other.opaque, opaque) || other.opaque == opaque));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,username,password,realm,nonce,algorithm,qop,opaque);
+int get hashCode {
+    return Object.hash(runtimeType,username,password,realm,nonce,algorithm,qop,opaque);
+}
 
 @override
 String toString() {
-  return 'AuthDigestModel(username: $username, password: $password, realm: $realm, nonce: $nonce, algorithm: $algorithm, qop: $qop, opaque: $opaque)';
+    return 'AuthDigestModel(username: $username, password: $password, realm: $realm, nonce: $nonce, algorithm: $algorithm, qop: $qop, opaque: $opaque)';
 }
 
 

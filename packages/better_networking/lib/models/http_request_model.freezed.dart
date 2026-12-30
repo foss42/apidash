@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'http_request_model.dart';
@@ -9,6 +9,7 @@ part of 'http_request_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $HttpRequestModelCopyWith<HttpRequestModel> get copyWith => _$HttpRequestModelCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HttpRequestModel&&(identical(other.method, method) || other.method == method)&&(identical(other.url, url) || other.url == url)&&const DeepCollectionEquality().equals(other.headers, headers)&&const DeepCollectionEquality().equals(other.params, params)&&(identical(other.authModel, authModel) || other.authModel == authModel)&&const DeepCollectionEquality().equals(other.isHeaderEnabledList, isHeaderEnabledList)&&const DeepCollectionEquality().equals(other.isParamEnabledList, isParamEnabledList)&&(identical(other.bodyContentType, bodyContentType) || other.bodyContentType == bodyContentType)&&(identical(other.body, body) || other.body == body)&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other.formData, formData));
+  final _this = this as HttpRequestModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HttpRequestModel&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.url, _this.url) || other.url == _this.url)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&const DeepCollectionEquality().equals(other.params, _this.params)&&(identical(other.authModel, _this.authModel) || other.authModel == _this.authModel)&&const DeepCollectionEquality().equals(other.isHeaderEnabledList, _this.isHeaderEnabledList)&&const DeepCollectionEquality().equals(other.isParamEnabledList, _this.isParamEnabledList)&&(identical(other.bodyContentType, _this.bodyContentType) || other.bodyContentType == _this.bodyContentType)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.query, _this.query) || other.query == _this.query)&&const DeepCollectionEquality().equals(other.formData, _this.formData));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,method,url,const DeepCollectionEquality().hash(headers),const DeepCollectionEquality().hash(params),authModel,const DeepCollectionEquality().hash(isHeaderEnabledList),const DeepCollectionEquality().hash(isParamEnabledList),bodyContentType,body,query,const DeepCollectionEquality().hash(formData));
+int get hashCode {
+  final _this = this as HttpRequestModel;
+  return Object.hash(runtimeType,_this.method,_this.url,const DeepCollectionEquality().hash(_this.headers),const DeepCollectionEquality().hash(_this.params),_this.authModel,const DeepCollectionEquality().hash(_this.isHeaderEnabledList),const DeepCollectionEquality().hash(_this.isParamEnabledList),_this.bodyContentType,_this.body,_this.query,const DeepCollectionEquality().hash(_this.formData));
+}
 
 @override
 String toString() {
-  return 'HttpRequestModel(method: $method, url: $url, headers: $headers, params: $params, authModel: $authModel, isHeaderEnabledList: $isHeaderEnabledList, isParamEnabledList: $isParamEnabledList, bodyContentType: $bodyContentType, body: $body, query: $query, formData: $formData)';
+  final _this = this as HttpRequestModel;
+  return 'HttpRequestModel(method: ${_this.method}, url: ${_this.url}, headers: ${_this.headers}, params: ${_this.params}, authModel: ${_this.authModel}, isHeaderEnabledList: ${_this.isHeaderEnabledList}, isParamEnabledList: ${_this.isParamEnabledList}, bodyContentType: ${_this.bodyContentType}, body: ${_this.body}, query: ${_this.query}, formData: ${_this.formData})';
 }
 
 
@@ -66,7 +72,7 @@ class _$HttpRequestModelCopyWithImpl<$Res>
 /// Create a copy of HttpRequestModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? method = null,Object? url = null,Object? headers = freezed,Object? params = freezed,Object? authModel = freezed,Object? isHeaderEnabledList = freezed,Object? isParamEnabledList = freezed,Object? bodyContentType = null,Object? body = freezed,Object? query = freezed,Object? formData = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(HttpRequestModel(
 method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
 as HTTPVerb,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,headers: freezed == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
@@ -231,7 +237,7 @@ return $default(_that.method,_that.url,_that.headers,_that.params,_that.authMode
 
 @JsonSerializable(explicitToJson: true, anyMap: true)
 class _HttpRequestModel extends HttpRequestModel {
-  const _HttpRequestModel({this.method = HTTPVerb.get, this.url = "", final  List<NameValueModel>? headers, final  List<NameValueModel>? params, this.authModel = const AuthModel(type: APIAuthType.none), final  List<bool>? isHeaderEnabledList, final  List<bool>? isParamEnabledList, this.bodyContentType = ContentType.json, this.body, this.query, final  List<FormDataModel>? formData}): _headers = headers,_params = params,_isHeaderEnabledList = isHeaderEnabledList,_isParamEnabledList = isParamEnabledList,_formData = formData,super._();
+  const _HttpRequestModel({this.method = HTTPVerb.get, this.url = "",  List<NameValueModel>? headers,  List<NameValueModel>? params, this.authModel = const AuthModel(type: APIAuthType.none),  List<bool>? isHeaderEnabledList,  List<bool>? isParamEnabledList, this.bodyContentType = ContentType.json, this.body, this.query,  List<FormDataModel>? formData}): _headers = headers,_params = params,_isHeaderEnabledList = isHeaderEnabledList,_isParamEnabledList = isParamEnabledList,_formData = formData,super._();
   factory _HttpRequestModel.fromJson(Map<String, dynamic> json) => _$HttpRequestModelFromJson(json);
 
 @override@JsonKey() final  HTTPVerb method;
@@ -299,16 +305,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HttpRequestModel&&(identical(other.method, method) || other.method == method)&&(identical(other.url, url) || other.url == url)&&const DeepCollectionEquality().equals(other._headers, _headers)&&const DeepCollectionEquality().equals(other._params, _params)&&(identical(other.authModel, authModel) || other.authModel == authModel)&&const DeepCollectionEquality().equals(other._isHeaderEnabledList, _isHeaderEnabledList)&&const DeepCollectionEquality().equals(other._isParamEnabledList, _isParamEnabledList)&&(identical(other.bodyContentType, bodyContentType) || other.bodyContentType == bodyContentType)&&(identical(other.body, body) || other.body == body)&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other._formData, _formData));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HttpRequestModel&&(identical(other.method, method) || other.method == method)&&(identical(other.url, url) || other.url == url)&&const DeepCollectionEquality().equals(other.headers, _headers)&&const DeepCollectionEquality().equals(other.params, _params)&&(identical(other.authModel, authModel) || other.authModel == authModel)&&const DeepCollectionEquality().equals(other.isHeaderEnabledList, _isHeaderEnabledList)&&const DeepCollectionEquality().equals(other.isParamEnabledList, _isParamEnabledList)&&(identical(other.bodyContentType, bodyContentType) || other.bodyContentType == bodyContentType)&&(identical(other.body, body) || other.body == body)&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other.formData, _formData));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,method,url,const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_params),authModel,const DeepCollectionEquality().hash(_isHeaderEnabledList),const DeepCollectionEquality().hash(_isParamEnabledList),bodyContentType,body,query,const DeepCollectionEquality().hash(_formData));
+int get hashCode {
+    return Object.hash(runtimeType,method,url,const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_params),authModel,const DeepCollectionEquality().hash(_isHeaderEnabledList),const DeepCollectionEquality().hash(_isParamEnabledList),bodyContentType,body,query,const DeepCollectionEquality().hash(_formData));
+}
 
 @override
 String toString() {
-  return 'HttpRequestModel(method: $method, url: $url, headers: $headers, params: $params, authModel: $authModel, isHeaderEnabledList: $isHeaderEnabledList, isParamEnabledList: $isParamEnabledList, bodyContentType: $bodyContentType, body: $body, query: $query, formData: $formData)';
+    return 'HttpRequestModel(method: $method, url: $url, headers: $headers, params: $params, authModel: $authModel, isHeaderEnabledList: $isHeaderEnabledList, isParamEnabledList: $isParamEnabledList, bodyContentType: $bodyContentType, body: $body, query: $query, formData: $formData)';
 }
 
 

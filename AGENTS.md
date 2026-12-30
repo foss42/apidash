@@ -111,8 +111,15 @@ Code generation:
 
 ```bash
 melos build-gen
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 ```
+
+The root `melos.command.bootstrap` configuration owns repeated model generation,
+test/lint tooling, and runtime dependency constraints for workspace packages.
+Update those bootstrap entries first; if the workspace cannot solve, align
+existing package declarations once before running `melos bootstrap`. Do not
+centralize package SDK minimums, workspace-local dependencies, or example
+application dependencies.
 
 Run locally:
 
@@ -230,6 +237,7 @@ ref.read(requestSequenceProvider).add(id);
 - Environment models live in `packages/apidash_core/`.
 - AI request models live in `packages/genai/`.
 - Models use Freezed/json_serializable unless there is an established local exception, such as `SettingsModel`.
+- The root `melos.command.bootstrap` config keeps repeated model, test/lint, and runtime dependency constraints synchronized.
 - After changing a Freezed/json_serializable source model, run generation and include the generated files.
 - Keep JSON backwards-compatible for persisted Hive data. Add nullable/defaulted fields and migration-safe parsing.
 

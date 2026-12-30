@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'grpc_request_model.dart';
@@ -9,6 +9,7 @@ part of 'grpc_request_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $GrpcParameterModelCopyWith<GrpcParameterModel> get copyWith => _$GrpcParameterM
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GrpcParameterModel&&(identical(other.name, name) || other.name == name)&&(identical(other.tag, tag) || other.tag == tag)&&(identical(other.type, type) || other.type == type)&&(identical(other.value, value) || other.value == value)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&const DeepCollectionEquality().equals(other.enumValues, enumValues));
+  final _this = this as GrpcParameterModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GrpcParameterModel&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.tag, _this.tag) || other.tag == _this.tag)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&const DeepCollectionEquality().equals(other.enumValues, _this.enumValues));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,tag,type,value,enabled,const DeepCollectionEquality().hash(enumValues));
+int get hashCode {
+  final _this = this as GrpcParameterModel;
+  return Object.hash(runtimeType,_this.name,_this.tag,_this.type,_this.value,_this.enabled,const DeepCollectionEquality().hash(_this.enumValues));
+}
 
 @override
 String toString() {
-  return 'GrpcParameterModel(name: $name, tag: $tag, type: $type, value: $value, enabled: $enabled, enumValues: $enumValues)';
+  final _this = this as GrpcParameterModel;
+  return 'GrpcParameterModel(name: ${_this.name}, tag: ${_this.tag}, type: ${_this.type}, value: ${_this.value}, enabled: ${_this.enabled}, enumValues: ${_this.enumValues})';
 }
 
 
@@ -66,7 +72,7 @@ class _$GrpcParameterModelCopyWithImpl<$Res>
 /// Create a copy of GrpcParameterModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? tag = freezed,Object? type = null,Object? value = null,Object? enabled = null,Object? enumValues = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(GrpcParameterModel(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,tag: freezed == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
 as int?,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -214,7 +220,7 @@ return $default(_that.name,_that.tag,_that.type,_that.value,_that.enabled,_that.
 @JsonSerializable()
 
 class _GrpcParameterModel implements GrpcParameterModel {
-  const _GrpcParameterModel({required this.name, this.tag, this.type = "string", this.value = "", this.enabled = true, final  List<String>? enumValues}): _enumValues = enumValues;
+  const _GrpcParameterModel({required this.name, this.tag, this.type = "string", this.value = "", this.enabled = true,  List<String>? enumValues}): _enumValues = enumValues;
   factory _GrpcParameterModel.fromJson(Map<String, dynamic> json) => _$GrpcParameterModelFromJson(json);
 
 @override final  String name;
@@ -245,16 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GrpcParameterModel&&(identical(other.name, name) || other.name == name)&&(identical(other.tag, tag) || other.tag == tag)&&(identical(other.type, type) || other.type == type)&&(identical(other.value, value) || other.value == value)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&const DeepCollectionEquality().equals(other._enumValues, _enumValues));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GrpcParameterModel&&(identical(other.name, name) || other.name == name)&&(identical(other.tag, tag) || other.tag == tag)&&(identical(other.type, type) || other.type == type)&&(identical(other.value, value) || other.value == value)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&const DeepCollectionEquality().equals(other.enumValues, _enumValues));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,tag,type,value,enabled,const DeepCollectionEquality().hash(_enumValues));
+int get hashCode {
+    return Object.hash(runtimeType,name,tag,type,value,enabled,const DeepCollectionEquality().hash(_enumValues));
+}
 
 @override
 String toString() {
-  return 'GrpcParameterModel(name: $name, tag: $tag, type: $type, value: $value, enabled: $enabled, enumValues: $enumValues)';
+    return 'GrpcParameterModel(name: $name, tag: $tag, type: $type, value: $value, enabled: $enabled, enumValues: $enumValues)';
 }
 
 
@@ -314,16 +322,21 @@ $GrpcRequestModelCopyWith<GrpcRequestModel> get copyWith => _$GrpcRequestModelCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GrpcRequestModel&&(identical(other.url, url) || other.url == url)&&(identical(other.service, service) || other.service == service)&&(identical(other.method, method) || other.method == method)&&(identical(other.protoFile, protoFile) || other.protoFile == protoFile)&&(identical(other.useTLS, useTLS) || other.useTLS == useTLS)&&(identical(other.allowInvalidCertificates, allowInvalidCertificates) || other.allowInvalidCertificates == allowInvalidCertificates)&&(identical(other.streamingType, streamingType) || other.streamingType == streamingType)&&const DeepCollectionEquality().equals(other.messageHistory, messageHistory)&&(identical(other.requestBody, requestBody) || other.requestBody == requestBody)&&(identical(other.useReflection, useReflection) || other.useReflection == useReflection)&&const DeepCollectionEquality().equals(other.metadata, metadata)&&const DeepCollectionEquality().equals(other.isMetadataEnabled, isMetadataEnabled)&&(identical(other.authModel, authModel) || other.authModel == authModel)&&const DeepCollectionEquality().equals(other.availableServices, availableServices)&&const DeepCollectionEquality().equals(other.availableMethods, availableMethods)&&const DeepCollectionEquality().equals(other.parameters, parameters));
+  final _this = this as GrpcRequestModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GrpcRequestModel&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.service, _this.service) || other.service == _this.service)&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.protoFile, _this.protoFile) || other.protoFile == _this.protoFile)&&(identical(other.useTLS, _this.useTLS) || other.useTLS == _this.useTLS)&&(identical(other.allowInvalidCertificates, _this.allowInvalidCertificates) || other.allowInvalidCertificates == _this.allowInvalidCertificates)&&(identical(other.streamingType, _this.streamingType) || other.streamingType == _this.streamingType)&&const DeepCollectionEquality().equals(other.messageHistory, _this.messageHistory)&&(identical(other.requestBody, _this.requestBody) || other.requestBody == _this.requestBody)&&(identical(other.useReflection, _this.useReflection) || other.useReflection == _this.useReflection)&&const DeepCollectionEquality().equals(other.metadata, _this.metadata)&&const DeepCollectionEquality().equals(other.isMetadataEnabled, _this.isMetadataEnabled)&&(identical(other.authModel, _this.authModel) || other.authModel == _this.authModel)&&const DeepCollectionEquality().equals(other.availableServices, _this.availableServices)&&const DeepCollectionEquality().equals(other.availableMethods, _this.availableMethods)&&const DeepCollectionEquality().equals(other.parameters, _this.parameters));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,url,service,method,protoFile,useTLS,allowInvalidCertificates,streamingType,const DeepCollectionEquality().hash(messageHistory),requestBody,useReflection,const DeepCollectionEquality().hash(metadata),const DeepCollectionEquality().hash(isMetadataEnabled),authModel,const DeepCollectionEquality().hash(availableServices),const DeepCollectionEquality().hash(availableMethods),const DeepCollectionEquality().hash(parameters));
+int get hashCode {
+  final _this = this as GrpcRequestModel;
+  return Object.hash(runtimeType,_this.url,_this.service,_this.method,_this.protoFile,_this.useTLS,_this.allowInvalidCertificates,_this.streamingType,const DeepCollectionEquality().hash(_this.messageHistory),_this.requestBody,_this.useReflection,const DeepCollectionEquality().hash(_this.metadata),const DeepCollectionEquality().hash(_this.isMetadataEnabled),_this.authModel,const DeepCollectionEquality().hash(_this.availableServices),const DeepCollectionEquality().hash(_this.availableMethods),const DeepCollectionEquality().hash(_this.parameters));
+}
 
 @override
 String toString() {
-  return 'GrpcRequestModel(url: $url, service: $service, method: $method, protoFile: $protoFile, useTLS: $useTLS, allowInvalidCertificates: $allowInvalidCertificates, streamingType: $streamingType, messageHistory: $messageHistory, requestBody: $requestBody, useReflection: $useReflection, metadata: $metadata, isMetadataEnabled: $isMetadataEnabled, authModel: $authModel, availableServices: $availableServices, availableMethods: $availableMethods, parameters: $parameters)';
+  final _this = this as GrpcRequestModel;
+  return 'GrpcRequestModel(url: ${_this.url}, service: ${_this.service}, method: ${_this.method}, protoFile: ${_this.protoFile}, useTLS: ${_this.useTLS}, allowInvalidCertificates: ${_this.allowInvalidCertificates}, streamingType: ${_this.streamingType}, messageHistory: ${_this.messageHistory}, requestBody: ${_this.requestBody}, useReflection: ${_this.useReflection}, metadata: ${_this.metadata}, isMetadataEnabled: ${_this.isMetadataEnabled}, authModel: ${_this.authModel}, availableServices: ${_this.availableServices}, availableMethods: ${_this.availableMethods}, parameters: ${_this.parameters})';
 }
 
 
@@ -352,7 +365,7 @@ class _$GrpcRequestModelCopyWithImpl<$Res>
 /// Create a copy of GrpcRequestModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? url = null,Object? service = freezed,Object? method = freezed,Object? protoFile = freezed,Object? useTLS = null,Object? allowInvalidCertificates = null,Object? streamingType = null,Object? messageHistory = null,Object? requestBody = null,Object? useReflection = null,Object? metadata = freezed,Object? isMetadataEnabled = freezed,Object? authModel = freezed,Object? availableServices = null,Object? availableMethods = null,Object? parameters = null,}) {
-  return _then(_self.copyWith(
+  return _then(GrpcRequestModel(
 url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,service: freezed == service ? _self.service : service // ignore: cast_nullable_to_non_nullable
 as String?,method: freezed == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
@@ -522,7 +535,7 @@ return $default(_that.url,_that.service,_that.method,_that.protoFile,_that.useTL
 
 @JsonSerializable(explicitToJson: true, anyMap: true)
 class _GrpcRequestModel extends GrpcRequestModel {
-  const _GrpcRequestModel({this.url = "", this.service, this.method, this.protoFile, this.useTLS = false, this.allowInvalidCertificates = false, this.streamingType = GrpcStreamingType.unary, final  List<WebSocketMessage> messageHistory = const [], this.requestBody = "", this.useReflection = false, final  List<NameValueModel>? metadata = const [], final  List<bool>? isMetadataEnabled = const [], this.authModel, final  List<String> availableServices = const [], final  List<String> availableMethods = const [], final  List<GrpcParameterModel> parameters = const []}): _messageHistory = messageHistory,_metadata = metadata,_isMetadataEnabled = isMetadataEnabled,_availableServices = availableServices,_availableMethods = availableMethods,_parameters = parameters,super._();
+  const _GrpcRequestModel({this.url = "", this.service, this.method, this.protoFile, this.useTLS = false, this.allowInvalidCertificates = false, this.streamingType = GrpcStreamingType.unary,  List<WebSocketMessage> messageHistory = const [], this.requestBody = "", this.useReflection = false,  List<NameValueModel>? metadata = const [],  List<bool>? isMetadataEnabled = const [], this.authModel,  List<String> availableServices = const [],  List<String> availableMethods = const [],  List<GrpcParameterModel> parameters = const []}): _messageHistory = messageHistory,_metadata = metadata,_isMetadataEnabled = isMetadataEnabled,_availableServices = availableServices,_availableMethods = availableMethods,_parameters = parameters,super._();
   factory _GrpcRequestModel.fromJson(Map<String, dynamic> json) => _$GrpcRequestModelFromJson(json);
 
 @override@JsonKey() final  String url;
@@ -595,16 +608,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GrpcRequestModel&&(identical(other.url, url) || other.url == url)&&(identical(other.service, service) || other.service == service)&&(identical(other.method, method) || other.method == method)&&(identical(other.protoFile, protoFile) || other.protoFile == protoFile)&&(identical(other.useTLS, useTLS) || other.useTLS == useTLS)&&(identical(other.allowInvalidCertificates, allowInvalidCertificates) || other.allowInvalidCertificates == allowInvalidCertificates)&&(identical(other.streamingType, streamingType) || other.streamingType == streamingType)&&const DeepCollectionEquality().equals(other._messageHistory, _messageHistory)&&(identical(other.requestBody, requestBody) || other.requestBody == requestBody)&&(identical(other.useReflection, useReflection) || other.useReflection == useReflection)&&const DeepCollectionEquality().equals(other._metadata, _metadata)&&const DeepCollectionEquality().equals(other._isMetadataEnabled, _isMetadataEnabled)&&(identical(other.authModel, authModel) || other.authModel == authModel)&&const DeepCollectionEquality().equals(other._availableServices, _availableServices)&&const DeepCollectionEquality().equals(other._availableMethods, _availableMethods)&&const DeepCollectionEquality().equals(other._parameters, _parameters));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GrpcRequestModel&&(identical(other.url, url) || other.url == url)&&(identical(other.service, service) || other.service == service)&&(identical(other.method, method) || other.method == method)&&(identical(other.protoFile, protoFile) || other.protoFile == protoFile)&&(identical(other.useTLS, useTLS) || other.useTLS == useTLS)&&(identical(other.allowInvalidCertificates, allowInvalidCertificates) || other.allowInvalidCertificates == allowInvalidCertificates)&&(identical(other.streamingType, streamingType) || other.streamingType == streamingType)&&const DeepCollectionEquality().equals(other.messageHistory, _messageHistory)&&(identical(other.requestBody, requestBody) || other.requestBody == requestBody)&&(identical(other.useReflection, useReflection) || other.useReflection == useReflection)&&const DeepCollectionEquality().equals(other.metadata, _metadata)&&const DeepCollectionEquality().equals(other.isMetadataEnabled, _isMetadataEnabled)&&(identical(other.authModel, authModel) || other.authModel == authModel)&&const DeepCollectionEquality().equals(other.availableServices, _availableServices)&&const DeepCollectionEquality().equals(other.availableMethods, _availableMethods)&&const DeepCollectionEquality().equals(other.parameters, _parameters));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,url,service,method,protoFile,useTLS,allowInvalidCertificates,streamingType,const DeepCollectionEquality().hash(_messageHistory),requestBody,useReflection,const DeepCollectionEquality().hash(_metadata),const DeepCollectionEquality().hash(_isMetadataEnabled),authModel,const DeepCollectionEquality().hash(_availableServices),const DeepCollectionEquality().hash(_availableMethods),const DeepCollectionEquality().hash(_parameters));
+int get hashCode {
+    return Object.hash(runtimeType,url,service,method,protoFile,useTLS,allowInvalidCertificates,streamingType,const DeepCollectionEquality().hash(_messageHistory),requestBody,useReflection,const DeepCollectionEquality().hash(_metadata),const DeepCollectionEquality().hash(_isMetadataEnabled),authModel,const DeepCollectionEquality().hash(_availableServices),const DeepCollectionEquality().hash(_availableMethods),const DeepCollectionEquality().hash(_parameters));
+}
 
 @override
 String toString() {
-  return 'GrpcRequestModel(url: $url, service: $service, method: $method, protoFile: $protoFile, useTLS: $useTLS, allowInvalidCertificates: $allowInvalidCertificates, streamingType: $streamingType, messageHistory: $messageHistory, requestBody: $requestBody, useReflection: $useReflection, metadata: $metadata, isMetadataEnabled: $isMetadataEnabled, authModel: $authModel, availableServices: $availableServices, availableMethods: $availableMethods, parameters: $parameters)';
+    return 'GrpcRequestModel(url: $url, service: $service, method: $method, protoFile: $protoFile, useTLS: $useTLS, allowInvalidCertificates: $allowInvalidCertificates, streamingType: $streamingType, messageHistory: $messageHistory, requestBody: $requestBody, useReflection: $useReflection, metadata: $metadata, isMetadataEnabled: $isMetadataEnabled, authModel: $authModel, availableServices: $availableServices, availableMethods: $availableMethods, parameters: $parameters)';
 }
 
 

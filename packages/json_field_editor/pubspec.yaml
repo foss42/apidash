@@ -15,11 +15,11 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  extended_text_field: ^17.0.0
+  extended_text_field: ^17.0.0 # Managed by Melos, change it in the bootstrap config of the root pubspec.yaml
 
 dev_dependencies:
-  flutter_test:
+  flutter_test: # Managed by Melos, change it in the bootstrap config of the root pubspec.yaml
     sdk: flutter
-  flutter_lints: ^6.0.0
+  flutter_lints: ^6.0.0 # Managed by Melos, change it in the bootstrap config of the root pubspec.yaml
 
 flutter:

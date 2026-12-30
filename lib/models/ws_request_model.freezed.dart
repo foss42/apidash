@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ws_request_model.dart';
@@ -9,6 +9,7 @@ part of 'ws_request_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $WebSocketMessageCopyWith<WebSocketMessage> get copyWith => _$WebSocketMessageCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebSocketMessage&&(identical(other.payload, payload) || other.payload == payload)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.outgoing, outgoing) || other.outgoing == outgoing)&&(identical(other.isAutomatic, isAutomatic) || other.isAutomatic == isAutomatic)&&(identical(other.messageType, messageType) || other.messageType == messageType)&&(identical(other.metadata, metadata) || other.metadata == metadata));
+  final _this = this as WebSocketMessage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebSocketMessage&&(identical(other.payload, _this.payload) || other.payload == _this.payload)&&(identical(other.timestamp, _this.timestamp) || other.timestamp == _this.timestamp)&&(identical(other.outgoing, _this.outgoing) || other.outgoing == _this.outgoing)&&(identical(other.isAutomatic, _this.isAutomatic) || other.isAutomatic == _this.isAutomatic)&&(identical(other.messageType, _this.messageType) || other.messageType == _this.messageType)&&(identical(other.metadata, _this.metadata) || other.metadata == _this.metadata));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,payload,timestamp,outgoing,isAutomatic,messageType,metadata);
+int get hashCode {
+  final _this = this as WebSocketMessage;
+  return Object.hash(runtimeType,_this.payload,_this.timestamp,_this.outgoing,_this.isAutomatic,_this.messageType,_this.metadata);
+}
 
 @override
 String toString() {
-  return 'WebSocketMessage(payload: $payload, timestamp: $timestamp, outgoing: $outgoing, isAutomatic: $isAutomatic, messageType: $messageType, metadata: $metadata)';
+  final _this = this as WebSocketMessage;
+  return 'WebSocketMessage(payload: ${_this.payload}, timestamp: ${_this.timestamp}, outgoing: ${_this.outgoing}, isAutomatic: ${_this.isAutomatic}, messageType: ${_this.messageType}, metadata: ${_this.metadata})';
 }
 
 
@@ -66,7 +72,7 @@ class _$WebSocketMessageCopyWithImpl<$Res>
 /// Create a copy of WebSocketMessage
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? payload = null,Object? timestamp = freezed,Object? outgoing = null,Object? isAutomatic = null,Object? messageType = null,Object? metadata = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(WebSocketMessage(
 payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
 as String,timestamp: freezed == timestamp ? _self.timestamp : timestamp // ignore: cast_nullable_to_non_nullable
 as DateTime?,outgoing: null == outgoing ? _self.outgoing : outgoing // ignore: cast_nullable_to_non_nullable
@@ -237,16 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WebSocketMessage&&(identical(other.payload, payload) || other.payload == payload)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.outgoing, outgoing) || other.outgoing == outgoing)&&(identical(other.isAutomatic, isAutomatic) || other.isAutomatic == isAutomatic)&&(identical(other.messageType, messageType) || other.messageType == messageType)&&(identical(other.metadata, metadata) || other.metadata == metadata));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WebSocketMessage&&(identical(other.payload, payload) || other.payload == payload)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.outgoing, outgoing) || other.outgoing == outgoing)&&(identical(other.isAutomatic, isAutomatic) || other.isAutomatic == isAutomatic)&&(identical(other.messageType, messageType) || other.messageType == messageType)&&(identical(other.metadata, metadata) || other.metadata == metadata));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,payload,timestamp,outgoing,isAutomatic,messageType,metadata);
+int get hashCode {
+    return Object.hash(runtimeType,payload,timestamp,outgoing,isAutomatic,messageType,metadata);
+}
 
 @override
 String toString() {
-  return 'WebSocketMessage(payload: $payload, timestamp: $timestamp, outgoing: $outgoing, isAutomatic: $isAutomatic, messageType: $messageType, metadata: $metadata)';
+    return 'WebSocketMessage(payload: $payload, timestamp: $timestamp, outgoing: $outgoing, isAutomatic: $isAutomatic, messageType: $messageType, metadata: $metadata)';
 }
 
 
@@ -318,16 +326,21 @@ $WebSocketRequestModelCopyWith<WebSocketRequestModel> get copyWith => _$WebSocke
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebSocketRequestModel&&(identical(other.url, url) || other.url == url)&&const DeepCollectionEquality().equals(other.messageHistory, messageHistory)&&const DeepCollectionEquality().equals(other.headers, headers)&&const DeepCollectionEquality().equals(other.isHeaderEnabledList, isHeaderEnabledList)&&const DeepCollectionEquality().equals(other.params, params)&&const DeepCollectionEquality().equals(other.isParamEnabledList, isParamEnabledList)&&(identical(other.autoReconnect, autoReconnect) || other.autoReconnect == autoReconnect)&&(identical(other.enableHeartbeat, enableHeartbeat) || other.enableHeartbeat == enableHeartbeat)&&(identical(other.heartbeatInterval, heartbeatInterval) || other.heartbeatInterval == heartbeatInterval)&&(identical(other.enableMessageHeartbeat, enableMessageHeartbeat) || other.enableMessageHeartbeat == enableMessageHeartbeat)&&(identical(other.messageHeartbeatInterval, messageHeartbeatInterval) || other.messageHeartbeatInterval == messageHeartbeatInterval)&&(identical(other.messageHeartbeatPayload, messageHeartbeatPayload) || other.messageHeartbeatPayload == messageHeartbeatPayload));
+  final _this = this as WebSocketRequestModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebSocketRequestModel&&(identical(other.url, _this.url) || other.url == _this.url)&&const DeepCollectionEquality().equals(other.messageHistory, _this.messageHistory)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&const DeepCollectionEquality().equals(other.isHeaderEnabledList, _this.isHeaderEnabledList)&&const DeepCollectionEquality().equals(other.params, _this.params)&&const DeepCollectionEquality().equals(other.isParamEnabledList, _this.isParamEnabledList)&&(identical(other.autoReconnect, _this.autoReconnect) || other.autoReconnect == _this.autoReconnect)&&(identical(other.enableHeartbeat, _this.enableHeartbeat) || other.enableHeartbeat == _this.enableHeartbeat)&&(identical(other.heartbeatInterval, _this.heartbeatInterval) || other.heartbeatInterval == _this.heartbeatInterval)&&(identical(other.enableMessageHeartbeat, _this.enableMessageHeartbeat) || other.enableMessageHeartbeat == _this.enableMessageHeartbeat)&&(identical(other.messageHeartbeatInterval, _this.messageHeartbeatInterval) || other.messageHeartbeatInterval == _this.messageHeartbeatInterval)&&(identical(other.messageHeartbeatPayload, _this.messageHeartbeatPayload) || other.messageHeartbeatPayload == _this.messageHeartbeatPayload));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,url,const DeepCollectionEquality().hash(messageHistory),const DeepCollectionEquality().hash(headers),const DeepCollectionEquality().hash(isHeaderEnabledList),const DeepCollectionEquality().hash(params),const DeepCollectionEquality().hash(isParamEnabledList),autoReconnect,enableHeartbeat,heartbeatInterval,enableMessageHeartbeat,messageHeartbeatInterval,messageHeartbeatPayload);
+int get hashCode {
+  final _this = this as WebSocketRequestModel;
+  return Object.hash(runtimeType,_this.url,const DeepCollectionEquality().hash(_this.messageHistory),const DeepCollectionEquality().hash(_this.headers),const DeepCollectionEquality().hash(_this.isHeaderEnabledList),const DeepCollectionEquality().hash(_this.params),const DeepCollectionEquality().hash(_this.isParamEnabledList),_this.autoReconnect,_this.enableHeartbeat,_this.heartbeatInterval,_this.enableMessageHeartbeat,_this.messageHeartbeatInterval,_this.messageHeartbeatPayload);
+}
 
 @override
 String toString() {
-  return 'WebSocketRequestModel(url: $url, messageHistory: $messageHistory, headers: $headers, isHeaderEnabledList: $isHeaderEnabledList, params: $params, isParamEnabledList: $isParamEnabledList, autoReconnect: $autoReconnect, enableHeartbeat: $enableHeartbeat, heartbeatInterval: $heartbeatInterval, enableMessageHeartbeat: $enableMessageHeartbeat, messageHeartbeatInterval: $messageHeartbeatInterval, messageHeartbeatPayload: $messageHeartbeatPayload)';
+  final _this = this as WebSocketRequestModel;
+  return 'WebSocketRequestModel(url: ${_this.url}, messageHistory: ${_this.messageHistory}, headers: ${_this.headers}, isHeaderEnabledList: ${_this.isHeaderEnabledList}, params: ${_this.params}, isParamEnabledList: ${_this.isParamEnabledList}, autoReconnect: ${_this.autoReconnect}, enableHeartbeat: ${_this.enableHeartbeat}, heartbeatInterval: ${_this.heartbeatInterval}, enableMessageHeartbeat: ${_this.enableMessageHeartbeat}, messageHeartbeatInterval: ${_this.messageHeartbeatInterval}, messageHeartbeatPayload: ${_this.messageHeartbeatPayload})';
 }
 
 
@@ -356,7 +369,7 @@ class _$WebSocketRequestModelCopyWithImpl<$Res>
 /// Create a copy of WebSocketRequestModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? url = null,Object? messageHistory = null,Object? headers = freezed,Object? isHeaderEnabledList = freezed,Object? params = freezed,Object? isParamEnabledList = freezed,Object? autoReconnect = null,Object? enableHeartbeat = null,Object? heartbeatInterval = null,Object? enableMessageHeartbeat = null,Object? messageHeartbeatInterval = null,Object? messageHeartbeatPayload = null,}) {
-  return _then(_self.copyWith(
+  return _then(WebSocketRequestModel(
 url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,messageHistory: null == messageHistory ? _self.messageHistory : messageHistory // ignore: cast_nullable_to_non_nullable
 as List<WebSocketMessage>,headers: freezed == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
@@ -510,7 +523,7 @@ return $default(_that.url,_that.messageHistory,_that.headers,_that.isHeaderEnabl
 
 @JsonSerializable(explicitToJson: true, anyMap: true)
 class _WebSocketRequestModel implements WebSocketRequestModel {
-  const _WebSocketRequestModel({this.url = "", final  List<WebSocketMessage> messageHistory = const [], final  List<NameValueModel>? headers, final  List<bool>? isHeaderEnabledList, final  List<NameValueModel>? params, final  List<bool>? isParamEnabledList, this.autoReconnect = false, this.enableHeartbeat = false, this.heartbeatInterval = 30, this.enableMessageHeartbeat = false, this.messageHeartbeatInterval = 30, this.messageHeartbeatPayload = "ping"}): _messageHistory = messageHistory,_headers = headers,_isHeaderEnabledList = isHeaderEnabledList,_params = params,_isParamEnabledList = isParamEnabledList;
+  const _WebSocketRequestModel({this.url = "",  List<WebSocketMessage> messageHistory = const [],  List<NameValueModel>? headers,  List<bool>? isHeaderEnabledList,  List<NameValueModel>? params,  List<bool>? isParamEnabledList, this.autoReconnect = false, this.enableHeartbeat = false, this.heartbeatInterval = 30, this.enableMessageHeartbeat = false, this.messageHeartbeatInterval = 30, this.messageHeartbeatPayload = "ping"}): _messageHistory = messageHistory,_headers = headers,_isHeaderEnabledList = isHeaderEnabledList,_params = params,_isParamEnabledList = isParamEnabledList;
   factory _WebSocketRequestModel.fromJson(Map<String, dynamic> json) => _$WebSocketRequestModelFromJson(json);
 
 /// The WebSocket endpoint URL (e.g. `wss://echo.websocket.org`).
@@ -594,16 +607,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WebSocketRequestModel&&(identical(other.url, url) || other.url == url)&&const DeepCollectionEquality().equals(other._messageHistory, _messageHistory)&&const DeepCollectionEquality().equals(other._headers, _headers)&&const DeepCollectionEquality().equals(other._isHeaderEnabledList, _isHeaderEnabledList)&&const DeepCollectionEquality().equals(other._params, _params)&&const DeepCollectionEquality().equals(other._isParamEnabledList, _isParamEnabledList)&&(identical(other.autoReconnect, autoReconnect) || other.autoReconnect == autoReconnect)&&(identical(other.enableHeartbeat, enableHeartbeat) || other.enableHeartbeat == enableHeartbeat)&&(identical(other.heartbeatInterval, heartbeatInterval) || other.heartbeatInterval == heartbeatInterval)&&(identical(other.enableMessageHeartbeat, enableMessageHeartbeat) || other.enableMessageHeartbeat == enableMessageHeartbeat)&&(identical(other.messageHeartbeatInterval, messageHeartbeatInterval) || other.messageHeartbeatInterval == messageHeartbeatInterval)&&(identical(other.messageHeartbeatPayload, messageHeartbeatPayload) || other.messageHeartbeatPayload == messageHeartbeatPayload));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WebSocketRequestModel&&(identical(other.url, url) || other.url == url)&&const DeepCollectionEquality().equals(other.messageHistory, _messageHistory)&&const DeepCollectionEquality().equals(other.headers, _headers)&&const DeepCollectionEquality().equals(other.isHeaderEnabledList, _isHeaderEnabledList)&&const DeepCollectionEquality().equals(other.params, _params)&&const DeepCollectionEquality().equals(other.isParamEnabledList, _isParamEnabledList)&&(identical(other.autoReconnect, autoReconnect) || other.autoReconnect == autoReconnect)&&(identical(other.enableHeartbeat, enableHeartbeat) || other.enableHeartbeat == enableHeartbeat)&&(identical(other.heartbeatInterval, heartbeatInterval) || other.heartbeatInterval == heartbeatInterval)&&(identical(other.enableMessageHeartbeat, enableMessageHeartbeat) || other.enableMessageHeartbeat == enableMessageHeartbeat)&&(identical(other.messageHeartbeatInterval, messageHeartbeatInterval) || other.messageHeartbeatInterval == messageHeartbeatInterval)&&(identical(other.messageHeartbeatPayload, messageHeartbeatPayload) || other.messageHeartbeatPayload == messageHeartbeatPayload));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,url,const DeepCollectionEquality().hash(_messageHistory),const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_isHeaderEnabledList),const DeepCollectionEquality().hash(_params),const DeepCollectionEquality().hash(_isParamEnabledList),autoReconnect,enableHeartbeat,heartbeatInterval,enableMessageHeartbeat,messageHeartbeatInterval,messageHeartbeatPayload);
+int get hashCode {
+    return Object.hash(runtimeType,url,const DeepCollectionEquality().hash(_messageHistory),const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_isHeaderEnabledList),const DeepCollectionEquality().hash(_params),const DeepCollectionEquality().hash(_isParamEnabledList),autoReconnect,enableHeartbeat,heartbeatInterval,enableMessageHeartbeat,messageHeartbeatInterval,messageHeartbeatPayload);
+}
 
 @override
 String toString() {
-  return 'WebSocketRequestModel(url: $url, messageHistory: $messageHistory, headers: $headers, isHeaderEnabledList: $isHeaderEnabledList, params: $params, isParamEnabledList: $isParamEnabledList, autoReconnect: $autoReconnect, enableHeartbeat: $enableHeartbeat, heartbeatInterval: $heartbeatInterval, enableMessageHeartbeat: $enableMessageHeartbeat, messageHeartbeatInterval: $messageHeartbeatInterval, messageHeartbeatPayload: $messageHeartbeatPayload)';
+    return 'WebSocketRequestModel(url: $url, messageHistory: $messageHistory, headers: $headers, isHeaderEnabledList: $isHeaderEnabledList, params: $params, isParamEnabledList: $isParamEnabledList, autoReconnect: $autoReconnect, enableHeartbeat: $enableHeartbeat, heartbeatInterval: $heartbeatInterval, enableMessageHeartbeat: $enableMessageHeartbeat, messageHeartbeatInterval: $messageHeartbeatInterval, messageHeartbeatPayload: $messageHeartbeatPayload)';
 }
 
 
