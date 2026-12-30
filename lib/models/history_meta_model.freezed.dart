@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'history_meta_model.dart';
@@ -9,6 +9,7 @@ part of 'history_meta_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $HistoryMetaModelCopyWith<HistoryMetaModel> get copyWith => _$HistoryMetaModelCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryMetaModel&&(identical(other.historyId, historyId) || other.historyId == historyId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.apiType, apiType) || other.apiType == apiType)&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.method, method) || other.method == method)&&(identical(other.responseStatus, responseStatus) || other.responseStatus == responseStatus)&&(identical(other.timeStamp, timeStamp) || other.timeStamp == timeStamp));
+  final _this = this as HistoryMetaModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryMetaModel&&(identical(other.historyId, _this.historyId) || other.historyId == _this.historyId)&&(identical(other.requestId, _this.requestId) || other.requestId == _this.requestId)&&(identical(other.apiType, _this.apiType) || other.apiType == _this.apiType)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.responseStatus, _this.responseStatus) || other.responseStatus == _this.responseStatus)&&(identical(other.timeStamp, _this.timeStamp) || other.timeStamp == _this.timeStamp));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,historyId,requestId,apiType,name,url,method,responseStatus,timeStamp);
+int get hashCode {
+  final _this = this as HistoryMetaModel;
+  return Object.hash(runtimeType,_this.historyId,_this.requestId,_this.apiType,_this.name,_this.url,_this.method,_this.responseStatus,_this.timeStamp);
+}
 
 @override
 String toString() {
-  return 'HistoryMetaModel(historyId: $historyId, requestId: $requestId, apiType: $apiType, name: $name, url: $url, method: $method, responseStatus: $responseStatus, timeStamp: $timeStamp)';
+  final _this = this as HistoryMetaModel;
+  return 'HistoryMetaModel(historyId: ${_this.historyId}, requestId: ${_this.requestId}, apiType: ${_this.apiType}, name: ${_this.name}, url: ${_this.url}, method: ${_this.method}, responseStatus: ${_this.responseStatus}, timeStamp: ${_this.timeStamp})';
 }
 
 
@@ -66,7 +72,7 @@ class _$HistoryMetaModelCopyWithImpl<$Res>
 /// Create a copy of HistoryMetaModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? historyId = null,Object? requestId = null,Object? apiType = null,Object? name = null,Object? url = null,Object? method = null,Object? responseStatus = null,Object? timeStamp = null,}) {
-  return _then(_self.copyWith(
+  return _then(HistoryMetaModel(
 historyId: null == historyId ? _self.historyId : historyId // ignore: cast_nullable_to_non_nullable
 as String,requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
 as String,apiType: null == apiType ? _self.apiType : apiType // ignore: cast_nullable_to_non_nullable
@@ -241,16 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryMetaModel&&(identical(other.historyId, historyId) || other.historyId == historyId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.apiType, apiType) || other.apiType == apiType)&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.method, method) || other.method == method)&&(identical(other.responseStatus, responseStatus) || other.responseStatus == responseStatus)&&(identical(other.timeStamp, timeStamp) || other.timeStamp == timeStamp));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryMetaModel&&(identical(other.historyId, historyId) || other.historyId == historyId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.apiType, apiType) || other.apiType == apiType)&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.method, method) || other.method == method)&&(identical(other.responseStatus, responseStatus) || other.responseStatus == responseStatus)&&(identical(other.timeStamp, timeStamp) || other.timeStamp == timeStamp));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,historyId,requestId,apiType,name,url,method,responseStatus,timeStamp);
+int get hashCode {
+    return Object.hash(runtimeType,historyId,requestId,apiType,name,url,method,responseStatus,timeStamp);
+}
 
 @override
 String toString() {
-  return 'HistoryMetaModel(historyId: $historyId, requestId: $requestId, apiType: $apiType, name: $name, url: $url, method: $method, responseStatus: $responseStatus, timeStamp: $timeStamp)';
+    return 'HistoryMetaModel(historyId: $historyId, requestId: $requestId, apiType: $apiType, name: $name, url: $url, method: $method, responseStatus: $responseStatus, timeStamp: $timeStamp)';
 }
 
 

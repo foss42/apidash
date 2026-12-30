@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'curl.dart';
@@ -9,6 +9,7 @@ part of 'curl.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -40,16 +41,21 @@ $CurlCopyWith<Curl> get copyWith => _$CurlCopyWithImpl<Curl>(this as Curl, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Curl&&(identical(other.method, method) || other.method == method)&&(identical(other.uri, uri) || other.uri == uri)&&const DeepCollectionEquality().equals(other.headers, headers)&&(identical(other.data, data) || other.data == data)&&(identical(other.cookie, cookie) || other.cookie == cookie)&&(identical(other.user, user) || other.user == user)&&(identical(other.referer, referer) || other.referer == referer)&&(identical(other.userAgent, userAgent) || other.userAgent == userAgent)&&(identical(other.form, form) || other.form == form)&&const DeepCollectionEquality().equals(other.formData, formData)&&(identical(other.insecure, insecure) || other.insecure == insecure)&&(identical(other.location, location) || other.location == location));
+  final _this = this as Curl;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Curl&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.uri, _this.uri) || other.uri == _this.uri)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&(identical(other.data, _this.data) || other.data == _this.data)&&(identical(other.cookie, _this.cookie) || other.cookie == _this.cookie)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.referer, _this.referer) || other.referer == _this.referer)&&(identical(other.userAgent, _this.userAgent) || other.userAgent == _this.userAgent)&&(identical(other.form, _this.form) || other.form == _this.form)&&const DeepCollectionEquality().equals(other.formData, _this.formData)&&(identical(other.insecure, _this.insecure) || other.insecure == _this.insecure)&&(identical(other.location, _this.location) || other.location == _this.location));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,method,uri,const DeepCollectionEquality().hash(headers),data,cookie,user,referer,userAgent,form,const DeepCollectionEquality().hash(formData),insecure,location);
+int get hashCode {
+  final _this = this as Curl;
+  return Object.hash(runtimeType,_this.method,_this.uri,const DeepCollectionEquality().hash(_this.headers),_this.data,_this.cookie,_this.user,_this.referer,_this.userAgent,_this.form,const DeepCollectionEquality().hash(_this.formData),_this.insecure,_this.location);
+}
 
 @override
 String toString() {
-  return 'Curl(method: $method, uri: $uri, headers: $headers, data: $data, cookie: $cookie, user: $user, referer: $referer, userAgent: $userAgent, form: $form, formData: $formData, insecure: $insecure, location: $location)';
+  final _this = this as Curl;
+  return 'Curl(method: ${_this.method}, uri: ${_this.uri}, headers: ${_this.headers}, data: ${_this.data}, cookie: ${_this.cookie}, user: ${_this.user}, referer: ${_this.referer}, userAgent: ${_this.userAgent}, form: ${_this.form}, formData: ${_this.formData}, insecure: ${_this.insecure}, location: ${_this.location})';
 }
 
 
@@ -78,7 +84,7 @@ class _$CurlCopyWithImpl<$Res>
 /// Create a copy of Curl
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? method = null,Object? uri = null,Object? headers = freezed,Object? data = freezed,Object? cookie = freezed,Object? user = freezed,Object? referer = freezed,Object? userAgent = freezed,Object? form = null,Object? formData = freezed,Object? insecure = null,Object? location = null,}) {
-  return _then(_self.copyWith(
+  return _then(Curl(
 method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
 as String,uri: null == uri ? _self.uri : uri // ignore: cast_nullable_to_non_nullable
 as Uri,headers: freezed == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
@@ -232,7 +238,7 @@ return $default(_that.method,_that.uri,_that.headers,_that.data,_that.cookie,_th
 
 @JsonSerializable(explicitToJson: true)
 class _Curl extends Curl {
-  const _Curl({required this.method, @UriJsonConverter() required this.uri, final  Map<String, String>? headers, this.data, this.cookie, this.user, this.referer, this.userAgent, this.form = false, final  List<FormDataModel>? formData, this.insecure = false, this.location = false}): _headers = headers,_formData = formData,super._();
+  const _Curl({required this.method, @UriJsonConverter() required this.uri,  Map<String, String>? headers, this.data, this.cookie, this.user, this.referer, this.userAgent, this.form = false,  List<FormDataModel>? formData, this.insecure = false, this.location = false}): _headers = headers,_formData = formData,super._();
   factory _Curl.fromJson(Map<String, dynamic> json) => _$CurlFromJson(json);
 
 /// Specifies the HTTP request method (e.g., GET, POST, PUT, DELETE).
@@ -291,16 +297,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Curl&&(identical(other.method, method) || other.method == method)&&(identical(other.uri, uri) || other.uri == uri)&&const DeepCollectionEquality().equals(other._headers, _headers)&&(identical(other.data, data) || other.data == data)&&(identical(other.cookie, cookie) || other.cookie == cookie)&&(identical(other.user, user) || other.user == user)&&(identical(other.referer, referer) || other.referer == referer)&&(identical(other.userAgent, userAgent) || other.userAgent == userAgent)&&(identical(other.form, form) || other.form == form)&&const DeepCollectionEquality().equals(other._formData, _formData)&&(identical(other.insecure, insecure) || other.insecure == insecure)&&(identical(other.location, location) || other.location == location));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Curl&&(identical(other.method, method) || other.method == method)&&(identical(other.uri, uri) || other.uri == uri)&&const DeepCollectionEquality().equals(other.headers, _headers)&&(identical(other.data, data) || other.data == data)&&(identical(other.cookie, cookie) || other.cookie == cookie)&&(identical(other.user, user) || other.user == user)&&(identical(other.referer, referer) || other.referer == referer)&&(identical(other.userAgent, userAgent) || other.userAgent == userAgent)&&(identical(other.form, form) || other.form == form)&&const DeepCollectionEquality().equals(other.formData, _formData)&&(identical(other.insecure, insecure) || other.insecure == insecure)&&(identical(other.location, location) || other.location == location));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,method,uri,const DeepCollectionEquality().hash(_headers),data,cookie,user,referer,userAgent,form,const DeepCollectionEquality().hash(_formData),insecure,location);
+int get hashCode {
+    return Object.hash(runtimeType,method,uri,const DeepCollectionEquality().hash(_headers),data,cookie,user,referer,userAgent,form,const DeepCollectionEquality().hash(_formData),insecure,location);
+}
 
 @override
 String toString() {
-  return 'Curl(method: $method, uri: $uri, headers: $headers, data: $data, cookie: $cookie, user: $user, referer: $referer, userAgent: $userAgent, form: $form, formData: $formData, insecure: $insecure, location: $location)';
+    return 'Curl(method: $method, uri: $uri, headers: $headers, data: $data, cookie: $cookie, user: $user, referer: $referer, userAgent: $userAgent, form: $form, formData: $formData, insecure: $insecure, location: $location)';
 }
 
 

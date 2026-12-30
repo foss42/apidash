@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'http_response_model.dart';
@@ -9,6 +9,7 @@ part of 'http_response_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $HttpResponseModelCopyWith<HttpResponseModel> get copyWith => _$HttpResponseMode
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HttpResponseModel&&(identical(other.statusCode, statusCode) || other.statusCode == statusCode)&&const DeepCollectionEquality().equals(other.headers, headers)&&const DeepCollectionEquality().equals(other.requestHeaders, requestHeaders)&&(identical(other.body, body) || other.body == body)&&(identical(other.formattedBody, formattedBody) || other.formattedBody == formattedBody)&&const DeepCollectionEquality().equals(other.bodyBytes, bodyBytes)&&(identical(other.time, time) || other.time == time)&&const DeepCollectionEquality().equals(other.sseOutput, sseOutput));
+  final _this = this as HttpResponseModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HttpResponseModel&&(identical(other.statusCode, _this.statusCode) || other.statusCode == _this.statusCode)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&const DeepCollectionEquality().equals(other.requestHeaders, _this.requestHeaders)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.formattedBody, _this.formattedBody) || other.formattedBody == _this.formattedBody)&&const DeepCollectionEquality().equals(other.bodyBytes, _this.bodyBytes)&&(identical(other.time, _this.time) || other.time == _this.time)&&const DeepCollectionEquality().equals(other.sseOutput, _this.sseOutput));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,statusCode,const DeepCollectionEquality().hash(headers),const DeepCollectionEquality().hash(requestHeaders),body,formattedBody,const DeepCollectionEquality().hash(bodyBytes),time,const DeepCollectionEquality().hash(sseOutput));
+int get hashCode {
+  final _this = this as HttpResponseModel;
+  return Object.hash(runtimeType,_this.statusCode,const DeepCollectionEquality().hash(_this.headers),const DeepCollectionEquality().hash(_this.requestHeaders),_this.body,_this.formattedBody,const DeepCollectionEquality().hash(_this.bodyBytes),_this.time,const DeepCollectionEquality().hash(_this.sseOutput));
+}
 
 @override
 String toString() {
-  return 'HttpResponseModel(statusCode: $statusCode, headers: $headers, requestHeaders: $requestHeaders, body: $body, formattedBody: $formattedBody, bodyBytes: $bodyBytes, time: $time, sseOutput: $sseOutput)';
+  final _this = this as HttpResponseModel;
+  return 'HttpResponseModel(statusCode: ${_this.statusCode}, headers: ${_this.headers}, requestHeaders: ${_this.requestHeaders}, body: ${_this.body}, formattedBody: ${_this.formattedBody}, bodyBytes: ${_this.bodyBytes}, time: ${_this.time}, sseOutput: ${_this.sseOutput})';
 }
 
 
@@ -66,7 +72,7 @@ class _$HttpResponseModelCopyWithImpl<$Res>
 /// Create a copy of HttpResponseModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? statusCode = freezed,Object? headers = freezed,Object? requestHeaders = freezed,Object? body = freezed,Object? formattedBody = freezed,Object? bodyBytes = freezed,Object? time = freezed,Object? sseOutput = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(HttpResponseModel(
 statusCode: freezed == statusCode ? _self.statusCode : statusCode // ignore: cast_nullable_to_non_nullable
 as int?,headers: freezed == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
 as Map<String, String>?,requestHeaders: freezed == requestHeaders ? _self.requestHeaders : requestHeaders // ignore: cast_nullable_to_non_nullable
@@ -216,7 +222,7 @@ return $default(_that.statusCode,_that.headers,_that.requestHeaders,_that.body,_
 
 @JsonSerializable(explicitToJson: true, anyMap: true)
 class _HttpResponseModel extends HttpResponseModel {
-  const _HttpResponseModel({this.statusCode, final  Map<String, String>? headers, final  Map<String, String>? requestHeaders, this.body, this.formattedBody, @Uint8ListConverter() this.bodyBytes, @DurationConverter() this.time, final  List<String>? sseOutput}): _headers = headers,_requestHeaders = requestHeaders,_sseOutput = sseOutput,super._();
+  const _HttpResponseModel({this.statusCode,  Map<String, String>? headers,  Map<String, String>? requestHeaders, this.body, this.formattedBody, @Uint8ListConverter() this.bodyBytes, @DurationConverter() this.time,  List<String>? sseOutput}): _headers = headers,_requestHeaders = requestHeaders,_sseOutput = sseOutput,super._();
   factory _HttpResponseModel.fromJson(Map<String, dynamic> json) => _$HttpResponseModelFromJson(json);
 
 @override final  int? statusCode;
@@ -265,16 +271,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HttpResponseModel&&(identical(other.statusCode, statusCode) || other.statusCode == statusCode)&&const DeepCollectionEquality().equals(other._headers, _headers)&&const DeepCollectionEquality().equals(other._requestHeaders, _requestHeaders)&&(identical(other.body, body) || other.body == body)&&(identical(other.formattedBody, formattedBody) || other.formattedBody == formattedBody)&&const DeepCollectionEquality().equals(other.bodyBytes, bodyBytes)&&(identical(other.time, time) || other.time == time)&&const DeepCollectionEquality().equals(other._sseOutput, _sseOutput));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HttpResponseModel&&(identical(other.statusCode, statusCode) || other.statusCode == statusCode)&&const DeepCollectionEquality().equals(other.headers, _headers)&&const DeepCollectionEquality().equals(other.requestHeaders, _requestHeaders)&&(identical(other.body, body) || other.body == body)&&(identical(other.formattedBody, formattedBody) || other.formattedBody == formattedBody)&&const DeepCollectionEquality().equals(other.bodyBytes, bodyBytes)&&(identical(other.time, time) || other.time == time)&&const DeepCollectionEquality().equals(other.sseOutput, _sseOutput));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,statusCode,const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_requestHeaders),body,formattedBody,const DeepCollectionEquality().hash(bodyBytes),time,const DeepCollectionEquality().hash(_sseOutput));
+int get hashCode {
+    return Object.hash(runtimeType,statusCode,const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_requestHeaders),body,formattedBody,const DeepCollectionEquality().hash(bodyBytes),time,const DeepCollectionEquality().hash(_sseOutput));
+}
 
 @override
 String toString() {
-  return 'HttpResponseModel(statusCode: $statusCode, headers: $headers, requestHeaders: $requestHeaders, body: $body, formattedBody: $formattedBody, bodyBytes: $bodyBytes, time: $time, sseOutput: $sseOutput)';
+    return 'HttpResponseModel(statusCode: $statusCode, headers: $headers, requestHeaders: $requestHeaders, body: $body, formattedBody: $formattedBody, bodyBytes: $bodyBytes, time: $time, sseOutput: $sseOutput)';
 }
 
 

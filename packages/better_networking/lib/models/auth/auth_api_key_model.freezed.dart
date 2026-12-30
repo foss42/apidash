@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'auth_api_key_model.dart';
@@ -9,14 +9,14 @@ part of 'auth_api_key_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AuthApiKeyModel {
 
- String get key; String get location;// 'header' or 'query'
- String get name;
+ String get key; String get location; String get name;
 /// Create a copy of AuthApiKeyModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,21 @@ $AuthApiKeyModelCopyWith<AuthApiKeyModel> get copyWith => _$AuthApiKeyModelCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthApiKeyModel&&(identical(other.key, key) || other.key == key)&&(identical(other.location, location) || other.location == location)&&(identical(other.name, name) || other.name == name));
+  final _this = this as AuthApiKeyModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthApiKeyModel&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.location, _this.location) || other.location == _this.location)&&(identical(other.name, _this.name) || other.name == _this.name));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,location,name);
+int get hashCode {
+  final _this = this as AuthApiKeyModel;
+  return Object.hash(runtimeType,_this.key,_this.location,_this.name);
+}
 
 @override
 String toString() {
-  return 'AuthApiKeyModel(key: $key, location: $location, name: $name)';
+  final _this = this as AuthApiKeyModel;
+  return 'AuthApiKeyModel(key: ${_this.key}, location: ${_this.location}, name: ${_this.name})';
 }
 
 
@@ -67,7 +72,7 @@ class _$AuthApiKeyModelCopyWithImpl<$Res>
 /// Create a copy of AuthApiKeyModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = null,Object? location = null,Object? name = null,}) {
-  return _then(_self.copyWith(
+  return _then(AuthApiKeyModel(
 key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String,location: null == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -217,7 +222,6 @@ class _AuthApiKeyModel implements AuthApiKeyModel {
 
 @override final  String key;
 @override@JsonKey() final  String location;
-// 'header' or 'query'
 @override@JsonKey() final  String name;
 
 /// Create a copy of AuthApiKeyModel
@@ -233,16 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthApiKeyModel&&(identical(other.key, key) || other.key == key)&&(identical(other.location, location) || other.location == location)&&(identical(other.name, name) || other.name == name));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthApiKeyModel&&(identical(other.key, key) || other.key == key)&&(identical(other.location, location) || other.location == location)&&(identical(other.name, name) || other.name == name));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,location,name);
+int get hashCode {
+    return Object.hash(runtimeType,key,location,name);
+}
 
 @override
 String toString() {
-  return 'AuthApiKeyModel(key: $key, location: $location, name: $name)';
+    return 'AuthApiKeyModel(key: $key, location: $location, name: $name)';
 }
 
 

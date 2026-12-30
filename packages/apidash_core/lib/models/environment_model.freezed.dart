@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'environment_model.dart';
@@ -9,6 +9,7 @@ part of 'environment_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $EnvironmentModelCopyWith<EnvironmentModel> get copyWith => _$EnvironmentModelCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EnvironmentModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.values, values));
+  final _this = this as EnvironmentModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EnvironmentModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.values, _this.values));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(values));
+int get hashCode {
+  final _this = this as EnvironmentModel;
+  return Object.hash(runtimeType,_this.id,_this.name,const DeepCollectionEquality().hash(_this.values));
+}
 
 @override
 String toString() {
-  return 'EnvironmentModel(id: $id, name: $name, values: $values)';
+  final _this = this as EnvironmentModel;
+  return 'EnvironmentModel(id: ${_this.id}, name: ${_this.name}, values: ${_this.values})';
 }
 
 
@@ -66,7 +72,7 @@ class _$EnvironmentModelCopyWithImpl<$Res>
 /// Create a copy of EnvironmentModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? values = null,}) {
-  return _then(_self.copyWith(
+  return _then(EnvironmentModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,values: null == values ? _self.values : values // ignore: cast_nullable_to_non_nullable
@@ -211,7 +217,7 @@ return $default(_that.id,_that.name,_that.values);case _:
 
 @JsonSerializable(explicitToJson: true, anyMap: true)
 class _EnvironmentModel implements EnvironmentModel {
-  const _EnvironmentModel({required this.id, this.name = "", final  List<EnvironmentVariableModel> values = const []}): _values = values;
+  const _EnvironmentModel({required this.id, this.name = "",  List<EnvironmentVariableModel> values = const []}): _values = values;
   factory _EnvironmentModel.fromJson(Map<String, dynamic> json) => _$EnvironmentModelFromJson(json);
 
 @override final  String id;
@@ -237,16 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EnvironmentModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other._values, _values));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EnvironmentModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.values, _values));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_values));
+int get hashCode {
+    return Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_values));
+}
 
 @override
 String toString() {
-  return 'EnvironmentModel(id: $id, name: $name, values: $values)';
+    return 'EnvironmentModel(id: $id, name: $name, values: $values)';
 }
 
 
@@ -303,16 +311,21 @@ $EnvironmentVariableModelCopyWith<EnvironmentVariableModel> get copyWith => _$En
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EnvironmentVariableModel&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.enabled, enabled) || other.enabled == enabled));
+  final _this = this as EnvironmentVariableModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EnvironmentVariableModel&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,type,enabled);
+int get hashCode {
+  final _this = this as EnvironmentVariableModel;
+  return Object.hash(runtimeType,_this.key,_this.value,_this.type,_this.enabled);
+}
 
 @override
 String toString() {
-  return 'EnvironmentVariableModel(key: $key, value: $value, type: $type, enabled: $enabled)';
+  final _this = this as EnvironmentVariableModel;
+  return 'EnvironmentVariableModel(key: ${_this.key}, value: ${_this.value}, type: ${_this.type}, enabled: ${_this.enabled})';
 }
 
 
@@ -341,7 +354,7 @@ class _$EnvironmentVariableModelCopyWithImpl<$Res>
 /// Create a copy of EnvironmentVariableModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = null,Object? value = null,Object? type = null,Object? enabled = null,}) {
-  return _then(_self.copyWith(
+  return _then(EnvironmentVariableModel(
 key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -508,16 +521,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EnvironmentVariableModel&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.enabled, enabled) || other.enabled == enabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EnvironmentVariableModel&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.enabled, enabled) || other.enabled == enabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,type,enabled);
+int get hashCode {
+    return Object.hash(runtimeType,key,value,type,enabled);
+}
 
 @override
 String toString() {
-  return 'EnvironmentVariableModel(key: $key, value: $value, type: $type, enabled: $enabled)';
+    return 'EnvironmentVariableModel(key: $key, value: $value, type: $type, enabled: $enabled)';
 }
 
 

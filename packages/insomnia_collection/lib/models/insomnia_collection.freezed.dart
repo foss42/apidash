@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'insomnia_collection.dart';
@@ -9,6 +9,7 @@ part of 'insomnia_collection.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $InsomniaCollectionCopyWith<InsomniaCollection> get copyWith => _$InsomniaCollec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InsomniaCollection&&(identical(other.type, type) || other.type == type)&&(identical(other.exportFormat, exportFormat) || other.exportFormat == exportFormat)&&(identical(other.exportDate, exportDate) || other.exportDate == exportDate)&&(identical(other.exportSource, exportSource) || other.exportSource == exportSource)&&const DeepCollectionEquality().equals(other.resources, resources));
+  final _this = this as InsomniaCollection;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InsomniaCollection&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.exportFormat, _this.exportFormat) || other.exportFormat == _this.exportFormat)&&(identical(other.exportDate, _this.exportDate) || other.exportDate == _this.exportDate)&&(identical(other.exportSource, _this.exportSource) || other.exportSource == _this.exportSource)&&const DeepCollectionEquality().equals(other.resources, _this.resources));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,exportFormat,exportDate,exportSource,const DeepCollectionEquality().hash(resources));
+int get hashCode {
+  final _this = this as InsomniaCollection;
+  return Object.hash(runtimeType,_this.type,_this.exportFormat,_this.exportDate,_this.exportSource,const DeepCollectionEquality().hash(_this.resources));
+}
 
 @override
 String toString() {
-  return 'InsomniaCollection(type: $type, exportFormat: $exportFormat, exportDate: $exportDate, exportSource: $exportSource, resources: $resources)';
+  final _this = this as InsomniaCollection;
+  return 'InsomniaCollection(type: ${_this.type}, exportFormat: ${_this.exportFormat}, exportDate: ${_this.exportDate}, exportSource: ${_this.exportSource}, resources: ${_this.resources})';
 }
 
 
@@ -66,7 +72,7 @@ class _$InsomniaCollectionCopyWithImpl<$Res>
 /// Create a copy of InsomniaCollection
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? type = freezed,Object? exportFormat = freezed,Object? exportDate = freezed,Object? exportSource = freezed,Object? resources = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(InsomniaCollection(
 type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String?,exportFormat: freezed == exportFormat ? _self.exportFormat : exportFormat // ignore: cast_nullable_to_non_nullable
 as num?,exportDate: freezed == exportDate ? _self.exportDate : exportDate // ignore: cast_nullable_to_non_nullable
@@ -213,7 +219,7 @@ return $default(_that.type,_that.exportFormat,_that.exportDate,_that.exportSourc
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _InsomniaCollection implements InsomniaCollection {
-  const _InsomniaCollection({@JsonKey(name: '_type') this.type, @JsonKey(name: '__export_format') this.exportFormat, @JsonKey(name: '__export_date') this.exportDate, @JsonKey(name: '__export_source') this.exportSource, final  List<Resource>? resources}): _resources = resources;
+  const _InsomniaCollection({@JsonKey(name: '_type') this.type, @JsonKey(name: '__export_format') this.exportFormat, @JsonKey(name: '__export_date') this.exportDate, @JsonKey(name: '__export_source') this.exportSource,  List<Resource>? resources}): _resources = resources;
   factory _InsomniaCollection.fromJson(Map<String, dynamic> json) => _$InsomniaCollectionFromJson(json);
 
 @override@JsonKey(name: '_type') final  String? type;
@@ -243,16 +249,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InsomniaCollection&&(identical(other.type, type) || other.type == type)&&(identical(other.exportFormat, exportFormat) || other.exportFormat == exportFormat)&&(identical(other.exportDate, exportDate) || other.exportDate == exportDate)&&(identical(other.exportSource, exportSource) || other.exportSource == exportSource)&&const DeepCollectionEquality().equals(other._resources, _resources));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InsomniaCollection&&(identical(other.type, type) || other.type == type)&&(identical(other.exportFormat, exportFormat) || other.exportFormat == exportFormat)&&(identical(other.exportDate, exportDate) || other.exportDate == exportDate)&&(identical(other.exportSource, exportSource) || other.exportSource == exportSource)&&const DeepCollectionEquality().equals(other.resources, _resources));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,type,exportFormat,exportDate,exportSource,const DeepCollectionEquality().hash(_resources));
+int get hashCode {
+    return Object.hash(runtimeType,type,exportFormat,exportDate,exportSource,const DeepCollectionEquality().hash(_resources));
+}
 
 @override
 String toString() {
-  return 'InsomniaCollection(type: $type, exportFormat: $exportFormat, exportDate: $exportDate, exportSource: $exportSource, resources: $resources)';
+    return 'InsomniaCollection(type: $type, exportFormat: $exportFormat, exportDate: $exportDate, exportSource: $exportSource, resources: $resources)';
 }
 
 
@@ -311,16 +319,21 @@ $ResourceCopyWith<Resource> get copyWith => _$ResourceCopyWithImpl<Resource>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Resource&&(identical(other.id, id) || other.id == id)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.modified, modified) || other.modified == modified)&&(identical(other.created, created) || other.created == created)&&(identical(other.url, url) || other.url == url)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.method, method) || other.method == method)&&(identical(other.body, body) || other.body == body)&&(identical(other.preRequestScript, preRequestScript) || other.preRequestScript == preRequestScript)&&const DeepCollectionEquality().equals(other.parameters, parameters)&&const DeepCollectionEquality().equals(other.headers, headers)&&const DeepCollectionEquality().equals(other.authentication, authentication)&&(identical(other.metaSortKey, metaSortKey) || other.metaSortKey == metaSortKey)&&(identical(other.isPrivate, isPrivate) || other.isPrivate == isPrivate)&&const DeepCollectionEquality().equals(other.pathParameters, pathParameters)&&(identical(other.afterResponseScript, afterResponseScript) || other.afterResponseScript == afterResponseScript)&&(identical(other.settingStoreCookies, settingStoreCookies) || other.settingStoreCookies == settingStoreCookies)&&(identical(other.settingSendCookies, settingSendCookies) || other.settingSendCookies == settingSendCookies)&&(identical(other.settingDisableRenderRequestBody, settingDisableRenderRequestBody) || other.settingDisableRenderRequestBody == settingDisableRenderRequestBody)&&(identical(other.settingEncodeUrl, settingEncodeUrl) || other.settingEncodeUrl == settingEncodeUrl)&&(identical(other.settingRebuildPath, settingRebuildPath) || other.settingRebuildPath == settingRebuildPath)&&(identical(other.settingFollowRedirects, settingFollowRedirects) || other.settingFollowRedirects == settingFollowRedirects)&&const DeepCollectionEquality().equals(other.environment, environment)&&const DeepCollectionEquality().equals(other.environmentPropertyOrder, environmentPropertyOrder)&&(identical(other.scope, scope) || other.scope == scope)&&const DeepCollectionEquality().equals(other.data, data)&&const DeepCollectionEquality().equals(other.dataPropertyOrder, dataPropertyOrder)&&const DeepCollectionEquality().equals(other.color, color)&&const DeepCollectionEquality().equals(other.cookies, cookies)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.contents, contents) || other.contents == contents)&&(identical(other.contentType, contentType) || other.contentType == contentType)&&(identical(other.environmentType, environmentType) || other.environmentType == environmentType)&&const DeepCollectionEquality().equals(other.kvPairData, kvPairData)&&(identical(other.type, type) || other.type == type));
+  final _this = this as Resource;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Resource&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.modified, _this.modified) || other.modified == _this.modified)&&(identical(other.created, _this.created) || other.created == _this.created)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.preRequestScript, _this.preRequestScript) || other.preRequestScript == _this.preRequestScript)&&const DeepCollectionEquality().equals(other.parameters, _this.parameters)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&const DeepCollectionEquality().equals(other.authentication, _this.authentication)&&(identical(other.metaSortKey, _this.metaSortKey) || other.metaSortKey == _this.metaSortKey)&&(identical(other.isPrivate, _this.isPrivate) || other.isPrivate == _this.isPrivate)&&const DeepCollectionEquality().equals(other.pathParameters, _this.pathParameters)&&(identical(other.afterResponseScript, _this.afterResponseScript) || other.afterResponseScript == _this.afterResponseScript)&&(identical(other.settingStoreCookies, _this.settingStoreCookies) || other.settingStoreCookies == _this.settingStoreCookies)&&(identical(other.settingSendCookies, _this.settingSendCookies) || other.settingSendCookies == _this.settingSendCookies)&&(identical(other.settingDisableRenderRequestBody, _this.settingDisableRenderRequestBody) || other.settingDisableRenderRequestBody == _this.settingDisableRenderRequestBody)&&(identical(other.settingEncodeUrl, _this.settingEncodeUrl) || other.settingEncodeUrl == _this.settingEncodeUrl)&&(identical(other.settingRebuildPath, _this.settingRebuildPath) || other.settingRebuildPath == _this.settingRebuildPath)&&(identical(other.settingFollowRedirects, _this.settingFollowRedirects) || other.settingFollowRedirects == _this.settingFollowRedirects)&&const DeepCollectionEquality().equals(other.environment, _this.environment)&&const DeepCollectionEquality().equals(other.environmentPropertyOrder, _this.environmentPropertyOrder)&&(identical(other.scope, _this.scope) || other.scope == _this.scope)&&const DeepCollectionEquality().equals(other.data, _this.data)&&const DeepCollectionEquality().equals(other.dataPropertyOrder, _this.dataPropertyOrder)&&const DeepCollectionEquality().equals(other.color, _this.color)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies)&&(identical(other.fileName, _this.fileName) || other.fileName == _this.fileName)&&(identical(other.contents, _this.contents) || other.contents == _this.contents)&&(identical(other.contentType, _this.contentType) || other.contentType == _this.contentType)&&(identical(other.environmentType, _this.environmentType) || other.environmentType == _this.environmentType)&&const DeepCollectionEquality().equals(other.kvPairData, _this.kvPairData)&&(identical(other.type, _this.type) || other.type == _this.type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,parentId,modified,created,url,name,description,method,body,preRequestScript,const DeepCollectionEquality().hash(parameters),const DeepCollectionEquality().hash(headers),const DeepCollectionEquality().hash(authentication),metaSortKey,isPrivate,const DeepCollectionEquality().hash(pathParameters),afterResponseScript,settingStoreCookies,settingSendCookies,settingDisableRenderRequestBody,settingEncodeUrl,settingRebuildPath,settingFollowRedirects,const DeepCollectionEquality().hash(environment),const DeepCollectionEquality().hash(environmentPropertyOrder),scope,const DeepCollectionEquality().hash(data),const DeepCollectionEquality().hash(dataPropertyOrder),const DeepCollectionEquality().hash(color),const DeepCollectionEquality().hash(cookies),fileName,contents,contentType,environmentType,const DeepCollectionEquality().hash(kvPairData),type]);
+int get hashCode {
+  final _this = this as Resource;
+  return Object.hashAll([runtimeType,_this.id,_this.parentId,_this.modified,_this.created,_this.url,_this.name,_this.description,_this.method,_this.body,_this.preRequestScript,const DeepCollectionEquality().hash(_this.parameters),const DeepCollectionEquality().hash(_this.headers),const DeepCollectionEquality().hash(_this.authentication),_this.metaSortKey,_this.isPrivate,const DeepCollectionEquality().hash(_this.pathParameters),_this.afterResponseScript,_this.settingStoreCookies,_this.settingSendCookies,_this.settingDisableRenderRequestBody,_this.settingEncodeUrl,_this.settingRebuildPath,_this.settingFollowRedirects,const DeepCollectionEquality().hash(_this.environment),const DeepCollectionEquality().hash(_this.environmentPropertyOrder),_this.scope,const DeepCollectionEquality().hash(_this.data),const DeepCollectionEquality().hash(_this.dataPropertyOrder),const DeepCollectionEquality().hash(_this.color),const DeepCollectionEquality().hash(_this.cookies),_this.fileName,_this.contents,_this.contentType,_this.environmentType,const DeepCollectionEquality().hash(_this.kvPairData),_this.type]);
+}
 
 @override
 String toString() {
-  return 'Resource(id: $id, parentId: $parentId, modified: $modified, created: $created, url: $url, name: $name, description: $description, method: $method, body: $body, preRequestScript: $preRequestScript, parameters: $parameters, headers: $headers, authentication: $authentication, metaSortKey: $metaSortKey, isPrivate: $isPrivate, pathParameters: $pathParameters, afterResponseScript: $afterResponseScript, settingStoreCookies: $settingStoreCookies, settingSendCookies: $settingSendCookies, settingDisableRenderRequestBody: $settingDisableRenderRequestBody, settingEncodeUrl: $settingEncodeUrl, settingRebuildPath: $settingRebuildPath, settingFollowRedirects: $settingFollowRedirects, environment: $environment, environmentPropertyOrder: $environmentPropertyOrder, scope: $scope, data: $data, dataPropertyOrder: $dataPropertyOrder, color: $color, cookies: $cookies, fileName: $fileName, contents: $contents, contentType: $contentType, environmentType: $environmentType, kvPairData: $kvPairData, type: $type)';
+  final _this = this as Resource;
+  return 'Resource(id: ${_this.id}, parentId: ${_this.parentId}, modified: ${_this.modified}, created: ${_this.created}, url: ${_this.url}, name: ${_this.name}, description: ${_this.description}, method: ${_this.method}, body: ${_this.body}, preRequestScript: ${_this.preRequestScript}, parameters: ${_this.parameters}, headers: ${_this.headers}, authentication: ${_this.authentication}, metaSortKey: ${_this.metaSortKey}, isPrivate: ${_this.isPrivate}, pathParameters: ${_this.pathParameters}, afterResponseScript: ${_this.afterResponseScript}, settingStoreCookies: ${_this.settingStoreCookies}, settingSendCookies: ${_this.settingSendCookies}, settingDisableRenderRequestBody: ${_this.settingDisableRenderRequestBody}, settingEncodeUrl: ${_this.settingEncodeUrl}, settingRebuildPath: ${_this.settingRebuildPath}, settingFollowRedirects: ${_this.settingFollowRedirects}, environment: ${_this.environment}, environmentPropertyOrder: ${_this.environmentPropertyOrder}, scope: ${_this.scope}, data: ${_this.data}, dataPropertyOrder: ${_this.dataPropertyOrder}, color: ${_this.color}, cookies: ${_this.cookies}, fileName: ${_this.fileName}, contents: ${_this.contents}, contentType: ${_this.contentType}, environmentType: ${_this.environmentType}, kvPairData: ${_this.kvPairData}, type: ${_this.type})';
 }
 
 
@@ -349,7 +362,7 @@ class _$ResourceCopyWithImpl<$Res>
 /// Create a copy of Resource
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? parentId = freezed,Object? modified = freezed,Object? created = freezed,Object? url = freezed,Object? name = freezed,Object? description = freezed,Object? method = freezed,Object? body = freezed,Object? preRequestScript = freezed,Object? parameters = freezed,Object? headers = freezed,Object? authentication = freezed,Object? metaSortKey = freezed,Object? isPrivate = freezed,Object? pathParameters = freezed,Object? afterResponseScript = freezed,Object? settingStoreCookies = freezed,Object? settingSendCookies = freezed,Object? settingDisableRenderRequestBody = freezed,Object? settingEncodeUrl = freezed,Object? settingRebuildPath = freezed,Object? settingFollowRedirects = freezed,Object? environment = freezed,Object? environmentPropertyOrder = freezed,Object? scope = freezed,Object? data = freezed,Object? dataPropertyOrder = freezed,Object? color = freezed,Object? cookies = freezed,Object? fileName = freezed,Object? contents = freezed,Object? contentType = freezed,Object? environmentType = freezed,Object? kvPairData = freezed,Object? type = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Resource(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
 as String?,modified: freezed == modified ? _self.modified : modified // ignore: cast_nullable_to_non_nullable
@@ -539,7 +552,7 @@ return $default(_that.id,_that.parentId,_that.modified,_that.created,_that.url,_
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _Resource implements Resource {
-  const _Resource({@JsonKey(name: '_id') this.id, this.parentId, this.modified, this.created, this.url, this.name, this.description, this.method, this.body, this.preRequestScript, final  List<Parameter>? parameters, final  List<Header>? headers, this.authentication, this.metaSortKey, this.isPrivate, final  List<dynamic>? pathParameters, this.afterResponseScript, this.settingStoreCookies, this.settingSendCookies, this.settingDisableRenderRequestBody, this.settingEncodeUrl, this.settingRebuildPath, this.settingFollowRedirects, this.environment, this.environmentPropertyOrder, this.scope, this.data, this.dataPropertyOrder, this.color, final  List<Cookie>? cookies, this.fileName, this.contents, this.contentType, this.environmentType, final  List<KVPairDatum>? kvPairData, @JsonKey(name: '_type') this.type}): _parameters = parameters,_headers = headers,_pathParameters = pathParameters,_cookies = cookies,_kvPairData = kvPairData;
+  const _Resource({@JsonKey(name: '_id') this.id, this.parentId, this.modified, this.created, this.url, this.name, this.description, this.method, this.body, this.preRequestScript,  List<Parameter>? parameters,  List<Header>? headers, this.authentication, this.metaSortKey, this.isPrivate,  List<dynamic>? pathParameters, this.afterResponseScript, this.settingStoreCookies, this.settingSendCookies, this.settingDisableRenderRequestBody, this.settingEncodeUrl, this.settingRebuildPath, this.settingFollowRedirects, this.environment, this.environmentPropertyOrder, this.scope, this.data, this.dataPropertyOrder, this.color,  List<Cookie>? cookies, this.fileName, this.contents, this.contentType, this.environmentType,  List<KVPairDatum>? kvPairData, @JsonKey(name: '_type') this.type}): _parameters = parameters,_headers = headers,_pathParameters = pathParameters,_cookies = cookies,_kvPairData = kvPairData;
   factory _Resource.fromJson(Map<String, dynamic> json) => _$ResourceFromJson(json);
 
 @override@JsonKey(name: '_id') final  String? id;
@@ -632,16 +645,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Resource&&(identical(other.id, id) || other.id == id)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.modified, modified) || other.modified == modified)&&(identical(other.created, created) || other.created == created)&&(identical(other.url, url) || other.url == url)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.method, method) || other.method == method)&&(identical(other.body, body) || other.body == body)&&(identical(other.preRequestScript, preRequestScript) || other.preRequestScript == preRequestScript)&&const DeepCollectionEquality().equals(other._parameters, _parameters)&&const DeepCollectionEquality().equals(other._headers, _headers)&&const DeepCollectionEquality().equals(other.authentication, authentication)&&(identical(other.metaSortKey, metaSortKey) || other.metaSortKey == metaSortKey)&&(identical(other.isPrivate, isPrivate) || other.isPrivate == isPrivate)&&const DeepCollectionEquality().equals(other._pathParameters, _pathParameters)&&(identical(other.afterResponseScript, afterResponseScript) || other.afterResponseScript == afterResponseScript)&&(identical(other.settingStoreCookies, settingStoreCookies) || other.settingStoreCookies == settingStoreCookies)&&(identical(other.settingSendCookies, settingSendCookies) || other.settingSendCookies == settingSendCookies)&&(identical(other.settingDisableRenderRequestBody, settingDisableRenderRequestBody) || other.settingDisableRenderRequestBody == settingDisableRenderRequestBody)&&(identical(other.settingEncodeUrl, settingEncodeUrl) || other.settingEncodeUrl == settingEncodeUrl)&&(identical(other.settingRebuildPath, settingRebuildPath) || other.settingRebuildPath == settingRebuildPath)&&(identical(other.settingFollowRedirects, settingFollowRedirects) || other.settingFollowRedirects == settingFollowRedirects)&&const DeepCollectionEquality().equals(other.environment, environment)&&const DeepCollectionEquality().equals(other.environmentPropertyOrder, environmentPropertyOrder)&&(identical(other.scope, scope) || other.scope == scope)&&const DeepCollectionEquality().equals(other.data, data)&&const DeepCollectionEquality().equals(other.dataPropertyOrder, dataPropertyOrder)&&const DeepCollectionEquality().equals(other.color, color)&&const DeepCollectionEquality().equals(other._cookies, _cookies)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.contents, contents) || other.contents == contents)&&(identical(other.contentType, contentType) || other.contentType == contentType)&&(identical(other.environmentType, environmentType) || other.environmentType == environmentType)&&const DeepCollectionEquality().equals(other._kvPairData, _kvPairData)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Resource&&(identical(other.id, id) || other.id == id)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.modified, modified) || other.modified == modified)&&(identical(other.created, created) || other.created == created)&&(identical(other.url, url) || other.url == url)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.method, method) || other.method == method)&&(identical(other.body, body) || other.body == body)&&(identical(other.preRequestScript, preRequestScript) || other.preRequestScript == preRequestScript)&&const DeepCollectionEquality().equals(other.parameters, _parameters)&&const DeepCollectionEquality().equals(other.headers, _headers)&&const DeepCollectionEquality().equals(other.authentication, authentication)&&(identical(other.metaSortKey, metaSortKey) || other.metaSortKey == metaSortKey)&&(identical(other.isPrivate, isPrivate) || other.isPrivate == isPrivate)&&const DeepCollectionEquality().equals(other.pathParameters, _pathParameters)&&(identical(other.afterResponseScript, afterResponseScript) || other.afterResponseScript == afterResponseScript)&&(identical(other.settingStoreCookies, settingStoreCookies) || other.settingStoreCookies == settingStoreCookies)&&(identical(other.settingSendCookies, settingSendCookies) || other.settingSendCookies == settingSendCookies)&&(identical(other.settingDisableRenderRequestBody, settingDisableRenderRequestBody) || other.settingDisableRenderRequestBody == settingDisableRenderRequestBody)&&(identical(other.settingEncodeUrl, settingEncodeUrl) || other.settingEncodeUrl == settingEncodeUrl)&&(identical(other.settingRebuildPath, settingRebuildPath) || other.settingRebuildPath == settingRebuildPath)&&(identical(other.settingFollowRedirects, settingFollowRedirects) || other.settingFollowRedirects == settingFollowRedirects)&&const DeepCollectionEquality().equals(other.environment, environment)&&const DeepCollectionEquality().equals(other.environmentPropertyOrder, environmentPropertyOrder)&&(identical(other.scope, scope) || other.scope == scope)&&const DeepCollectionEquality().equals(other.data, data)&&const DeepCollectionEquality().equals(other.dataPropertyOrder, dataPropertyOrder)&&const DeepCollectionEquality().equals(other.color, color)&&const DeepCollectionEquality().equals(other.cookies, _cookies)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.contents, contents) || other.contents == contents)&&(identical(other.contentType, contentType) || other.contentType == contentType)&&(identical(other.environmentType, environmentType) || other.environmentType == environmentType)&&const DeepCollectionEquality().equals(other.kvPairData, _kvPairData)&&(identical(other.type, type) || other.type == type));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,parentId,modified,created,url,name,description,method,body,preRequestScript,const DeepCollectionEquality().hash(_parameters),const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(authentication),metaSortKey,isPrivate,const DeepCollectionEquality().hash(_pathParameters),afterResponseScript,settingStoreCookies,settingSendCookies,settingDisableRenderRequestBody,settingEncodeUrl,settingRebuildPath,settingFollowRedirects,const DeepCollectionEquality().hash(environment),const DeepCollectionEquality().hash(environmentPropertyOrder),scope,const DeepCollectionEquality().hash(data),const DeepCollectionEquality().hash(dataPropertyOrder),const DeepCollectionEquality().hash(color),const DeepCollectionEquality().hash(_cookies),fileName,contents,contentType,environmentType,const DeepCollectionEquality().hash(_kvPairData),type]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,parentId,modified,created,url,name,description,method,body,preRequestScript,const DeepCollectionEquality().hash(_parameters),const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(authentication),metaSortKey,isPrivate,const DeepCollectionEquality().hash(_pathParameters),afterResponseScript,settingStoreCookies,settingSendCookies,settingDisableRenderRequestBody,settingEncodeUrl,settingRebuildPath,settingFollowRedirects,const DeepCollectionEquality().hash(environment),const DeepCollectionEquality().hash(environmentPropertyOrder),scope,const DeepCollectionEquality().hash(data),const DeepCollectionEquality().hash(dataPropertyOrder),const DeepCollectionEquality().hash(color),const DeepCollectionEquality().hash(_cookies),fileName,contents,contentType,environmentType,const DeepCollectionEquality().hash(_kvPairData),type]);
+}
 
 @override
 String toString() {
-  return 'Resource(id: $id, parentId: $parentId, modified: $modified, created: $created, url: $url, name: $name, description: $description, method: $method, body: $body, preRequestScript: $preRequestScript, parameters: $parameters, headers: $headers, authentication: $authentication, metaSortKey: $metaSortKey, isPrivate: $isPrivate, pathParameters: $pathParameters, afterResponseScript: $afterResponseScript, settingStoreCookies: $settingStoreCookies, settingSendCookies: $settingSendCookies, settingDisableRenderRequestBody: $settingDisableRenderRequestBody, settingEncodeUrl: $settingEncodeUrl, settingRebuildPath: $settingRebuildPath, settingFollowRedirects: $settingFollowRedirects, environment: $environment, environmentPropertyOrder: $environmentPropertyOrder, scope: $scope, data: $data, dataPropertyOrder: $dataPropertyOrder, color: $color, cookies: $cookies, fileName: $fileName, contents: $contents, contentType: $contentType, environmentType: $environmentType, kvPairData: $kvPairData, type: $type)';
+    return 'Resource(id: $id, parentId: $parentId, modified: $modified, created: $created, url: $url, name: $name, description: $description, method: $method, body: $body, preRequestScript: $preRequestScript, parameters: $parameters, headers: $headers, authentication: $authentication, metaSortKey: $metaSortKey, isPrivate: $isPrivate, pathParameters: $pathParameters, afterResponseScript: $afterResponseScript, settingStoreCookies: $settingStoreCookies, settingSendCookies: $settingSendCookies, settingDisableRenderRequestBody: $settingDisableRenderRequestBody, settingEncodeUrl: $settingEncodeUrl, settingRebuildPath: $settingRebuildPath, settingFollowRedirects: $settingFollowRedirects, environment: $environment, environmentPropertyOrder: $environmentPropertyOrder, scope: $scope, data: $data, dataPropertyOrder: $dataPropertyOrder, color: $color, cookies: $cookies, fileName: $fileName, contents: $contents, contentType: $contentType, environmentType: $environmentType, kvPairData: $kvPairData, type: $type)';
 }
 
 
@@ -743,16 +758,21 @@ $BodyCopyWith<Body> get copyWith => _$BodyCopyWithImpl<Body>(this as Body, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Body&&(identical(other.mimeType, mimeType) || other.mimeType == mimeType)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.params, params));
+  final _this = this as Body;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Body&&(identical(other.mimeType, _this.mimeType) || other.mimeType == _this.mimeType)&&(identical(other.text, _this.text) || other.text == _this.text)&&const DeepCollectionEquality().equals(other.params, _this.params));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mimeType,text,const DeepCollectionEquality().hash(params));
+int get hashCode {
+  final _this = this as Body;
+  return Object.hash(runtimeType,_this.mimeType,_this.text,const DeepCollectionEquality().hash(_this.params));
+}
 
 @override
 String toString() {
-  return 'Body(mimeType: $mimeType, text: $text, params: $params)';
+  final _this = this as Body;
+  return 'Body(mimeType: ${_this.mimeType}, text: ${_this.text}, params: ${_this.params})';
 }
 
 
@@ -781,7 +801,7 @@ class _$BodyCopyWithImpl<$Res>
 /// Create a copy of Body
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? mimeType = freezed,Object? text = freezed,Object? params = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Body(
 mimeType: freezed == mimeType ? _self.mimeType : mimeType // ignore: cast_nullable_to_non_nullable
 as String?,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String?,params: freezed == params ? _self.params : params // ignore: cast_nullable_to_non_nullable
@@ -926,7 +946,7 @@ return $default(_that.mimeType,_that.text,_that.params);case _:
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _Body implements Body {
-  const _Body({this.mimeType, this.text, final  List<Formdatum>? params}): _params = params;
+  const _Body({this.mimeType, this.text,  List<Formdatum>? params}): _params = params;
   factory _Body.fromJson(Map<String, dynamic> json) => _$BodyFromJson(json);
 
 @override final  String? mimeType;
@@ -954,16 +974,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Body&&(identical(other.mimeType, mimeType) || other.mimeType == mimeType)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other._params, _params));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Body&&(identical(other.mimeType, mimeType) || other.mimeType == mimeType)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.params, _params));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mimeType,text,const DeepCollectionEquality().hash(_params));
+int get hashCode {
+    return Object.hash(runtimeType,mimeType,text,const DeepCollectionEquality().hash(_params));
+}
 
 @override
 String toString() {
-  return 'Body(mimeType: $mimeType, text: $text, params: $params)';
+    return 'Body(mimeType: $mimeType, text: $text, params: $params)';
 }
 
 
@@ -1020,16 +1042,21 @@ $FormdatumCopyWith<Formdatum> get copyWith => _$FormdatumCopyWithImpl<Formdatum>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Formdatum&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.src, src) || other.src == src));
+  final _this = this as Formdatum;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Formdatum&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.src, _this.src) || other.src == _this.src));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,value,type,src);
+int get hashCode {
+  final _this = this as Formdatum;
+  return Object.hash(runtimeType,_this.name,_this.value,_this.type,_this.src);
+}
 
 @override
 String toString() {
-  return 'Formdatum(name: $name, value: $value, type: $type, src: $src)';
+  final _this = this as Formdatum;
+  return 'Formdatum(name: ${_this.name}, value: ${_this.value}, type: ${_this.type}, src: ${_this.src})';
 }
 
 
@@ -1058,7 +1085,7 @@ class _$FormdatumCopyWithImpl<$Res>
 /// Create a copy of Formdatum
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? name = freezed,Object? value = freezed,Object? type = freezed,Object? src = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Formdatum(
 name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -1225,16 +1252,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Formdatum&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.src, src) || other.src == src));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Formdatum&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.src, src) || other.src == src));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,value,type,src);
+int get hashCode {
+    return Object.hash(runtimeType,name,value,type,src);
+}
 
 @override
 String toString() {
-  return 'Formdatum(name: $name, value: $value, type: $type, src: $src)';
+    return 'Formdatum(name: $name, value: $value, type: $type, src: $src)';
 }
 
 
@@ -1292,16 +1321,21 @@ $ParameterCopyWith<Parameter> get copyWith => _$ParameterCopyWithImpl<Parameter>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Parameter&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.description, description) || other.description == description)&&(identical(other.disabled, disabled) || other.disabled == disabled));
+  final _this = this as Parameter;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Parameter&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.disabled, _this.disabled) || other.disabled == _this.disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,value,description,disabled);
+int get hashCode {
+  final _this = this as Parameter;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.value,_this.description,_this.disabled);
+}
 
 @override
 String toString() {
-  return 'Parameter(id: $id, name: $name, value: $value, description: $description, disabled: $disabled)';
+  final _this = this as Parameter;
+  return 'Parameter(id: ${_this.id}, name: ${_this.name}, value: ${_this.value}, description: ${_this.description}, disabled: ${_this.disabled})';
 }
 
 
@@ -1330,7 +1364,7 @@ class _$ParameterCopyWithImpl<$Res>
 /// Create a copy of Parameter
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = freezed,Object? value = freezed,Object? description = freezed,Object? disabled = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Parameter(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
@@ -1499,16 +1533,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Parameter&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.description, description) || other.description == description)&&(identical(other.disabled, disabled) || other.disabled == disabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Parameter&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.description, description) || other.description == description)&&(identical(other.disabled, disabled) || other.disabled == disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,value,description,disabled);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,value,description,disabled);
+}
 
 @override
 String toString() {
-  return 'Parameter(id: $id, name: $name, value: $value, description: $description, disabled: $disabled)';
+    return 'Parameter(id: $id, name: $name, value: $value, description: $description, disabled: $disabled)';
 }
 
 
@@ -1567,16 +1603,21 @@ $HeaderCopyWith<Header> get copyWith => _$HeaderCopyWithImpl<Header>(this as Hea
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Header&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.disabled, disabled) || other.disabled == disabled));
+  final _this = this as Header;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Header&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.disabled, _this.disabled) || other.disabled == _this.disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,value,disabled);
+int get hashCode {
+  final _this = this as Header;
+  return Object.hash(runtimeType,_this.name,_this.value,_this.disabled);
+}
 
 @override
 String toString() {
-  return 'Header(name: $name, value: $value, disabled: $disabled)';
+  final _this = this as Header;
+  return 'Header(name: ${_this.name}, value: ${_this.value}, disabled: ${_this.disabled})';
 }
 
 
@@ -1605,7 +1646,7 @@ class _$HeaderCopyWithImpl<$Res>
 /// Create a copy of Header
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? name = freezed,Object? value = freezed,Object? disabled = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Header(
 name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,disabled: freezed == disabled ? _self.disabled : disabled // ignore: cast_nullable_to_non_nullable
@@ -1770,16 +1811,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Header&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.disabled, disabled) || other.disabled == disabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Header&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.disabled, disabled) || other.disabled == disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,value,disabled);
+int get hashCode {
+    return Object.hash(runtimeType,name,value,disabled);
+}
 
 @override
 String toString() {
-  return 'Header(name: $name, value: $value, disabled: $disabled)';
+    return 'Header(name: $name, value: $value, disabled: $disabled)';
 }
 
 
@@ -1836,16 +1879,21 @@ $CookieCopyWith<Cookie> get copyWith => _$CookieCopyWithImpl<Cookie>(this as Coo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Cookie&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.path, path) || other.path == path)&&(identical(other.secure, secure) || other.secure == secure)&&(identical(other.httpOnly, httpOnly) || other.httpOnly == httpOnly)&&(identical(other.hostOnly, hostOnly) || other.hostOnly == hostOnly)&&(identical(other.creation, creation) || other.creation == creation)&&(identical(other.lastAccessed, lastAccessed) || other.lastAccessed == lastAccessed)&&(identical(other.sameSite, sameSite) || other.sameSite == sameSite)&&(identical(other.id, id) || other.id == id));
+  final _this = this as Cookie;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Cookie&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.domain, _this.domain) || other.domain == _this.domain)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.secure, _this.secure) || other.secure == _this.secure)&&(identical(other.httpOnly, _this.httpOnly) || other.httpOnly == _this.httpOnly)&&(identical(other.hostOnly, _this.hostOnly) || other.hostOnly == _this.hostOnly)&&(identical(other.creation, _this.creation) || other.creation == _this.creation)&&(identical(other.lastAccessed, _this.lastAccessed) || other.lastAccessed == _this.lastAccessed)&&(identical(other.sameSite, _this.sameSite) || other.sameSite == _this.sameSite)&&(identical(other.id, _this.id) || other.id == _this.id));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,domain,path,secure,httpOnly,hostOnly,creation,lastAccessed,sameSite,id);
+int get hashCode {
+  final _this = this as Cookie;
+  return Object.hash(runtimeType,_this.key,_this.value,_this.domain,_this.path,_this.secure,_this.httpOnly,_this.hostOnly,_this.creation,_this.lastAccessed,_this.sameSite,_this.id);
+}
 
 @override
 String toString() {
-  return 'Cookie(key: $key, value: $value, domain: $domain, path: $path, secure: $secure, httpOnly: $httpOnly, hostOnly: $hostOnly, creation: $creation, lastAccessed: $lastAccessed, sameSite: $sameSite, id: $id)';
+  final _this = this as Cookie;
+  return 'Cookie(key: ${_this.key}, value: ${_this.value}, domain: ${_this.domain}, path: ${_this.path}, secure: ${_this.secure}, httpOnly: ${_this.httpOnly}, hostOnly: ${_this.hostOnly}, creation: ${_this.creation}, lastAccessed: ${_this.lastAccessed}, sameSite: ${_this.sameSite}, id: ${_this.id})';
 }
 
 
@@ -1874,7 +1922,7 @@ class _$CookieCopyWithImpl<$Res>
 /// Create a copy of Cookie
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = freezed,Object? value = freezed,Object? domain = freezed,Object? path = freezed,Object? secure = freezed,Object? httpOnly = freezed,Object? hostOnly = freezed,Object? creation = freezed,Object? lastAccessed = freezed,Object? sameSite = freezed,Object? id = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Cookie(
 key: freezed == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,domain: freezed == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
@@ -2055,16 +2103,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Cookie&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.path, path) || other.path == path)&&(identical(other.secure, secure) || other.secure == secure)&&(identical(other.httpOnly, httpOnly) || other.httpOnly == httpOnly)&&(identical(other.hostOnly, hostOnly) || other.hostOnly == hostOnly)&&(identical(other.creation, creation) || other.creation == creation)&&(identical(other.lastAccessed, lastAccessed) || other.lastAccessed == lastAccessed)&&(identical(other.sameSite, sameSite) || other.sameSite == sameSite)&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Cookie&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.path, path) || other.path == path)&&(identical(other.secure, secure) || other.secure == secure)&&(identical(other.httpOnly, httpOnly) || other.httpOnly == httpOnly)&&(identical(other.hostOnly, hostOnly) || other.hostOnly == hostOnly)&&(identical(other.creation, creation) || other.creation == creation)&&(identical(other.lastAccessed, lastAccessed) || other.lastAccessed == lastAccessed)&&(identical(other.sameSite, sameSite) || other.sameSite == sameSite)&&(identical(other.id, id) || other.id == id));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,domain,path,secure,httpOnly,hostOnly,creation,lastAccessed,sameSite,id);
+int get hashCode {
+    return Object.hash(runtimeType,key,value,domain,path,secure,httpOnly,hostOnly,creation,lastAccessed,sameSite,id);
+}
 
 @override
 String toString() {
-  return 'Cookie(key: $key, value: $value, domain: $domain, path: $path, secure: $secure, httpOnly: $httpOnly, hostOnly: $hostOnly, creation: $creation, lastAccessed: $lastAccessed, sameSite: $sameSite, id: $id)';
+    return 'Cookie(key: $key, value: $value, domain: $domain, path: $path, secure: $secure, httpOnly: $httpOnly, hostOnly: $hostOnly, creation: $creation, lastAccessed: $lastAccessed, sameSite: $sameSite, id: $id)';
 }
 
 
@@ -2129,16 +2179,21 @@ $KVPairDatumCopyWith<KVPairDatum> get copyWith => _$KVPairDatumCopyWithImpl<KVPa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is KVPairDatum&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.enabled, enabled) || other.enabled == enabled));
+  final _this = this as KVPairDatum;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is KVPairDatum&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,value,type,enabled);
+int get hashCode {
+  final _this = this as KVPairDatum;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.value,_this.type,_this.enabled);
+}
 
 @override
 String toString() {
-  return 'KVPairDatum(id: $id, name: $name, value: $value, type: $type, enabled: $enabled)';
+  final _this = this as KVPairDatum;
+  return 'KVPairDatum(id: ${_this.id}, name: ${_this.name}, value: ${_this.value}, type: ${_this.type}, enabled: ${_this.enabled})';
 }
 
 
@@ -2167,7 +2222,7 @@ class _$KVPairDatumCopyWithImpl<$Res>
 /// Create a copy of KVPairDatum
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = freezed,Object? value = freezed,Object? type = freezed,Object? enabled = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(KVPairDatum(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
@@ -2336,16 +2391,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _KVPairDatum&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.enabled, enabled) || other.enabled == enabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _KVPairDatum&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.enabled, enabled) || other.enabled == enabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,value,type,enabled);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,value,type,enabled);
+}
 
 @override
 String toString() {
-  return 'KVPairDatum(id: $id, name: $name, value: $value, type: $type, enabled: $enabled)';
+    return 'KVPairDatum(id: $id, name: $name, value: $value, type: $type, enabled: $enabled)';
 }
 
 
