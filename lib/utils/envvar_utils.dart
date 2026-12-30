@@ -41,17 +41,17 @@ String? substituteVariables(
   Map<String, String> envVarMap,
 ) {
   if (input == null) return null;
-  if (envVarMap.keys.isEmpty) {
+  final keys = envVarMap.keys.where((k) => k.trim().isNotEmpty).toList();
+  if (keys.isEmpty) {
     return input;
   }
-  final regex = RegExp("{{(${envVarMap.keys.join('|')})}}");
+  keys.sort((a, b) => b.length.compareTo(a.length));
+  final escapedKeys = keys.map(RegExp.escape).join('|');
+  final regex = RegExp("{{($escapedKeys)}}");
 
-  String result = input.replaceAllMapped(regex, (match) {
-    final key = match.group(1)?.trim() ?? '';
-    return envVarMap[key] ?? '{{$key}}';
+  return input.replaceAllMapped(regex, (match) {
+    return envVarMap[match[1]] ?? match[0]!;
   });
-
-  return result;
 }
 
 HttpRequestModel substituteHttpRequestModel(

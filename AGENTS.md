@@ -266,6 +266,7 @@ Hive boxes:
 - Global variables use `kGlobalEnvironmentId`.
 - Active variables are computed by `availableEnvironmentVariablesStateProvider`.
 - Substitution should go through `substituteHttpRequestModel`, `substituteVariables`, or related helpers in `lib/utils/envvar_utils.dart`.
+- When changing substitution, test blank keys and distinct keys such as `"api"` and `" api "` in `test/utils/envvar_utils_test.dart`.
 - Scripts may update active environment values through the notifier callback.
 
 ### Scripts and Terminal
