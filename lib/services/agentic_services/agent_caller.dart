@@ -16,12 +16,17 @@ class APIDashAgentCaller {
       throw Exception('NO_DEFAULT_LLM');
     }
     final baseAIRequestObject = AIRequestModel.fromJson(defaultAIModel);
+    var timedOut = false;
     final ans = await AIAgentService.callAgent(
       agent,
       baseAIRequestObject,
       query: input.query,
       variables: input.variables,
+      onTimeout: () => timedOut = true,
     );
+    if (timedOut) {
+      throw Exception('AGENT_TIMEOUT');
+    }
     return ans;
   }
 }

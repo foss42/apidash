@@ -613,6 +613,8 @@ const kMsgPreviewGenerationFailed = "Preview Generation Failed!";
 const kMsgModificationRequestFailed = "Modification Request Failed!";
 const kMsgUnexpectedError = "Unexpected Error Occured";
 const kMsgSelectDefaultAIModel = "Please Select Default AI Model in Settings";
+const kMsgAgentTimedOut =
+    "Request timed out. The AI provider took too long to respond.";
 const kMsgAPIToolGenerationFailed = "API Tool generation failed!";
 
 // Tool Generation

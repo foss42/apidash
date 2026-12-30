@@ -57,6 +57,12 @@ void main() {
             }),
           )
           ..close();
+      } else if (request.uri.path.contains('slow')) {
+        // a provider that never answers in time
+        await Future.delayed(const Duration(seconds: 3));
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..close();
       } else {
         request.response
           ..statusCode = HttpStatus.badRequest
@@ -126,6 +132,78 @@ void main() {
       );
 
       expect(result, isNull);
+    });
+
+    test('callAgent stops on a call that times out', () async {
+      var agent = MockAIAgent();
+      var baseObject = AIRequestModel(
+        modelApiProvider: ModelAPIProvider.gemini,
+        model: 'gemini-2.0-flash',
+        url: '$serverUrl/slow',
+        apiKey: 'fake_key',
+      );
+      var timeouts = 0;
+      final stopwatch = Stopwatch()..start();
+
+      final result = await AIAgentService.callAgent(
+        agent,
+        baseObject,
+        query: 'query',
+        callTimeout: const Duration(milliseconds: 200),
+        onTimeout: () => timeouts++,
+      );
+
+      expect(result, isNull);
+      expect(timeouts, 1);
+      // no retries after the first call times out
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));
+    });
+
+    test('callAgent stops retrying when the total time runs out', () async {
+      var agent = MockAIAgent(failValidation: true);
+      var baseObject = AIRequestModel(
+        modelApiProvider: ModelAPIProvider.gemini,
+        model: 'gemini-2.0-flash',
+        url: '$serverUrl/success',
+        apiKey: 'fake_key',
+      );
+      var timeouts = 0;
+      final stopwatch = Stopwatch()..start();
+
+      final result = await AIAgentService.callAgent(
+        agent,
+        baseObject,
+        query: 'query',
+        totalTimeout: const Duration(milliseconds: 500),
+        onTimeout: () => timeouts++,
+      );
+
+      expect(result, isNull);
+      expect(timeouts, 1);
+      // all five retries with backoff would take over 6 seconds
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));
+    });
+
+    test('callAgent does not report a timeout on success', () async {
+      var agent = MockAIAgent();
+      var baseObject = AIRequestModel(
+        modelApiProvider: ModelAPIProvider.gemini,
+        model: 'gemini-2.0-flash',
+        url: '$serverUrl/success',
+        apiKey: 'fake_key',
+      );
+      var timeouts = 0;
+
+      final result = await AIAgentService.callAgent(
+        agent,
+        baseObject,
+        query: 'query',
+        variables: {'VAR': 'value'},
+        onTimeout: () => timeouts++,
+      );
+
+      expect(result, 'mock response');
+      expect(timeouts, 0);
     });
   });
 }
