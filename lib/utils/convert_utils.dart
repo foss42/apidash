@@ -38,6 +38,19 @@ String humanizeDuration(Duration? duration) {
   }
 }
 
+String humanizeBytes(int? bytes) {
+  if (bytes == null || bytes < 0) {
+    return "";
+  }
+  if (bytes < 1024) {
+    return "$bytes B";
+  }
+  if (bytes < 1024 * 1024) {
+    return "${(bytes / 1024).toStringAsFixed(1)} KB";
+  }
+  return "${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB";
+}
+
 String audioPosition(Duration? duration) {
   if (duration == null) return "";
   var min = duration.inMinutes;

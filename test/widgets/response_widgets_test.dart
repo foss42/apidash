@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:apidash/widgets/response_body.dart';
 import 'package:apidash/widgets/response_body_success.dart';
 import 'package:apidash/widgets/response_headers.dart';
@@ -80,6 +82,96 @@ void main() {
       find.text(humanizeDuration(const Duration(microseconds: 23))),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Testing Response Pane Header shows body size', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        title: 'Response Pane Header',
+        theme: kThemeDataLight,
+        home: Scaffold(
+          body: ResponsePaneHeader(
+            responseStatus: 200,
+            message: 'OK',
+            time: const Duration(milliseconds: 124),
+            bodyBytes: Uint8List(2355),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('2.3 KB'), findsOneWidget);
+    expect(
+      find.text(humanizeDuration(const Duration(milliseconds: 124))),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Testing Response Pane Header shows 0 B for empty body',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        title: 'Response Pane Header',
+        theme: kThemeDataLight,
+        home: Scaffold(
+          body: ResponsePaneHeader(
+            responseStatus: 204,
+            message: 'No Content',
+            time: const Duration(milliseconds: 10),
+            bodyBytes: Uint8List(0),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('0 B'), findsOneWidget);
+  });
+
+  testWidgets('Testing Response Pane Header hides body size when bytes missing',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        title: 'Response Pane Header',
+        theme: kThemeDataLight,
+        home: const Scaffold(
+          body: ResponsePaneHeader(
+            responseStatus: 200,
+            message: 'Hi',
+            time: Duration(microseconds: 23),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining(' B'), findsNothing);
+    expect(find.textContaining('KB'), findsNothing);
+    expect(find.textContaining('MB'), findsNothing);
+  });
+
+  testWidgets('Testing Response Pane Header body size on narrow screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        title: 'Response Pane Header',
+        theme: kThemeDataLight,
+        home: Scaffold(
+          body: ResponsePaneHeader(
+            responseStatus: 200,
+            message: 'OK',
+            time: const Duration(milliseconds: 124),
+            bodyBytes: Uint8List(3 * 1024 * 1024),
+            onClearResponse: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('3.0 MB'), findsOneWidget);
   });
 
   testWidgets('Testing Response Tab View', (tester) async {
