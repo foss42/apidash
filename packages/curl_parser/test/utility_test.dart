@@ -146,6 +146,26 @@ void main() {
     expect(args, ['--data', '+', 'body']);
   }, timeout: defaultTimeout);
 
+  test(
+    'removes stray plus followed by whitespace and a newline',
+    () {
+      final args = splitAsCommandLineArgs(
+        "--request GET +\f\n --url 'https://example.test'",
+      );
+      expect(args, ['--request', 'GET', '--url', 'https://example.test']);
+    },
+    timeout: defaultTimeout,
+  );
+
+  test(
+    'leaves a plus on the next line after removing a stray plus',
+    () {
+      final args = splitAsCommandLineArgs('--data body +\n+');
+      expect(args, ['--data', 'body', '+']);
+    },
+    timeout: defaultTimeout,
+  );
+
   test('removes stray plus at the end of the command', () async {
     final args = splitAsCommandLineArgs('--data body +');
     expect(args, ['--data', 'body']);

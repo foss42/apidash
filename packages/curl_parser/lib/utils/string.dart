@@ -1,10 +1,10 @@
 import 'package:shlex/shlex.dart' as shlex;
 
 /// Matches a stray '+' line-continuation token before a real newline.
-final _strayPlusBeforeNewlinePattern = RegExp(r'\s\+[ \t]*\n');
+final _strayPlusBeforeNewlinePattern = RegExp(r'\s\+\s*\n');
 
-/// Matches a stray '+' token at the end of the entire command.
-final _strayPlusAtInputEndPattern = RegExp(r'\s\+[ \t]*$');
+/// Also matches a stray '+' at the end of the entire command.
+final _strayPlusInFinalSegmentPattern = RegExp(r'\s\+\s*(?:\n|$)');
 
 /// Splits a cURL command into tokens suitable for ArgParser.
 ///
@@ -36,14 +36,10 @@ String _removeStrayPlusTokens(String input) {
   var escaped = false;
 
   void flushUnquoted({required bool isFinalSegment}) {
-    var segment = unquoted.toString().replaceAll(
-      _strayPlusBeforeNewlinePattern,
-      ' ',
-    );
-    if (isFinalSegment) {
-      segment = segment.replaceAll(_strayPlusAtInputEndPattern, ' ');
-    }
-    output.write(segment);
+    final pattern = isFinalSegment
+        ? _strayPlusInFinalSegmentPattern
+        : _strayPlusBeforeNewlinePattern;
+    output.write(unquoted.toString().replaceAll(pattern, ' '));
     unquoted.clear();
   }
 
