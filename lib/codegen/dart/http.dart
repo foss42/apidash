@@ -43,9 +43,9 @@ class DartHttpCodeGen {
     final emitter = DartEmitter();
     final dioImport = Directive.import('package:http/http.dart', as: 'http');
     sbf.writeln(dioImport.accept(emitter));
-     final parsedUrl = url.split('?').first;
-    final uriExp =
-        declareVar('uri').assign(refer('Uri.parse').call([literalString(parsedUrl)]));
+    final parsedUrl = url.split('?').first;
+    final uriExp = declareVar('uri')
+        .assign(refer('Uri.parse').call([literalString(parsedUrl)]));
 
     Expression? dataExp;
     if (kMethodsWithBody.contains(method) &&
@@ -98,17 +98,31 @@ class DartHttpCodeGen {
         literalMap(headers.map((key, value) => MapEntry(key, value))),
       );
     }
-    final responseExp = declareFinal('response').assign(InvokeExpression.newOf(
-      refer(
-        'http.${method.name}',
-      ),
-      [refer('uri')],
-      {
-        if (headerExp != null) 'headers': refer('headers'),
-        if (dataExp != null) 'body': refer('body'),
-      },
-      [],
-    ).awaited);
+    final addHeaders = refer('request.headers.addAll').call([refer('headers')]);
+    final Code sendRequest;
+    if (method == HTTPVerb.options) {
+      // package:http has no top-level options() helper.
+      sendRequest = Block.of([
+        const Code("final request = http.Request('OPTIONS', uri);"),
+        if (headerExp != null) addHeaders.statement,
+        if (dataExp != null) const Code('request.body = body;'),
+        const Code(
+          'final response = await http.Response.fromStream(await request.send());',
+        ),
+      ]);
+    } else {
+      sendRequest = declareFinal('response')
+          .assign(InvokeExpression.newOf(
+            refer('http.${method.name}'),
+            [refer('uri')],
+            {
+              if (headerExp != null) 'headers': refer('headers'),
+              if (dataExp != null) 'body': refer('body'),
+            },
+            [],
+          ).awaited)
+          .statement;
+    }
     final multiPartRequest =
         declareFinal('request').assign(InvokeExpression.newOf(
       refer(
@@ -120,7 +134,6 @@ class DartHttpCodeGen {
       jsonEncode(formData),
     ));
 
-    final addHeaders = refer('request.headers.addAll').call([refer('headers')]);
     const multiPartList = Code('''
     for (var formData in formDataList) {
     if (formData != null) {
@@ -193,7 +206,7 @@ class DartHttpCodeGen {
                 .statement);
             b.statements.add(const Code('\n'));
           } else {
-            b.statements.add(responseExp.statement);
+            b.statements.add(sendRequest);
             b.statements.add(const Code('\n'));
             b.statements.add(declareVar('statusCode', type: refer('int'))
                 .assign(refer('response').property('statusCode'))

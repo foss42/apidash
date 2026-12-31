@@ -202,12 +202,14 @@ Codegen class (lib/codegen/codegen.dart)
       ├── PythonRequests (lib/codegen/python/requests.dart)
       ├── DartHttpCodeGen (lib/codegen/dart/http.dart)
       ├── ... (30+ implementations)
-      └── Each class uses Jinja templates for code output
+      └── Generators use Jinja templates or Dart code builders
 ```
 
 ### Template Pattern
 
-Each language generator uses **Jinja templates** (via `package:jinja`) with conditional blocks:
+`DartHttpCodeGen` uses `code_builder` and `dart_style`. The target library determines how to send each method. For example, `package:http` exposes OPTIONS through `http.Request` and has no top-level `http.options` helper.
+
+Other generators use **Jinja templates** (via `package:jinja`) with conditional blocks:
 
 ```dart
 final String kTemplateStart = """import requests
