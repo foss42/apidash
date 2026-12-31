@@ -547,5 +547,39 @@ void main() {
         expect(result.url, equals('https://api.apidash.dev/users'));
       },
     );
+ 
+    test(
+      'given a manual Authorization row and bearer auth then handleAuth keeps one Authorization row',
+      () async {
+        const httpRequestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://api.apidash.dev/users',
+          headers: [
+            NameValueModel(name: 'authorization', value: 'Bearer manual'),
+            NameValueModel(name: 'Accept', value: 'application/json'),
+          ],
+          isHeaderEnabledList: [true, true],
+        );
+
+        const authModel = AuthModel(
+          type: APIAuthType.bearer,
+          bearer: AuthBearerModel(token: 'abc'),
+        );
+
+        final result = await handleAuth(httpRequestModel, authModel);
+
+        final authRows = result.headers!
+            .where((h) => h.name.toLowerCase() == 'authorization')
+            .toList();
+        expect(authRows, hasLength(1));
+        expect(authRows.single.value, equals('Bearer abc'));
+        expect(result.headers, hasLength(2));
+        expect(result.isHeaderEnabledList, hasLength(2));
+        expect(
+          () => validateRequestHeaders(result.enabledHeaders),
+          returnsNormally,
+        );
+      },
+    );
   });
 }
