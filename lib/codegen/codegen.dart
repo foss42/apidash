@@ -44,7 +44,7 @@ class Codegen {
     if (httpRequestModel == null) {
       return "";
     }
-    String url = httpRequestModel.url;
+    String url = httpRequestModel.url.trim();
 
     if (url.isEmpty) {
       url = kDefaultUri;

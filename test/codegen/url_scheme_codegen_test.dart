@@ -16,6 +16,9 @@ void main() {
       'http://example.com': 'http://example.com',
       'https://localhost:3000': 'https://localhost:3000',
       'http://127.0.0.1:8080': 'http://127.0.0.1:8080',
+      '  localhost:3000  ': 'http://localhost:3000',
+      '  127.0.0.1:18765/  ': 'http://127.0.0.1:18765/',
+      '  example.com  ': 'https://example.com',
     };
 
     for (final entry in testCases.entries) {
