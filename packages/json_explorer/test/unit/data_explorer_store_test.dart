@@ -477,6 +477,9 @@ void main() {
 
         store.search('aXb');
         expect(store.searchResults, isEmpty);
+
+        store.search('');
+        expect(store.searchResults, isEmpty);
       });
 
       test('a new search clears previous results', () {
