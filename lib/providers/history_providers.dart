@@ -102,6 +102,7 @@ class HistoryMetaStateNotifier
     final isNew = !(state?.containsKey(id) ?? false);
     state = {...state ?? {}, id: model.metaData};
     if (ref.read(selectedHistoryIdStateProvider) == id) {
+      ++_selectionVersion;
       ref.read(selectedHistoryRequestModelProvider.notifier).state = model;
     }
     await Future.wait([
