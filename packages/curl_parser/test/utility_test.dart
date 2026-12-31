@@ -141,6 +141,16 @@ void main() {
     expect(args, ['--data', '+', '--header', 'A: 1']);
   }, timeout: defaultTimeout);
 
+  test('preserves plus before a quoted segment', () async {
+    final args = splitAsCommandLineArgs("--data + 'body'");
+    expect(args, ['--data', '+', 'body']);
+  }, timeout: defaultTimeout);
+
+  test('removes stray plus at the end of the command', () async {
+    final args = splitAsCommandLineArgs('--data body +');
+    expect(args, ['--data', 'body']);
+  }, timeout: defaultTimeout);
+
   test(
     'removes stray plus tokens at end of lines outside quotes',
     () async {

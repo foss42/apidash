@@ -1,8 +1,10 @@
 import 'package:shlex/shlex.dart' as shlex;
 
-/// Matches a stray '+' line-continuation token outside quotes: a '+'
-/// that is followed only by whitespace up to the end of its line.
-final _strayPlusPattern = RegExp(r'\s\+\s*(?:\n|$)');
+/// Matches a stray '+' line-continuation token before a real newline.
+final _strayPlusBeforeNewlinePattern = RegExp(r'\s\+[ \t]*\n');
+
+/// Matches a stray '+' token at the end of the entire command.
+final _strayPlusAtInputEndPattern = RegExp(r'\s\+[ \t]*$');
 
 /// Splits a cURL command into tokens suitable for ArgParser.
 ///
@@ -24,16 +26,24 @@ List<String> splitAsCommandLineArgs(String command) {
 
 /// Removes stray '+' continuation tokens that appear outside quotes.
 ///
-/// Quoted segments are copied verbatim; only the unquoted segments
-/// between them are scanned with [_strayPlusPattern].
+/// Quoted segments are copied verbatim. Unquoted segments are scanned for
+/// pluses before real newlines, while only the final segment can treat the
+/// end of the input as a line ending.
 String _removeStrayPlusTokens(String input) {
   final output = StringBuffer();
   final unquoted = StringBuffer();
   String? quote;
   var escaped = false;
 
-  void flushUnquoted() {
-    output.write(unquoted.toString().replaceAll(_strayPlusPattern, ' '));
+  void flushUnquoted({required bool isFinalSegment}) {
+    var segment = unquoted.toString().replaceAll(
+      _strayPlusBeforeNewlinePattern,
+      ' ',
+    );
+    if (isFinalSegment) {
+      segment = segment.replaceAll(_strayPlusAtInputEndPattern, ' ');
+    }
+    output.write(segment);
     unquoted.clear();
   }
 
@@ -53,7 +63,7 @@ String _removeStrayPlusTokens(String input) {
       continue;
     }
     if (char == '"' || char == "'") {
-      flushUnquoted();
+      flushUnquoted(isFinalSegment: false);
       quote = char;
       output.write(char);
       continue;
@@ -65,7 +75,7 @@ String _removeStrayPlusTokens(String input) {
       unquoted.write(input[++i]);
     }
   }
-  flushUnquoted();
+  flushUnquoted(isFinalSegment: true);
   return output.toString();
 }
 
