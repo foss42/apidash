@@ -547,5 +547,100 @@ void main() {
         expect(result.url, equals('https://api.apidash.dev/users'));
       },
     );
+
+    test(
+      'given a manual Authorization row and bearer auth then handleAuth keeps one Authorization row',
+      () async {
+        const httpRequestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://api.apidash.dev/users',
+          headers: [
+            NameValueModel(name: 'authorization', value: 'Bearer manual'),
+            NameValueModel(name: 'Accept', value: 'application/json'),
+          ],
+          isHeaderEnabledList: [true, true],
+        );
+
+        const authModel = AuthModel(
+          type: APIAuthType.bearer,
+          bearer: AuthBearerModel(token: 'abc'),
+        );
+
+        final result = await handleAuth(httpRequestModel, authModel);
+
+        final authRows = result.headers!
+            .where((h) => h.name.toLowerCase() == 'authorization')
+            .toList();
+        expect(authRows, hasLength(1));
+        expect(authRows.single.value, equals('Bearer abc'));
+        expect(result.headers, hasLength(2));
+        expect(result.isHeaderEnabledList, equals([true, true]));
+        expect(
+          () => validateRequestHeaders(result.enabledHeaders),
+          returnsNormally,
+        );
+      },
+    );
+
+    test(
+      'given null isHeaderEnabledList and manual Authorization row then handleAuth keeps list lengths aligned',
+      () async {
+        const httpRequestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://api.apidash.dev/users',
+          headers: [
+            NameValueModel(name: 'Authorization', value: 'Bearer manual'),
+            NameValueModel(name: 'Accept', value: 'application/json'),
+          ],
+        );
+
+        const authModel = AuthModel(
+          type: APIAuthType.bearer,
+          bearer: AuthBearerModel(token: 'fresh'),
+        );
+
+        final result = await handleAuth(httpRequestModel, authModel);
+
+        expect(result.headers, hasLength(2));
+        expect(result.isHeaderEnabledList, equals([true, true]));
+        expect(result.enabledHeadersMap, {
+          'Accept': 'application/json',
+          'Authorization': 'Bearer fresh',
+        });
+      },
+    );
+
+    test(
+      'given a manual API key header and apiKey header auth then handleAuth replaces the manual row',
+      () async {
+        const httpRequestModel = HttpRequestModel(
+          method: HTTPVerb.get,
+          url: 'https://api.apidash.dev/users',
+          headers: [
+            NameValueModel(name: 'x-api-key', value: 'old-key'),
+            NameValueModel(name: 'Accept', value: 'application/json'),
+          ],
+          isHeaderEnabledList: [true, true],
+        );
+
+        const authModel = AuthModel(
+          type: APIAuthType.apiKey,
+          apikey: AuthApiKeyModel(
+            key: 'new-key',
+            location: 'header',
+            name: 'X-API-Key',
+          ),
+        );
+
+        final result = await handleAuth(httpRequestModel, authModel);
+
+        expect(result.headers, hasLength(2));
+        expect(result.isHeaderEnabledList, equals([true, true]));
+        expect(result.enabledHeadersMap, {
+          'Accept': 'application/json',
+          'X-API-Key': 'new-key',
+        });
+      },
+    );
   });
 }

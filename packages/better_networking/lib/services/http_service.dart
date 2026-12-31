@@ -36,6 +36,7 @@ Future<(HttpResponse?, Duration?, String?)> sendHttpRequestV1(
   HttpRequestModel authenticatedRequestModel = requestModel.copyWith();
 
   try {
+    validateRequestHeaders(requestModel.enabledHeaders);
     if (authData != null && authData.type != APIAuthType.none) {
       authenticatedRequestModel = await handleAuth(requestModel, authData);
     }
@@ -51,11 +52,12 @@ Future<(HttpResponse?, Duration?, String?)> sendHttpRequestV1(
 
   if (uriRec.$1 != null) {
     Uri requestUrl = uriRec.$1!;
-    Map<String, String> headers = authenticatedRequestModel.enabledHeadersMap;
     bool overrideContentType = false;
     HttpResponse? response;
     String? body;
     try {
+      validateRequestHeaders(authenticatedRequestModel.enabledHeaders);
+      Map<String, String> headers = authenticatedRequestModel.enabledHeadersMap;
       Stopwatch stopwatch = Stopwatch()..start();
       if (apiType == APIType.rest) {
         var isMultiPartRequest =
@@ -263,6 +265,7 @@ Future<Stream<HttpStreamOutput>> streamHttpRequest(
   HttpRequestModel authenticatedHttpRequestModel = httpRequestModel.copyWith();
 
   try {
+    validateRequestHeaders(httpRequestModel.enabledHeaders);
     if (authData != null && authData.type != APIAuthType.none) {
       authenticatedHttpRequestModel = await handleAuth(
         httpRequestModel,
@@ -348,6 +351,7 @@ Future<http.StreamedResponse> makeStreamedRequest({
   required HttpRequestModel requestModel,
   required APIType apiType,
 }) async {
+  validateRequestHeaders(requestModel.enabledHeaders);
   final headers = requestModel.enabledHeadersMap;
   final hasBody = kMethodsWithBody.contains(requestModel.method);
   final isMultipart = requestModel.bodyContentType == ContentType.formdata;

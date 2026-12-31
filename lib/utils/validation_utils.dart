@@ -14,5 +14,10 @@ String? getValidationResult(HttpRequestModel requestModel) {
       return 'Invalid JSON in request body: ${e.toString()}';
     }
   }
+  try {
+    validateRequestHeaders(requestModel.enabledHeaders);
+  } on FormatException catch (e) {
+    return e.message;
+  }
   return null;
 }

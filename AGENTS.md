@@ -267,6 +267,7 @@ Hive boxes:
 - `packages/better_networking/lib/services/http_service.dart` owns HTTP, GraphQL, multipart, auth application, cancellation, and streaming response handling.
 - `cancelHttpRequest(id)` delegates to `HttpClientManager`.
 - Streaming is MIME-driven through `kStreamingResponseTypes`; do not add protocol-specific behavior in UI widgets.
+- Request header maps (`headersMap`, `enabledHeadersMap`) combine duplicate header names case-insensitively in row order via `headerRowsToMap` (`; ` for `Cookie`, `, ` otherwise). `validateRequestHeaders` rejects duplicate enabled single-value headers both before `handleAuth`/sending and in `getValidationResult`; `handleAuth` normalizes `isHeaderEnabledList` and replaces matching header rows so Auth tab values take precedence.
 
 ### Environment Variables
 

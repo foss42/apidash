@@ -2,7 +2,11 @@ import 'dart:convert';
 import 'package:seed/seed.dart';
 import '../extensions/extensions.dart';
 import '../utils/utils.dart'
-    show rowsToFormDataMapList, rowsToMap, getEnabledRows,rowsToRequestMap;
+    show
+        rowsToFormDataMapList,
+        getEnabledRows,
+        rowsToRequestMap,
+        headerRowsToMap;
 import '../consts.dart';
 import 'auth/api_auth_model.dart';
 
@@ -31,14 +35,14 @@ abstract class HttpRequestModel with _$HttpRequestModel {
   factory HttpRequestModel.fromJson(Map<String, Object?> json) =>
       _$HttpRequestModelFromJson(json);
 
-  Map<String, String> get headersMap => rowsToMap(headers) ?? {};
+  Map<String, String> get headersMap => headerRowsToMap(headers);
   Map<String, List<String>> get paramsMap => rowsToRequestMap(params) ?? {};
   List<NameValueModel>? get enabledHeaders =>
       getEnabledRows(headers, isHeaderEnabledList);
   List<NameValueModel>? get enabledParams =>
       getEnabledRows(params, isParamEnabledList);
 
-  Map<String, String> get enabledHeadersMap => rowsToMap(enabledHeaders) ?? {};
+  Map<String, String> get enabledHeadersMap => headerRowsToMap(enabledHeaders);
 Map<String, List<String>> get enabledParamsMap {  
   var extractedParams = Uri.parse(url).queryParametersAll;  
   var userParams = rowsToRequestMap(enabledParams) ?? {};  

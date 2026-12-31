@@ -98,6 +98,82 @@ void main() {
     });
   });
 
+  group("Testing headerRowsToMap", () {
+    test('returns empty map for null or empty rows', () {
+      expect(headerRowsToMap(null), isEmpty);
+      expect(headerRowsToMap([]), isEmpty);
+    });
+
+    test('combines duplicate headers case-insensitively in order', () {
+      const rows = [
+        NameValueModel(name: ' X-Test ', value: 'first'),
+        NameValueModel(name: 'x-TEST', value: 'second'),
+        NameValueModel(name: 'Cookie', value: 'a=1'),
+        NameValueModel(name: 'cookie', value: 'b=2'),
+        NameValueModel(name: '   ', value: 'ignored'),
+        NameValueModel(name: 'X-Null', value: null),
+      ];
+      expect(headerRowsToMap(rows), {
+        'X-Test': 'first, second',
+        'Cookie': 'a=1; b=2',
+        'X-Null': '',
+      });
+    });
+  });
+
+  group("Testing validateRequestHeaders", () {
+    test(
+      'allows null, combinable duplicates, and unique single-value headers',
+      () {
+        expect(() => validateRequestHeaders(null), returnsNormally);
+        expect(
+          () => validateRequestHeaders(const [
+            NameValueModel(name: 'X-Test', value: 'first'),
+            NameValueModel(name: 'x-test', value: 'second'),
+            NameValueModel(name: 'Cookie', value: 'a=1'),
+            NameValueModel(name: 'cookie', value: 'b=2'),
+            NameValueModel(name: 'Authorization', value: 'Bearer token'),
+            NameValueModel(name: 'Content-Type', value: 'application/json'),
+            NameValueModel(name: '   ', value: 'ignored'),
+            NameValueModel(name: '', value: 'ignored'),
+          ]),
+          returnsNormally,
+        );
+      },
+    );
+
+    for (final pair in [
+      ('Content-Type', 'content-type'),
+      ('Authorization', 'AUTHORIZATION'),
+      ('Proxy-Authorization', 'proxy-authorization'),
+      ('Content-Length', 'content-length'),
+      ('Host', 'host'),
+      ('Referer', 'referer'),
+      ('Origin', 'origin'),
+      ('User-Agent', 'user-agent'),
+      ('If-Modified-Since', 'if-modified-since'),
+      ('If-Unmodified-Since', 'if-unmodified-since'),
+      ('If-Range', 'if-range'),
+      ('Max-Forwards', 'max-forwards'),
+    ]) {
+      test('rejects duplicate ${pair.$1} ignoring case', () {
+        expect(
+          () => validateRequestHeaders([
+            NameValueModel(name: pair.$1, value: 'v1'),
+            NameValueModel(name: ' ${pair.$2} ', value: 'v2'),
+          ]),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              'Duplicate request header: ${pair.$2}',
+            ),
+          ),
+        );
+      });
+    }
+  });
+
   group("Testing mapToRows", () {
     test('Testing for null', () {
       expect(mapToRows(null), null);
