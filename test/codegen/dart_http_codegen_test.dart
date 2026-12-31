@@ -475,6 +475,87 @@ void main() async {
     });
   });
 
+  group('OPTIONS Request', () {
+    test('sends OPTIONS without headers or a body', () {
+      const expectedCode = r"""import 'package:http/http.dart' as http;
+
+void main() async {
+  var uri = Uri.parse('https://reqbin.com/echo/options');
+
+  final request = http.Request('OPTIONS', uri);
+  final response = await http.Response.fromStream(await request.send());
+
+  int statusCode = response.statusCode;
+  if (statusCode >= 200 && statusCode < 300) {
+    print('Status Code: $statusCode');
+    print('Response Body: ${response.body}');
+  } else {
+    print('Error Status Code: $statusCode');
+    print('Error Response Body: ${response.body}');
+  }
+}
+""";
+      expect(
+        codeGen.getCode(
+          CodegenLanguage.dartHttp,
+          requestModelOptions1,
+          SupportedUriSchemes.https,
+        ),
+        expectedCode,
+      );
+    });
+
+    test('preserves enabled parameters, headers and a JSON body', () {
+      final request = requestModelGet11.copyWith(
+        httpRequestModel: requestModelGet11.httpRequestModel!.copyWith(
+          method: HTTPVerb.options,
+          body: '{"mode":"preview"}',
+        ),
+      );
+      const expectedCode = r"""import 'package:http/http.dart' as http;
+
+void main() async {
+  var uri = Uri.parse('https://api.apidash.dev/humanize/social');
+
+  var queryParams = {
+    'num': ['8700000'],
+    'digits': ['3'],
+  };
+  uri = uri.replace(queryParameters: queryParams);
+
+  String body = r'''{"mode":"preview"}''';
+
+  var headers = {
+    'User-Agent': 'Test Agent',
+    'content-type': 'application/json',
+  };
+
+  final request = http.Request('OPTIONS', uri);
+  request.headers.addAll(headers);
+  request.body = body;
+  final response = await http.Response.fromStream(await request.send());
+
+  int statusCode = response.statusCode;
+  if (statusCode >= 200 && statusCode < 300) {
+    print('Status Code: $statusCode');
+    print('Response Body: ${response.body}');
+  } else {
+    print('Error Status Code: $statusCode');
+    print('Error Response Body: ${response.body}');
+  }
+}
+""";
+      expect(
+        codeGen.getCode(
+          CodegenLanguage.dartHttp,
+          request,
+          SupportedUriSchemes.https,
+        ),
+        expectedCode,
+      );
+    });
+  });
+
   group('POST Request', () {
     test('POST 1', () {
       const expectedCode = r"""import 'package:http/http.dart' as http;

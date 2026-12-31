@@ -351,6 +351,7 @@ Codegen tests:
 - Use existing request fixture models.
 - Group by method or language family.
 - Compare generated strings exactly with raw multiline expected strings.
+- For Dart (http), compile changed snippets with `package:http` installed. A golden string alone cannot catch an undefined method such as `http.options`.
 - Keep deterministic boundaries where a generator needs multipart boundaries.
 
 Networking tests:
