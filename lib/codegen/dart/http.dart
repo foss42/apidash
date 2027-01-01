@@ -98,6 +98,22 @@ class DartHttpCodeGen {
         literalMap(headers.map((key, value) => MapEntry(key, value))),
       );
     }
+    final isOptionsRequest = method == HTTPVerb.options;
+    final optionsRequestExp = declareFinal('request').assign(
+      InvokeExpression.newOf(refer('http.Request'), [
+        literalString(method.name.toUpperCase()),
+        refer('uri'),
+      ]),
+    );
+    final optionsClientExp = declareFinal('client')
+        .assign(InvokeExpression.newOf(refer('http.Client'), []));
+    final optionsStreamedResponseExp = declareFinal('streamedResponse')
+        .assign(refer('client.send').call([refer('request')]).awaited);
+    final optionsResponseExp = declareFinal('response').assign(
+      refer('http.Response.fromStream')
+          .call([refer('streamedResponse')])
+          .awaited,
+    );
     final responseExp = declareFinal('response').assign(InvokeExpression.newOf(
       refer(
         'http.${method.name}',
@@ -193,7 +209,27 @@ class DartHttpCodeGen {
                 .statement);
             b.statements.add(const Code('\n'));
           } else {
-            b.statements.add(responseExp.statement);
+            if (isOptionsRequest) {
+              b.statements.add(optionsRequestExp.statement);
+              if (headerExp != null) {
+                b.statements.add(
+                  refer('request.headers.addAll')
+                      .call([refer('headers')])
+                      .statement,
+                );
+              }
+              if (dataExp != null) {
+                b.statements.add(
+                  refer('request.body').assign(refer('body')).statement,
+                );
+              }
+              b.statements.add(optionsClientExp.statement);
+              b.statements.add(optionsStreamedResponseExp.statement);
+              b.statements.add(optionsResponseExp.statement);
+              b.statements.add(refer('client.close').call([]).statement);
+            } else {
+              b.statements.add(responseExp.statement);
+            }
             b.statements.add(const Code('\n'));
             b.statements.add(declareVar('statusCode', type: refer('int'))
                 .assign(refer('response').property('statusCode'))

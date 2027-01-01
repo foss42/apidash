@@ -417,6 +417,96 @@ void main() async {
     });
   });
 
+  group('OPTIONS Request', () {
+    test('OPTIONS 1', () {
+      const expectedCode = r"""import 'package:http/http.dart' as http;
+
+void main() async {
+  var uri = Uri.parse('https://reqbin.com/echo/options');
+
+  final request = http.Request(
+    'OPTIONS',
+    uri,
+  );
+  final client = http.Client();
+  final streamedResponse = await client.send(request);
+  final response = await http.Response.fromStream(streamedResponse);
+  client.close();
+
+  int statusCode = response.statusCode;
+  if (statusCode >= 200 && statusCode < 300) {
+    print('Status Code: $statusCode');
+    print('Response Body: ${response.body}');
+  } else {
+    print('Error Status Code: $statusCode');
+    print('Error Response Body: ${response.body}');
+  }
+}
+""";
+      expect(
+        codeGen.getCode(
+          CodegenLanguage.dartHttp,
+          requestModelOptions1,
+          SupportedUriSchemes.https,
+        ),
+        expectedCode,
+      );
+    });
+
+    test('OPTIONS with custom headers', () {
+      final requestModel = requestModelGet5.copyWith(
+        httpRequestModel: requestModelGet5.httpRequestModel!.copyWith(
+          method: HTTPVerb.options,
+          url: 'https://api.github.com/repos/foss42/apidash',
+        ),
+      );
+      final code = codeGen.getCode(
+        CodegenLanguage.dartHttp,
+        requestModel,
+        SupportedUriSchemes.https,
+      )!;
+
+      expect(
+        code,
+        contains(
+          "var uri = Uri.parse('https://api.github.com/repos/foss42/apidash');",
+        ),
+      );
+      expect(
+        code,
+        contains(
+          "final request = http.Request(\n    'OPTIONS',\n    uri,\n  );",
+        ),
+      );
+      expect(code, contains('request.headers.addAll(headers);'));
+    });
+
+    test('OPTIONS with a body', () {
+      final requestModel = requestModelOptions1.copyWith(
+        httpRequestModel: requestModelOptions1.httpRequestModel!.copyWith(
+          body: 'options request body',
+        ),
+      );
+      final code = codeGen.getCode(
+        CodegenLanguage.dartHttp,
+        requestModel,
+        SupportedUriSchemes.https,
+      )!;
+
+      expect(
+        code,
+        contains("var uri = Uri.parse('https://reqbin.com/echo/options');"),
+      );
+      expect(
+        code,
+        contains(
+          "final request = http.Request(\n    'OPTIONS',\n    uri,\n  );",
+        ),
+      );
+      expect(code, contains('request.body = body;'));
+    });
+  });
+
   group('HEAD Request', () {
     test('HEAD 1', () {
       const expectedCode = r"""import 'package:http/http.dart' as http;
