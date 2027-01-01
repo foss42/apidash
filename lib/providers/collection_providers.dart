@@ -1428,6 +1428,7 @@ class CollectionStateNotifier
         level: TerminalLevel.error,
       );
       ref.read(showTerminalBadgeProvider.notifier).state = true;
+      return;
     }
 
     final logId = terminal.startNetwork(
