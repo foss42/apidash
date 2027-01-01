@@ -67,7 +67,9 @@ class InsomniaIO {
         // format as an encoded text body plus the Content-Type header
         // instead of converting the fields to multipart form data.
         bodyContentType = ContentType.text;
-        final bodyParams = resource.body?.params ?? <Formdatum>[];
+        final bodyParams = (resource.body?.params ?? <Formdatum>[])
+            .where((param) => !(param.disabled ?? false))
+            .toList();
         body = bodyParams.isNotEmpty
             ? bodyParams
                   .map(
@@ -94,7 +96,8 @@ class InsomniaIO {
         }
       } else if (bodyContentType == ContentType.formdata) {
         formData = [];
-        for (var fd in resource.body?.params ?? <Formdatum>[]) {
+        for (var fd in (resource.body?.params ?? <Formdatum>[])
+            .where((param) => !(param.disabled ?? false))) {
           var name = fd.name ?? "";
           FormDataType formDataType;
           try {

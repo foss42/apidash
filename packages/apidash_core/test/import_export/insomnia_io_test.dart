@@ -108,6 +108,36 @@ void main() {
       expect(request.body, isNull);
     });
 
+    test('does not send disabled urlencoded params', () {
+      final request = importRequest({
+        'body': {
+          'mimeType': 'application/x-www-form-urlencoded',
+          'params': [
+            {'name': 'grant_type', 'value': 'client_credentials'},
+            {'name': 'debug', 'value': '1', 'disabled': true},
+          ],
+        },
+      });
+
+      expect(request.body, 'grant_type=client_credentials');
+    });
+
+    test('does not import disabled multipart params', () {
+      final request = importRequest({
+        'body': {
+          'mimeType': 'multipart/form-data',
+          'params': [
+            {'name': 'text', 'value': 'API', 'type': 'text'},
+            {'name': 'debug', 'value': '1', 'type': 'text', 'disabled': true},
+          ],
+        },
+      });
+
+      expect(request.formData, const [
+        FormDataModel(name: 'text', value: 'API', type: FormDataType.text),
+      ]);
+    });
+
     test('still imports JSON bodies as raw text', () {
       final request = importRequest({
         'body': {'mimeType': 'application/json', 'text': '{"text": "API"}'},
