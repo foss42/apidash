@@ -143,7 +143,7 @@ example dependencies remain package-specific.
 | `HistoryMetaModel` | `lib/models/history_meta_model.dart` | Metadata for history entries (timestamp, status) |
 | `SettingsModel` | `lib/models/settings_model.dart` | App preferences (theme, window, defaults) |
 
-The core HTTP request/response models (`HttpRequestModel`, `HttpResponseModel`) are defined in the `apidash_core` package.
+The HTTP request/response models (`HttpRequestModel`, `HttpResponseModel`) and request execution live in `packages/better_networking`. Header rows are combined case-insensitively in row order via `headerRowsToMap` (`; ` for `Cookie`, `, ` otherwise), and duplicate enabled single-value headers are rejected via `validateRequestHeaders` before authentication/sending and in `getValidationResult` (`lib/utils/validation_utils.dart`). `handleAuth` replaces existing matching header rows so Auth tab settings take precedence.
 
 ## Persistent Storage (Hive)
 

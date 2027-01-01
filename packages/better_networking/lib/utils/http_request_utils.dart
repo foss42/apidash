@@ -23,6 +23,56 @@ Map<String, String>? rowsToMap(
   return finalMap;
 }
 
+/// Converts request header rows to a single-value map for HTTP clients.
+/// Header names are matched case-insensitively (preserving first-seen casing)
+/// and repeated values keep their row order (`; ` for Cookie, `, ` otherwise).
+Map<String, String> headerRowsToMap(List<NameValueModel>? rows) {
+  final headers = <String, String>{};
+  final names = <String, String>{};
+  for (final row in rows ?? const <NameValueModel>[]) {
+    final name = row.name.trim();
+    if (name.isEmpty) continue;
+    final lowerName = name.toLowerCase();
+    final originalName = names.putIfAbsent(lowerName, () => name);
+    final value = row.value?.toString() ?? '';
+    if (headers.containsKey(originalName)) {
+      final separator = lowerName == 'cookie' ? '; ' : ', ';
+      headers[originalName] = '${headers[originalName]}$separator$value';
+    } else {
+      headers[originalName] = value;
+    }
+  }
+  return headers;
+}
+
+/// Rejects repeated request headers that must only carry a single value.
+void validateRequestHeaders(List<NameValueModel>? rows) {
+  const singleValueHeaders = {
+    'authorization',
+    'proxy-authorization',
+    'content-type',
+    'content-length',
+    'host',
+    'referer',
+    'origin',
+    'user-agent',
+    'if-modified-since',
+    'if-unmodified-since',
+    'if-range',
+    'range',
+    'max-forwards',
+  };
+  final seen = <String>{};
+  for (final row in rows ?? const <NameValueModel>[]) {
+    final trimmedName = row.name.trim();
+    if (trimmedName.isEmpty) continue;
+    final lowerName = trimmedName.toLowerCase();
+    if (singleValueHeaders.contains(lowerName) && !seen.add(lowerName)) {
+      throw FormatException('Duplicate request header: $trimmedName');
+    }
+  }
+}
+
 List<NameValueModel>? mapToRows(Map<String, String>? kvMap) {
   if (kvMap == null) {
     return null;

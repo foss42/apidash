@@ -21,12 +21,28 @@ Future<HttpRequestModel> handleAuth(
     httpRequestModel.headers ?? [],
   );
   List<NameValueModel> updatedParams = List.from(httpRequestModel.params ?? []);
-  List<bool> updatedHeaderEnabledList = List.from(
-    httpRequestModel.isHeaderEnabledList ?? [],
-  );
+  List<bool> updatedHeaderEnabledList =
+      httpRequestModel.isHeaderEnabledList != null &&
+          httpRequestModel.isHeaderEnabledList!.length == updatedHeaders.length
+      ? List.from(httpRequestModel.isHeaderEnabledList!)
+      : List.filled(updatedHeaders.length, true, growable: true);
   List<bool> updatedParamEnabledList = List.from(
     httpRequestModel.isParamEnabledList ?? [],
   );
+
+  // Replace existing matching rows so Auth tab values take precedence without
+  // tripping duplicate single-value header validation.
+  void setHeader(String name, String value) {
+    final targetName = name.trim().toLowerCase();
+    for (var i = updatedHeaders.length - 1; i >= 0; i--) {
+      if (updatedHeaders[i].name.trim().toLowerCase() == targetName) {
+        updatedHeaders.removeAt(i);
+        updatedHeaderEnabledList.removeAt(i);
+      }
+    }
+    updatedHeaders.add(NameValueModel(name: name, value: value));
+    updatedHeaderEnabledList.add(true);
+  }
 
   switch (authData.type) {
     case APIAuthType.basic:
@@ -35,23 +51,14 @@ Future<HttpRequestModel> handleAuth(
         final encoded = base64Encode(
           utf8.encode('${basicAuth.username}:${basicAuth.password}'),
         );
-        updatedHeaders.add(
-          NameValueModel(name: 'Authorization', value: 'Basic $encoded'),
-        );
-        updatedHeaderEnabledList.add(true);
+        setHeader('Authorization', 'Basic $encoded');
       }
       break;
 
     case APIAuthType.bearer:
       if (authData.bearer != null) {
         final bearerAuth = authData.bearer!;
-        updatedHeaders.add(
-          NameValueModel(
-            name: 'Authorization',
-            value: 'Bearer ${bearerAuth.token}',
-          ),
-        );
-        updatedHeaderEnabledList.add(true);
+        setHeader('Authorization', 'Bearer ${bearerAuth.token}');
       }
       break;
 
@@ -64,10 +71,7 @@ Future<HttpRequestModel> handleAuth(
           final headerValue = jwtAuth.headerPrefix.isNotEmpty
               ? '${jwtAuth.headerPrefix} $jwtToken'
               : jwtToken;
-          updatedHeaders.add(
-            NameValueModel(name: 'Authorization', value: headerValue),
-          );
-          updatedHeaderEnabledList.add(true);
+          setHeader('Authorization', headerValue);
         } else if (jwtAuth.addTokenTo == 'query') {
           final paramKey = jwtAuth.queryParamKey.isNotEmpty
               ? jwtAuth.queryParamKey
@@ -82,10 +86,7 @@ Future<HttpRequestModel> handleAuth(
       if (authData.apikey != null) {
         final apiKeyAuth = authData.apikey!;
         if (apiKeyAuth.location == 'header') {
-          updatedHeaders.add(
-            NameValueModel(name: apiKeyAuth.name, value: apiKeyAuth.key),
-          );
-          updatedHeaderEnabledList.add(true);
+          setHeader(apiKeyAuth.name, apiKeyAuth.key);
         } else if (apiKeyAuth.location == 'query') {
           updatedParams.add(
             NameValueModel(name: apiKeyAuth.name, value: apiKeyAuth.key),
@@ -106,10 +107,7 @@ Future<HttpRequestModel> handleAuth(
           final digestAuth = DigestAuth.fromModel(digestAuthModel);
           final authString = digestAuth.getAuthString(httpRequestModel);
 
-          updatedHeaders.add(
-            NameValueModel(name: 'Authorization', value: authString),
-          );
-          updatedHeaderEnabledList.add(true);
+          setHeader('Authorization', authString);
         } else {
           final httpResult = await sendHttpRequestV1(
             "digest-${Random.secure()}",
@@ -145,10 +143,7 @@ Future<HttpRequestModel> handleAuth(
 
             final digestAuth = DigestAuth.fromModel(updatedDigestModel);
             final authString = digestAuth.getAuthString(httpRequestModel);
-            updatedHeaders.add(
-              NameValueModel(name: 'Authorization', value: authString),
-            );
-            updatedHeaderEnabledList.add(true);
+            setHeader('Authorization', authString);
           } else {
             throw Exception(
               "Initial Digest request failed due to unexpected status code: ${httpResponse.body}. Status Code: ${httpResponse.statusCode}",
@@ -167,10 +162,7 @@ Future<HttpRequestModel> handleAuth(
             httpRequestModel,
           );
 
-          updatedHeaders.add(
-            NameValueModel(name: 'Authorization', value: client),
-          );
-          updatedHeaderEnabledList.add(true);
+          setHeader('Authorization', client);
         } catch (e) {
           throw Exception('OAuth 1.0 authentication failed: $e');
         }
@@ -222,13 +214,10 @@ Future<HttpRequestModel> handleAuth(
           }
 
           // Add the access token to the request headers
-          updatedHeaders.add(
-            NameValueModel(
-              name: 'Authorization',
-              value: 'Bearer ${res.$1.credentials.accessToken}',
-            ),
+          setHeader(
+            'Authorization',
+            'Bearer ${res.$1.credentials.accessToken}',
           );
-          updatedHeaderEnabledList.add(true);
 
           break;
         case OAuth2GrantType.clientCredentials:
@@ -237,13 +226,10 @@ Future<HttpRequestModel> handleAuth(
             credentialsFile: credentialsFile,
           );
           // Add the access token to the request headers
-          updatedHeaders.add(
-            NameValueModel(
-              name: 'Authorization',
-              value: 'Bearer ${client.credentials.accessToken}',
-            ),
+          setHeader(
+            'Authorization',
+            'Bearer ${client.credentials.accessToken}',
           );
-          updatedHeaderEnabledList.add(true);
           break;
         case OAuth2GrantType.resourceOwnerPassword:
           final client = await oAuth2ResourceOwnerPasswordGrantHandler(
@@ -251,13 +237,10 @@ Future<HttpRequestModel> handleAuth(
             credentialsFile: credentialsFile,
           );
           // Add the access token to the request headers
-          updatedHeaders.add(
-            NameValueModel(
-              name: 'Authorization',
-              value: 'Bearer ${client.credentials.accessToken}',
-            ),
+          setHeader(
+            'Authorization',
+            'Bearer ${client.credentials.accessToken}',
           );
-          updatedHeaderEnabledList.add(true);
           break;
       }
   }

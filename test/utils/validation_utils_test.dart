@@ -51,5 +51,69 @@ void main() {
       final result = getValidationResult(req);
       expect(result, isNull);
     });
+
+    test('returns error for duplicate enabled single-value headers', () {
+      const req = HttpRequestModel(
+        url: 'https://api.test.com',
+        method: HTTPVerb.get,
+        headers: [
+          NameValueModel(name: 'Content-Type', value: 'text/plain'),
+          NameValueModel(name: 'content-type', value: 'application/json'),
+        ],
+        isHeaderEnabledList: [true, true],
+      );
+      final result = getValidationResult(req);
+      expect(result, 'Duplicate request header: content-type');
+    });
+
+    test('returns null when duplicate single-value header is disabled', () {
+      const req = HttpRequestModel(
+        url: 'https://api.test.com',
+        method: HTTPVerb.get,
+        headers: [
+          NameValueModel(name: 'Content-Type', value: 'text/plain'),
+          NameValueModel(name: 'content-type', value: 'application/json'),
+        ],
+        isHeaderEnabledList: [false, true],
+      );
+      final result = getValidationResult(req);
+      expect(result, isNull);
+    });
+
+    test('returns null for duplicate combinable headers', () {
+      const req = HttpRequestModel(
+        url: 'https://api.test.com',
+        method: HTTPVerb.get,
+        headers: [
+          NameValueModel(name: 'X-Test', value: 'first'),
+          NameValueModel(name: 'x-test', value: 'second'),
+          NameValueModel(name: 'Cookie', value: 'a=1'),
+          NameValueModel(name: 'cookie', value: 'b=2'),
+        ],
+        isHeaderEnabledList: [true, true, true, true],
+      );
+      final result = getValidationResult(req);
+      expect(result, isNull);
+    });
+
+    test(
+      'returns null when one manual Authorization row accompanies bearer auth',
+      () {
+        const req = HttpRequestModel(
+          url: 'https://api.test.com',
+          method: HTTPVerb.get,
+          headers: [
+            NameValueModel(name: 'Authorization', value: 'Bearer manual'),
+          ],
+          isHeaderEnabledList: [true],
+          authModel: AuthModel(
+            type: APIAuthType.bearer,
+            bearer: AuthBearerModel(token: 'tab-token'),
+          ),
+        );
+        final result = getValidationResult(req);
+        expect(result, isNull);
+      },
+    );
   });
 }
