@@ -59,6 +59,7 @@ void validateRequestHeaders(List<NameValueModel>? rows) {
     'if-modified-since',
     'if-unmodified-since',
     'if-range',
+    'range',
     'max-forwards',
   };
   final seen = <String>{};

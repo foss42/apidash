@@ -154,6 +154,7 @@ void main() {
       ('If-Modified-Since', 'if-modified-since'),
       ('If-Unmodified-Since', 'if-unmodified-since'),
       ('If-Range', 'if-range'),
+      ('Range', 'range'),
       ('Max-Forwards', 'max-forwards'),
     ]) {
       test('rejects duplicate ${pair.$1} ignoring case', () {
