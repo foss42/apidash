@@ -219,6 +219,8 @@ url = '{{url}}'
 
 ## Import System
 
+HAR collection export in `lib/utils/har_utils.dart` reads URL rows from `parseRequestUri` before `mergeRequestParams` groups keys for the request URL. It stores editor rows in order and marks disabled rows with `disabled: true` for `HarParserIO`.
+
 The import module at `lib/importer/` supports Postman, cURL, Insomnia, and HAR formats. Parsing is delegated to dedicated packages under `packages/`:
 
 ```

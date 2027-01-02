@@ -90,16 +90,20 @@ Map<String, dynamic> requestModelToHARJsonRequest(
     return json;
   }
 
-  var rec = getValidRequestUri(
+  final (source, _) = parseRequestUri(
     requestModel.url,
-    useEnabled ? requestModel.enabledParams : requestModel.params,
     defaultUriScheme: defaultUriScheme,
   );
 
-  Uri? uri = rec.$1;
-  var u = "";
-  if (uri != null) {
-    u = uri.toString();
+  if (source != null) {
+    final uri = mergeRequestParams(
+      source,
+      // Keep disabled collection rows in queryString only.
+      (exportMode || useEnabled)
+          ? requestModel.enabledParams
+          : requestModel.params,
+    );
+    var u = uri.toString();
     if (u[u.length - 1] == "?") {
       u = u.substring(0, u.length - 1);
     }
@@ -110,17 +114,34 @@ Map<String, dynamic> requestModelToHARJsonRequest(
     json["queryString"] = [];
     json["headers"] = [];
 
-     Map<String, List<String>> params = uri.queryParametersAll;
-    if (params.isNotEmpty) {
-      for (final k in params.keys) {
-        for (final val in params[k]!) {
-          var m = {"name": k, "value": val};
-          if (exportMode) {
-            m["comment"] = "";
-          }
-          json["queryString"].add(m);
-        }
+    final preserveRows = exportMode && !useEnabled;
+    if (preserveRows) {
+      // Split before decoding so encoded delimiters and interleaved keys survive.
+      for (final pair in source.query.split('&')) {
+        if (pair.isEmpty) continue;
+        // Uri.splitQueryString drops pairs with an empty name, such as '=a'.
+        final separator = pair.indexOf('=');
+        final name = separator < 0 ? pair : pair.substring(0, separator);
+        final value = separator < 0 ? '' : pair.substring(separator + 1);
+        json["queryString"].add({
+          "name": Uri.decodeQueryComponent(name),
+          "value": Uri.decodeQueryComponent(value),
+          "comment": "",
+        });
       }
+      json["queryString"].addAll(
+        _collectionRows(requestModel.params, requestModel.isParamEnabledList),
+      );
+    } else {
+      uri.queryParametersAll.forEach((name, values) {
+        for (final value in values) {
+          json["queryString"].add({
+            "name": name,
+            "value": value,
+            if (exportMode) "comment": "",
+          });
+        }
+      });
     }
 
     if (requestModel.hasJsonData || requestModel.hasTextData) {
@@ -157,30 +178,28 @@ Map<String, dynamic> requestModelToHARJsonRequest(
       }
     }
 
-    var headersList =
-        useEnabled ? requestModel.enabledHeaders : requestModel.headers;
-    if (headersList != null || hasBody) {
-      var headers =
-          useEnabled ? requestModel.enabledHeadersMap : requestModel.headersMap;
-      if (headers.isNotEmpty || hasBody) {
-        if (hasBody && !requestModel.hasContentTypeHeader) {
-          var m = {
-            "name": kHeaderContentType,
-            "value": json["postData"]["mimeType"]
-          };
-          if (exportMode) {
-            m["comment"] = "";
-          }
-          json["headers"].add(m);
-        }
-        for (final k in headers.keys) {
-          var m = {"name": k, "value": headers[k]};
-          if (exportMode) {
-            m["comment"] = "";
-          }
-          json["headers"].add(m);
-        }
-      }
+    if (hasBody && !requestModel.hasContentTypeHeader) {
+      json["headers"].add({
+        "name": kHeaderContentType,
+        "value": json["postData"]["mimeType"],
+        if (exportMode) "comment": "",
+      });
+    }
+    if (preserveRows) {
+      json["headers"].addAll(
+        _collectionRows(requestModel.headers, requestModel.isHeaderEnabledList),
+      );
+    } else {
+      final headers = useEnabled
+          ? requestModel.enabledHeadersMap
+          : requestModel.headersMap;
+      headers.forEach((name, value) {
+        json["headers"].add({
+          "name": name,
+          "value": value,
+          if (exportMode) "comment": "",
+        });
+      });
     }
     if (exportMode) {
       json["comment"] = "";
@@ -191,4 +210,22 @@ Map<String, dynamic> requestModelToHARJsonRequest(
     }
   }
   return json;
+}
+
+Iterable<Map<String, dynamic>> _collectionRows(
+  List<NameValueModel>? rows,
+  List<bool>? enabled,
+) sync* {
+  if (rows == null) return;
+  for (var i = 0; i < rows.length; i++) {
+    final row = rows[i];
+    if (row.name.trim().isEmpty) continue;
+    yield {
+      "name": row.name,
+      "value": row.value.toString(),
+      "comment": "",
+      if (enabled != null && enabled.length == rows.length && !enabled[i])
+        "disabled": true,
+    };
+  }
 }

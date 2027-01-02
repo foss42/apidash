@@ -45,6 +45,16 @@ String getWebSocketUrl(
   List<NameValueModel>? requestParams, {
   SupportedUriSchemes defaultUriScheme = kDefaultUriScheme,
 }) {
+  final (uri, error) = parseRequestUri(url, defaultUriScheme: defaultUriScheme);
+  if (uri == null) return (null, error);
+  return (mergeRequestParams(uri, requestParams), null);
+}
+
+/// Normalizes the URL before grouping query keys or adding editor rows.
+(Uri?, String?) parseRequestUri(
+  String? url, {
+  SupportedUriSchemes defaultUriScheme = kDefaultUriScheme,
+}) {
   url = url?.trim();
   if (url == null || url == "") {
     return (null, "URL is missing!");
@@ -73,15 +83,15 @@ String getWebSocketUrl(
     uri = uri.removeFragment();
   }
 
-  Map<String, List<String>> queryParams = uri.queryParametersAll;
-
-  Map<String, List<String>>? requestQueryParams = rowsToRequestMap(requestParams);
- if (requestQueryParams != null) {
-  queryParams = mergeMaps(queryParams, requestQueryParams, value: (v1, v2) => v1 + v2);
-}
-  
-  if (queryParams.isNotEmpty) {
-    uri = uri.replace(queryParameters: queryParams);
-  }
   return (uri, null);
+}
+
+/// Appends editor values after URL values for each query key.
+Uri mergeRequestParams(Uri uri, List<NameValueModel>? requestParams) {
+  var queryParams = uri.queryParametersAll;
+  final editorParams = rowsToRequestMap(requestParams);
+  if (editorParams != null) {
+    queryParams = mergeMaps(queryParams, editorParams, value: (a, b) => a + b);
+  }
+  return queryParams.isEmpty ? uri : uri.replace(queryParameters: queryParams);
 }
