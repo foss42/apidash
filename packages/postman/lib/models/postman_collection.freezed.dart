@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'postman_collection.dart';
@@ -9,6 +9,7 @@ part of 'postman_collection.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $PostmanCollectionCopyWith<PostmanCollection> get copyWith => _$PostmanCollectio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostmanCollection&&(identical(other.info, info) || other.info == info)&&const DeepCollectionEquality().equals(other.item, item));
+  final _this = this as PostmanCollection;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostmanCollection&&(identical(other.info, _this.info) || other.info == _this.info)&&const DeepCollectionEquality().equals(other.item, _this.item));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,info,const DeepCollectionEquality().hash(item));
+int get hashCode {
+  final _this = this as PostmanCollection;
+  return Object.hash(runtimeType,_this.info,const DeepCollectionEquality().hash(_this.item));
+}
 
 @override
 String toString() {
-  return 'PostmanCollection(info: $info, item: $item)';
+  final _this = this as PostmanCollection;
+  return 'PostmanCollection(info: ${_this.info}, item: ${_this.item})';
 }
 
 
@@ -66,7 +72,7 @@ class _$PostmanCollectionCopyWithImpl<$Res>
 /// Create a copy of PostmanCollection
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? info = freezed,Object? item = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PostmanCollection(
 info: freezed == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
 as Info?,item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
 as List<Item>?,
@@ -222,7 +228,7 @@ return $default(_that.info,_that.item);case _:
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _PostmanCollection implements PostmanCollection {
-  const _PostmanCollection({this.info, final  List<Item>? item}): _item = item;
+  const _PostmanCollection({this.info,  List<Item>? item}): _item = item;
   factory _PostmanCollection.fromJson(Map<String, dynamic> json) => _$PostmanCollectionFromJson(json);
 
 @override final  Info? info;
@@ -249,16 +255,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostmanCollection&&(identical(other.info, info) || other.info == info)&&const DeepCollectionEquality().equals(other._item, _item));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostmanCollection&&(identical(other.info, info) || other.info == info)&&const DeepCollectionEquality().equals(other.item, _item));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,info,const DeepCollectionEquality().hash(_item));
+int get hashCode {
+    return Object.hash(runtimeType,info,const DeepCollectionEquality().hash(_item));
+}
 
 @override
 String toString() {
-  return 'PostmanCollection(info: $info, item: $item)';
+    return 'PostmanCollection(info: $info, item: $item)';
 }
 
 
@@ -326,16 +334,21 @@ $InfoCopyWith<Info> get copyWith => _$InfoCopyWithImpl<Info>(this as Info, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Info&&(identical(other.postmanId, postmanId) || other.postmanId == postmanId)&&(identical(other.name, name) || other.name == name)&&(identical(other.schema, schema) || other.schema == schema)&&(identical(other.exporterId, exporterId) || other.exporterId == exporterId));
+  final _this = this as Info;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Info&&(identical(other.postmanId, _this.postmanId) || other.postmanId == _this.postmanId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.schema, _this.schema) || other.schema == _this.schema)&&(identical(other.exporterId, _this.exporterId) || other.exporterId == _this.exporterId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,postmanId,name,schema,exporterId);
+int get hashCode {
+  final _this = this as Info;
+  return Object.hash(runtimeType,_this.postmanId,_this.name,_this.schema,_this.exporterId);
+}
 
 @override
 String toString() {
-  return 'Info(postmanId: $postmanId, name: $name, schema: $schema, exporterId: $exporterId)';
+  final _this = this as Info;
+  return 'Info(postmanId: ${_this.postmanId}, name: ${_this.name}, schema: ${_this.schema}, exporterId: ${_this.exporterId})';
 }
 
 
@@ -364,7 +377,7 @@ class _$InfoCopyWithImpl<$Res>
 /// Create a copy of Info
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? postmanId = freezed,Object? name = freezed,Object? schema = freezed,Object? exporterId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Info(
 postmanId: freezed == postmanId ? _self.postmanId : postmanId // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,schema: freezed == schema ? _self.schema : schema // ignore: cast_nullable_to_non_nullable
@@ -531,16 +544,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Info&&(identical(other.postmanId, postmanId) || other.postmanId == postmanId)&&(identical(other.name, name) || other.name == name)&&(identical(other.schema, schema) || other.schema == schema)&&(identical(other.exporterId, exporterId) || other.exporterId == exporterId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Info&&(identical(other.postmanId, postmanId) || other.postmanId == postmanId)&&(identical(other.name, name) || other.name == name)&&(identical(other.schema, schema) || other.schema == schema)&&(identical(other.exporterId, exporterId) || other.exporterId == exporterId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,postmanId,name,schema,exporterId);
+int get hashCode {
+    return Object.hash(runtimeType,postmanId,name,schema,exporterId);
+}
 
 @override
 String toString() {
-  return 'Info(postmanId: $postmanId, name: $name, schema: $schema, exporterId: $exporterId)';
+    return 'Info(postmanId: $postmanId, name: $name, schema: $schema, exporterId: $exporterId)';
 }
 
 
@@ -598,16 +613,21 @@ $ItemCopyWith<Item> get copyWith => _$ItemCopyWithImpl<Item>(this as Item, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Item&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.item, item)&&(identical(other.request, request) || other.request == request)&&const DeepCollectionEquality().equals(other.response, response));
+  final _this = this as Item;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Item&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.item, _this.item)&&(identical(other.request, _this.request) || other.request == _this.request)&&const DeepCollectionEquality().equals(other.response, _this.response));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,const DeepCollectionEquality().hash(item),request,const DeepCollectionEquality().hash(response));
+int get hashCode {
+  final _this = this as Item;
+  return Object.hash(runtimeType,_this.name,const DeepCollectionEquality().hash(_this.item),_this.request,const DeepCollectionEquality().hash(_this.response));
+}
 
 @override
 String toString() {
-  return 'Item(name: $name, item: $item, request: $request, response: $response)';
+  final _this = this as Item;
+  return 'Item(name: ${_this.name}, item: ${_this.item}, request: ${_this.request}, response: ${_this.response})';
 }
 
 
@@ -636,7 +656,7 @@ class _$ItemCopyWithImpl<$Res>
 /// Create a copy of Item
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? name = freezed,Object? item = freezed,Object? request = freezed,Object? response = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Item(
 name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
 as List<Item>?,request: freezed == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
@@ -794,7 +814,7 @@ return $default(_that.name,_that.item,_that.request,_that.response);case _:
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _Item implements Item {
-  const _Item({this.name, final  List<Item>? item, this.request, final  List<dynamic>? response}): _item = item,_response = response;
+  const _Item({this.name,  List<Item>? item, this.request,  List<dynamic>? response}): _item = item,_response = response;
   factory _Item.fromJson(Map<String, dynamic> json) => _$ItemFromJson(json);
 
 @override final  String? name;
@@ -831,16 +851,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Item&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other._item, _item)&&(identical(other.request, request) || other.request == request)&&const DeepCollectionEquality().equals(other._response, _response));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Item&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.item, _item)&&(identical(other.request, request) || other.request == request)&&const DeepCollectionEquality().equals(other.response, _response));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,const DeepCollectionEquality().hash(_item),request,const DeepCollectionEquality().hash(_response));
+int get hashCode {
+    return Object.hash(runtimeType,name,const DeepCollectionEquality().hash(_item),request,const DeepCollectionEquality().hash(_response));
+}
 
 @override
 String toString() {
-  return 'Item(name: $name, item: $item, request: $request, response: $response)';
+    return 'Item(name: $name, item: $item, request: $request, response: $response)';
 }
 
 
@@ -910,16 +932,21 @@ $RequestCopyWith<Request> get copyWith => _$RequestCopyWithImpl<Request>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Request&&(identical(other.method, method) || other.method == method)&&const DeepCollectionEquality().equals(other.header, header)&&(identical(other.body, body) || other.body == body)&&(identical(other.url, url) || other.url == url));
+  final _this = this as Request;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Request&&(identical(other.method, _this.method) || other.method == _this.method)&&const DeepCollectionEquality().equals(other.header, _this.header)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.url, _this.url) || other.url == _this.url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,method,const DeepCollectionEquality().hash(header),body,url);
+int get hashCode {
+  final _this = this as Request;
+  return Object.hash(runtimeType,_this.method,const DeepCollectionEquality().hash(_this.header),_this.body,_this.url);
+}
 
 @override
 String toString() {
-  return 'Request(method: $method, header: $header, body: $body, url: $url)';
+  final _this = this as Request;
+  return 'Request(method: ${_this.method}, header: ${_this.header}, body: ${_this.body}, url: ${_this.url})';
 }
 
 
@@ -948,7 +975,7 @@ class _$RequestCopyWithImpl<$Res>
 /// Create a copy of Request
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? method = freezed,Object? header = freezed,Object? body = freezed,Object? url = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Request(
 method: freezed == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
 as String?,header: freezed == header ? _self.header : header // ignore: cast_nullable_to_non_nullable
 as List<Header>?,body: freezed == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
@@ -1118,7 +1145,7 @@ return $default(_that.method,_that.header,_that.body,_that.url);case _:
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _Request implements Request {
-  const _Request({this.method, final  List<Header>? header, this.body, this.url}): _header = header;
+  const _Request({this.method,  List<Header>? header, this.body, this.url}): _header = header;
   factory _Request.fromJson(Map<String, dynamic> json) => _$RequestFromJson(json);
 
 @override final  String? method;
@@ -1147,16 +1174,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Request&&(identical(other.method, method) || other.method == method)&&const DeepCollectionEquality().equals(other._header, _header)&&(identical(other.body, body) || other.body == body)&&(identical(other.url, url) || other.url == url));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Request&&(identical(other.method, method) || other.method == method)&&const DeepCollectionEquality().equals(other.header, _header)&&(identical(other.body, body) || other.body == body)&&(identical(other.url, url) || other.url == url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,method,const DeepCollectionEquality().hash(_header),body,url);
+int get hashCode {
+    return Object.hash(runtimeType,method,const DeepCollectionEquality().hash(_header),body,url);
+}
 
 @override
 String toString() {
-  return 'Request(method: $method, header: $header, body: $body, url: $url)';
+    return 'Request(method: $method, header: $header, body: $body, url: $url)';
 }
 
 
@@ -1238,16 +1267,21 @@ $HeaderCopyWith<Header> get copyWith => _$HeaderCopyWithImpl<Header>(this as Hea
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Header&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.disabled, disabled) || other.disabled == disabled));
+  final _this = this as Header;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Header&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.disabled, _this.disabled) || other.disabled == _this.disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,type,disabled);
+int get hashCode {
+  final _this = this as Header;
+  return Object.hash(runtimeType,_this.key,_this.value,_this.type,_this.disabled);
+}
 
 @override
 String toString() {
-  return 'Header(key: $key, value: $value, type: $type, disabled: $disabled)';
+  final _this = this as Header;
+  return 'Header(key: ${_this.key}, value: ${_this.value}, type: ${_this.type}, disabled: ${_this.disabled})';
 }
 
 
@@ -1276,7 +1310,7 @@ class _$HeaderCopyWithImpl<$Res>
 /// Create a copy of Header
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = freezed,Object? value = freezed,Object? type = freezed,Object? disabled = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Header(
 key: freezed == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -1443,16 +1477,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Header&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.disabled, disabled) || other.disabled == disabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Header&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.disabled, disabled) || other.disabled == disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,type,disabled);
+int get hashCode {
+    return Object.hash(runtimeType,key,value,type,disabled);
+}
 
 @override
 String toString() {
-  return 'Header(key: $key, value: $value, type: $type, disabled: $disabled)';
+    return 'Header(key: $key, value: $value, type: $type, disabled: $disabled)';
 }
 
 
@@ -1510,16 +1546,21 @@ $UrlCopyWith<Url> get copyWith => _$UrlCopyWithImpl<Url>(this as Url, _$identity
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Url&&(identical(other.raw, raw) || other.raw == raw)&&(identical(other.protocol, protocol) || other.protocol == protocol)&&const DeepCollectionEquality().equals(other.host, host)&&const DeepCollectionEquality().equals(other.path, path)&&const DeepCollectionEquality().equals(other.query, query));
+  final _this = this as Url;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Url&&(identical(other.raw, _this.raw) || other.raw == _this.raw)&&(identical(other.protocol, _this.protocol) || other.protocol == _this.protocol)&&const DeepCollectionEquality().equals(other.host, _this.host)&&const DeepCollectionEquality().equals(other.path, _this.path)&&const DeepCollectionEquality().equals(other.query, _this.query));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,raw,protocol,const DeepCollectionEquality().hash(host),const DeepCollectionEquality().hash(path),const DeepCollectionEquality().hash(query));
+int get hashCode {
+  final _this = this as Url;
+  return Object.hash(runtimeType,_this.raw,_this.protocol,const DeepCollectionEquality().hash(_this.host),const DeepCollectionEquality().hash(_this.path),const DeepCollectionEquality().hash(_this.query));
+}
 
 @override
 String toString() {
-  return 'Url(raw: $raw, protocol: $protocol, host: $host, path: $path, query: $query)';
+  final _this = this as Url;
+  return 'Url(raw: ${_this.raw}, protocol: ${_this.protocol}, host: ${_this.host}, path: ${_this.path}, query: ${_this.query})';
 }
 
 
@@ -1548,7 +1589,7 @@ class _$UrlCopyWithImpl<$Res>
 /// Create a copy of Url
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? raw = freezed,Object? protocol = freezed,Object? host = freezed,Object? path = freezed,Object? query = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Url(
 raw: freezed == raw ? _self.raw : raw // ignore: cast_nullable_to_non_nullable
 as String?,protocol: freezed == protocol ? _self.protocol : protocol // ignore: cast_nullable_to_non_nullable
 as String?,host: freezed == host ? _self.host : host // ignore: cast_nullable_to_non_nullable
@@ -1695,7 +1736,7 @@ return $default(_that.raw,_that.protocol,_that.host,_that.path,_that.query);case
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _Url implements Url {
-  const _Url({this.raw, this.protocol, final  List<String>? host, final  List<String>? path, final  List<Query>? query}): _host = host,_path = path,_query = query;
+  const _Url({this.raw, this.protocol,  List<String>? host,  List<String>? path,  List<Query>? query}): _host = host,_path = path,_query = query;
   factory _Url.fromJson(Map<String, dynamic> json) => _$UrlFromJson(json);
 
 @override final  String? raw;
@@ -1741,16 +1782,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Url&&(identical(other.raw, raw) || other.raw == raw)&&(identical(other.protocol, protocol) || other.protocol == protocol)&&const DeepCollectionEquality().equals(other._host, _host)&&const DeepCollectionEquality().equals(other._path, _path)&&const DeepCollectionEquality().equals(other._query, _query));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Url&&(identical(other.raw, raw) || other.raw == raw)&&(identical(other.protocol, protocol) || other.protocol == protocol)&&const DeepCollectionEquality().equals(other.host, _host)&&const DeepCollectionEquality().equals(other.path, _path)&&const DeepCollectionEquality().equals(other.query, _query));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,raw,protocol,const DeepCollectionEquality().hash(_host),const DeepCollectionEquality().hash(_path),const DeepCollectionEquality().hash(_query));
+int get hashCode {
+    return Object.hash(runtimeType,raw,protocol,const DeepCollectionEquality().hash(_host),const DeepCollectionEquality().hash(_path),const DeepCollectionEquality().hash(_query));
+}
 
 @override
 String toString() {
-  return 'Url(raw: $raw, protocol: $protocol, host: $host, path: $path, query: $query)';
+    return 'Url(raw: $raw, protocol: $protocol, host: $host, path: $path, query: $query)';
 }
 
 
@@ -1809,16 +1852,21 @@ $QueryCopyWith<Query> get copyWith => _$QueryCopyWithImpl<Query>(this as Query, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Query&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.disabled, disabled) || other.disabled == disabled));
+  final _this = this as Query;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Query&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.disabled, _this.disabled) || other.disabled == _this.disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,disabled);
+int get hashCode {
+  final _this = this as Query;
+  return Object.hash(runtimeType,_this.key,_this.value,_this.disabled);
+}
 
 @override
 String toString() {
-  return 'Query(key: $key, value: $value, disabled: $disabled)';
+  final _this = this as Query;
+  return 'Query(key: ${_this.key}, value: ${_this.value}, disabled: ${_this.disabled})';
 }
 
 
@@ -1847,7 +1895,7 @@ class _$QueryCopyWithImpl<$Res>
 /// Create a copy of Query
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = freezed,Object? value = freezed,Object? disabled = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Query(
 key: freezed == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,disabled: freezed == disabled ? _self.disabled : disabled // ignore: cast_nullable_to_non_nullable
@@ -2012,16 +2060,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Query&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.disabled, disabled) || other.disabled == disabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Query&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.disabled, disabled) || other.disabled == disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,disabled);
+int get hashCode {
+    return Object.hash(runtimeType,key,value,disabled);
+}
 
 @override
 String toString() {
-  return 'Query(key: $key, value: $value, disabled: $disabled)';
+    return 'Query(key: $key, value: $value, disabled: $disabled)';
 }
 
 
@@ -2078,16 +2128,21 @@ $BodyCopyWith<Body> get copyWith => _$BodyCopyWithImpl<Body>(this as Body, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Body&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.raw, raw) || other.raw == raw)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.formdata, formdata));
+  final _this = this as Body;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Body&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.raw, _this.raw) || other.raw == _this.raw)&&(identical(other.options, _this.options) || other.options == _this.options)&&const DeepCollectionEquality().equals(other.formdata, _this.formdata));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mode,raw,options,const DeepCollectionEquality().hash(formdata));
+int get hashCode {
+  final _this = this as Body;
+  return Object.hash(runtimeType,_this.mode,_this.raw,_this.options,const DeepCollectionEquality().hash(_this.formdata));
+}
 
 @override
 String toString() {
-  return 'Body(mode: $mode, raw: $raw, options: $options, formdata: $formdata)';
+  final _this = this as Body;
+  return 'Body(mode: ${_this.mode}, raw: ${_this.raw}, options: ${_this.options}, formdata: ${_this.formdata})';
 }
 
 
@@ -2116,7 +2171,7 @@ class _$BodyCopyWithImpl<$Res>
 /// Create a copy of Body
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? mode = freezed,Object? raw = freezed,Object? options = freezed,Object? formdata = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Body(
 mode: freezed == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as String?,raw: freezed == raw ? _self.raw : raw // ignore: cast_nullable_to_non_nullable
 as String?,options: freezed == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
@@ -2274,7 +2329,7 @@ return $default(_that.mode,_that.raw,_that.options,_that.formdata);case _:
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _Body implements Body {
-  const _Body({this.mode, this.raw, this.options, final  List<Formdatum>? formdata}): _formdata = formdata;
+  const _Body({this.mode, this.raw, this.options,  List<Formdatum>? formdata}): _formdata = formdata;
   factory _Body.fromJson(Map<String, dynamic> json) => _$BodyFromJson(json);
 
 @override final  String? mode;
@@ -2303,16 +2358,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Body&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.raw, raw) || other.raw == raw)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other._formdata, _formdata));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Body&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.raw, raw) || other.raw == raw)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.formdata, _formdata));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mode,raw,options,const DeepCollectionEquality().hash(_formdata));
+int get hashCode {
+    return Object.hash(runtimeType,mode,raw,options,const DeepCollectionEquality().hash(_formdata));
+}
 
 @override
 String toString() {
-  return 'Body(mode: $mode, raw: $raw, options: $options, formdata: $formdata)';
+    return 'Body(mode: $mode, raw: $raw, options: $options, formdata: $formdata)';
 }
 
 
@@ -2382,16 +2439,21 @@ $OptionsCopyWith<Options> get copyWith => _$OptionsCopyWithImpl<Options>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Options&&(identical(other.raw, raw) || other.raw == raw));
+  final _this = this as Options;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Options&&(identical(other.raw, _this.raw) || other.raw == _this.raw));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,raw);
+int get hashCode {
+  final _this = this as Options;
+  return Object.hash(runtimeType,_this.raw);
+}
 
 @override
 String toString() {
-  return 'Options(raw: $raw)';
+  final _this = this as Options;
+  return 'Options(raw: ${_this.raw})';
 }
 
 
@@ -2420,7 +2482,7 @@ class _$OptionsCopyWithImpl<$Res>
 /// Create a copy of Options
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? raw = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Options(
 raw: freezed == raw ? _self.raw : raw // ignore: cast_nullable_to_non_nullable
 as Raw?,
   ));
@@ -2593,16 +2655,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Options&&(identical(other.raw, raw) || other.raw == raw));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Options&&(identical(other.raw, raw) || other.raw == raw));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,raw);
+int get hashCode {
+    return Object.hash(runtimeType,raw);
+}
 
 @override
 String toString() {
-  return 'Options(raw: $raw)';
+    return 'Options(raw: $raw)';
 }
 
 
@@ -2669,16 +2733,21 @@ $RawCopyWith<Raw> get copyWith => _$RawCopyWithImpl<Raw>(this as Raw, _$identity
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Raw&&(identical(other.language, language) || other.language == language));
+  final _this = this as Raw;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Raw&&(identical(other.language, _this.language) || other.language == _this.language));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,language);
+int get hashCode {
+  final _this = this as Raw;
+  return Object.hash(runtimeType,_this.language);
+}
 
 @override
 String toString() {
-  return 'Raw(language: $language)';
+  final _this = this as Raw;
+  return 'Raw(language: ${_this.language})';
 }
 
 
@@ -2707,7 +2776,7 @@ class _$RawCopyWithImpl<$Res>
 /// Create a copy of Raw
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? language = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Raw(
 language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -2868,16 +2937,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Raw&&(identical(other.language, language) || other.language == language));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Raw&&(identical(other.language, language) || other.language == language));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,language);
+int get hashCode {
+    return Object.hash(runtimeType,language);
+}
 
 @override
 String toString() {
-  return 'Raw(language: $language)';
+    return 'Raw(language: $language)';
 }
 
 
@@ -2932,16 +3003,21 @@ $FormdatumCopyWith<Formdatum> get copyWith => _$FormdatumCopyWithImpl<Formdatum>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Formdatum&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.src, src) || other.src == src));
+  final _this = this as Formdatum;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Formdatum&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.src, _this.src) || other.src == _this.src));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,type,src);
+int get hashCode {
+  final _this = this as Formdatum;
+  return Object.hash(runtimeType,_this.key,_this.value,_this.type,_this.src);
+}
 
 @override
 String toString() {
-  return 'Formdatum(key: $key, value: $value, type: $type, src: $src)';
+  final _this = this as Formdatum;
+  return 'Formdatum(key: ${_this.key}, value: ${_this.value}, type: ${_this.type}, src: ${_this.src})';
 }
 
 
@@ -2970,7 +3046,7 @@ class _$FormdatumCopyWithImpl<$Res>
 /// Create a copy of Formdatum
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = freezed,Object? value = freezed,Object? type = freezed,Object? src = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Formdatum(
 key: freezed == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -3137,16 +3213,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Formdatum&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.src, src) || other.src == src));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Formdatum&&(identical(other.key, key) || other.key == key)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.src, src) || other.src == src));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,value,type,src);
+int get hashCode {
+    return Object.hash(runtimeType,key,value,type,src);
+}
 
 @override
 String toString() {
-  return 'Formdatum(key: $key, value: $value, type: $type, src: $src)';
+    return 'Formdatum(key: $key, value: $value, type: $type, src: $src)';
 }
 
 
