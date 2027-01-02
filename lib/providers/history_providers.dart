@@ -50,7 +50,9 @@ class HistoryMetaStateNotifier
 
   final Ref ref;
   final HiveHandler hiveHandler;
-    int _selectionVersion = 0;
+  int _selectionVersion = 0;
+  String? _pendingHistoryId;
+  int _pendingVersion = 0;
 
   bool loadHistoryMetas() {
     List<String>? historyIds = hiveHandler.getHistoryIds();
@@ -74,7 +76,12 @@ class HistoryMetaStateNotifier
 
   Future<void> loadHistoryRequest(String id) async {
     final version = ++_selectionVersion;
+    _pendingHistoryId = id;
+    _pendingVersion = version;
     var jsonModel = await hiveHandler.getHistoryRequest(id);
+    if (_pendingVersion == version) {
+      _pendingHistoryId = null;
+    }
     if (mounted && version == _selectionVersion && jsonModel != null) {
       var jsonMap = Map<String, Object?>.from(jsonModel);
       var historyRequestModelFromJson = HistoryRequestModel.fromJson(jsonMap);
@@ -88,6 +95,7 @@ class HistoryMetaStateNotifier
     final id = model.historyId;
     state = {...state ?? {}, id: model.metaData};
     ++_selectionVersion;
+    _pendingHistoryId = null;
     ref.read(selectedHistoryRequestModelProvider.notifier).state = model;
     ref.read(selectedHistoryIdStateProvider.notifier).state = id;
     await Future.wait([
@@ -101,8 +109,16 @@ class HistoryMetaStateNotifier
     final id = model.historyId;
     final isNew = !(state?.containsKey(id) ?? false);
     state = {...state ?? {}, id: model.metaData};
-    if (ref.read(selectedHistoryIdStateProvider) == id) {
+    if (_pendingHistoryId == id) {
+      // The entry being opened just got a newer update, so the pending
+      // disk read is stale. Show the update instead of the old copy.
       ++_selectionVersion;
+      _pendingHistoryId = null;
+      ref.read(selectedHistoryRequestModelProvider.notifier).state = model;
+      ref.read(selectedHistoryIdStateProvider.notifier).state = id;
+    } else if (ref.read(selectedHistoryIdStateProvider) == id) {
+      // Update the shown entry, but do not cancel a pending load of a
+      // different entry the user just tapped.
       ref.read(selectedHistoryRequestModelProvider.notifier).state = model;
     }
     await Future.wait([
@@ -114,6 +130,7 @@ class HistoryMetaStateNotifier
 
   Future<void> clearAllHistory() async {
     ++_selectionVersion;
+    _pendingHistoryId = null;
     await hiveHandler.clearAllHistory();
     ref.read(selectedHistoryIdStateProvider.notifier).state = null;
     ref.read(selectedHistoryRequestModelProvider.notifier).state = null;
