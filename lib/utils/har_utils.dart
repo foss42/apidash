@@ -98,7 +98,10 @@ Map<String, dynamic> requestModelToHARJsonRequest(
   if (source != null) {
     final uri = mergeRequestParams(
       source,
-      useEnabled ? requestModel.enabledParams : requestModel.params,
+      // Keep disabled collection rows in queryString only.
+      (exportMode || useEnabled)
+          ? requestModel.enabledParams
+          : requestModel.params,
     );
     var u = uri.toString();
     if (u[u.length - 1] == "?") {

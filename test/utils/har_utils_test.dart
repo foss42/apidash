@@ -101,7 +101,7 @@ void main() {
               'request': {
                 'method': 'GET',
                 'url':
-                    'https://api.apidash.dev/humanize/social?num=8700000&digits=3&system=SS&add_space=true',
+                    'https://api.apidash.dev/humanize/social?num=8700000&digits=3',
                 'httpVersion': 'HTTP/1.1',
                 'queryString': [
                   {'name': 'num', 'value': '8700000', 'comment': ''},
@@ -218,6 +218,40 @@ void main() {
       result['log']['entries'][2]['startedDateTime'] = 'ABC';
       expect(result, expectedResult);
     });
+
+    test(
+      'collection URL excludes disabled values but keeps same-name URL values',
+      () {
+        final entry = entryToHAR(
+          const RequestModel(
+            id: 'same-key',
+            httpRequestModel: HttpRequestModel(
+              url: 'https://example.com/?api_key=original',
+              params: [
+                NameValueModel(name: 'api_key', value: 'disabled'),
+                NameValueModel(name: 'api_key', value: 'enabled'),
+              ],
+              isParamEnabledList: [false, true],
+            ),
+          ),
+        );
+        final request = entry['request'];
+        expect(
+          request['url'],
+          'https://example.com/?api_key=original&api_key=enabled',
+        );
+        expect(request['queryString'], [
+          {'name': 'api_key', 'value': 'original', 'comment': ''},
+          {
+            'name': 'api_key',
+            'value': 'disabled',
+            'comment': '',
+            'disabled': true,
+          },
+          {'name': 'api_key', 'value': 'enabled', 'comment': ''},
+        ]);
+      },
+    );
 
     test('Test requestModelToHARJsonRequest', () {
       Map<String, dynamic> expectedResult = {
