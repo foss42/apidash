@@ -21,16 +21,19 @@ class ResponseBody extends StatelessWidget {
     final responseModel = selectedRequestModel?.httpResponseModel;
     if (responseModel == null) {
       return const ErrorMessage(
-          message: '$kNullResponseModelError $kUnexpectedRaiseIssue');
+        message: '$kNullResponseModelError $kUnexpectedRaiseIssue',
+      );
     }
 
     var body = responseModel.body;
+    final hasSseOutput = responseModel.sseOutput?.isNotEmpty ?? false;
 
     if (body == null) {
       return const ErrorMessage(
-          message: '$kMsgNullBody $kUnexpectedRaiseIssue');
+        message: '$kMsgNullBody $kUnexpectedRaiseIssue',
+      );
     }
-    if (body.isEmpty) {
+    if (body.isEmpty && !hasSseOutput) {
       return const ErrorMessage(
         message: kMsgNoContent,
         showIcon: false,
@@ -53,8 +56,7 @@ class ResponseBody extends StatelessWidget {
     var options = responseBodyView.$1;
     var highlightLanguage = responseBodyView.$2;
 
-    final isSSE = responseModel.sseOutput?.isNotEmpty ?? false;
-    var formattedBody = isSSE
+    var formattedBody = hasSseOutput
         ? responseModel.sseOutput!.join('\n')
         : responseModel.formattedBody;
 
