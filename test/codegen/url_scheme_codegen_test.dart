@@ -38,6 +38,36 @@ void main() {
       });
     }
 
+    group('URLs containing another URL in query parameters', () {
+      final nestedUrlCases = {
+        'example.com/redirect?u=https://other.example':
+            'https://example.com/redirect',
+        'localhost:3000/callback?next=http://localhost:4000':
+            'http://localhost:3000/callback',
+        '127.0.0.1:8080/callback?next=https://example.com':
+            'http://127.0.0.1:8080/callback',
+        'http://example.com/redirect?u=https://other.example':
+            'http://example.com/redirect',
+      };
+
+      for (final entry in nestedUrlCases.entries) {
+        test('resolves ${entry.key} correctly', () {
+          final requestModel = RequestModel(
+            id: 'test',
+            httpRequestModel: HttpRequestModel(url: entry.key),
+          );
+
+          final generatedCode = codeGen.getCode(
+            CodegenLanguage.jsFetch,
+            requestModel,
+            SupportedUriSchemes.https,
+          );
+
+          expect(generatedCode, contains("new URL('${entry.value}')"));
+        });
+      }
+    });
+
     test('respects custom HTTP default scheme', () {
       const requestModel = RequestModel(
         id: 'test',

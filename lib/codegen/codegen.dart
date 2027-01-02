@@ -49,7 +49,7 @@ class Codegen {
     if (url.isEmpty) {
       url = kDefaultUri;
     }
-    if (!url.contains("://") && url.isNotEmpty) {
+    if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(url) && url.isNotEmpty) {
       final (uri, _) = getValidRequestUri(
         url,
         null,
