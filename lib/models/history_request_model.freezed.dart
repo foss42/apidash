@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'history_request_model.dart';
@@ -9,6 +9,7 @@ part of 'history_request_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $HistoryRequestModelCopyWith<HistoryRequestModel> get copyWith => _$HistoryReque
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryRequestModel&&(identical(other.historyId, historyId) || other.historyId == historyId)&&(identical(other.metaData, metaData) || other.metaData == metaData)&&(identical(other.httpRequestModel, httpRequestModel) || other.httpRequestModel == httpRequestModel)&&(identical(other.aiRequestModel, aiRequestModel) || other.aiRequestModel == aiRequestModel)&&(identical(other.wsRequestModel, wsRequestModel) || other.wsRequestModel == wsRequestModel)&&(identical(other.mqttRequestModel, mqttRequestModel) || other.mqttRequestModel == mqttRequestModel)&&(identical(other.grpcRequestModel, grpcRequestModel) || other.grpcRequestModel == grpcRequestModel)&&(identical(other.httpResponseModel, httpResponseModel) || other.httpResponseModel == httpResponseModel)&&(identical(other.preRequestScript, preRequestScript) || other.preRequestScript == preRequestScript)&&(identical(other.postRequestScript, postRequestScript) || other.postRequestScript == postRequestScript)&&(identical(other.authModel, authModel) || other.authModel == authModel));
+  final _this = this as HistoryRequestModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryRequestModel&&(identical(other.historyId, _this.historyId) || other.historyId == _this.historyId)&&(identical(other.metaData, _this.metaData) || other.metaData == _this.metaData)&&(identical(other.httpRequestModel, _this.httpRequestModel) || other.httpRequestModel == _this.httpRequestModel)&&(identical(other.aiRequestModel, _this.aiRequestModel) || other.aiRequestModel == _this.aiRequestModel)&&(identical(other.wsRequestModel, _this.wsRequestModel) || other.wsRequestModel == _this.wsRequestModel)&&(identical(other.mqttRequestModel, _this.mqttRequestModel) || other.mqttRequestModel == _this.mqttRequestModel)&&(identical(other.grpcRequestModel, _this.grpcRequestModel) || other.grpcRequestModel == _this.grpcRequestModel)&&(identical(other.httpResponseModel, _this.httpResponseModel) || other.httpResponseModel == _this.httpResponseModel)&&(identical(other.preRequestScript, _this.preRequestScript) || other.preRequestScript == _this.preRequestScript)&&(identical(other.postRequestScript, _this.postRequestScript) || other.postRequestScript == _this.postRequestScript)&&(identical(other.authModel, _this.authModel) || other.authModel == _this.authModel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,historyId,metaData,httpRequestModel,aiRequestModel,wsRequestModel,mqttRequestModel,grpcRequestModel,httpResponseModel,preRequestScript,postRequestScript,authModel);
+int get hashCode {
+  final _this = this as HistoryRequestModel;
+  return Object.hash(runtimeType,_this.historyId,_this.metaData,_this.httpRequestModel,_this.aiRequestModel,_this.wsRequestModel,_this.mqttRequestModel,_this.grpcRequestModel,_this.httpResponseModel,_this.preRequestScript,_this.postRequestScript,_this.authModel);
+}
 
 @override
 String toString() {
-  return 'HistoryRequestModel(historyId: $historyId, metaData: $metaData, httpRequestModel: $httpRequestModel, aiRequestModel: $aiRequestModel, wsRequestModel: $wsRequestModel, mqttRequestModel: $mqttRequestModel, grpcRequestModel: $grpcRequestModel, httpResponseModel: $httpResponseModel, preRequestScript: $preRequestScript, postRequestScript: $postRequestScript, authModel: $authModel)';
+  final _this = this as HistoryRequestModel;
+  return 'HistoryRequestModel(historyId: ${_this.historyId}, metaData: ${_this.metaData}, httpRequestModel: ${_this.httpRequestModel}, aiRequestModel: ${_this.aiRequestModel}, wsRequestModel: ${_this.wsRequestModel}, mqttRequestModel: ${_this.mqttRequestModel}, grpcRequestModel: ${_this.grpcRequestModel}, httpResponseModel: ${_this.httpResponseModel}, preRequestScript: ${_this.preRequestScript}, postRequestScript: ${_this.postRequestScript}, authModel: ${_this.authModel})';
 }
 
 
@@ -66,7 +72,7 @@ class _$HistoryRequestModelCopyWithImpl<$Res>
 /// Create a copy of HistoryRequestModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? historyId = null,Object? metaData = null,Object? httpRequestModel = freezed,Object? aiRequestModel = freezed,Object? wsRequestModel = freezed,Object? mqttRequestModel = freezed,Object? grpcRequestModel = freezed,Object? httpResponseModel = freezed,Object? preRequestScript = freezed,Object? postRequestScript = freezed,Object? authModel = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(HistoryRequestModel(
 historyId: null == historyId ? _self.historyId : historyId // ignore: cast_nullable_to_non_nullable
 as String,metaData: null == metaData ? _self.metaData : metaData // ignore: cast_nullable_to_non_nullable
 as HistoryMetaModel,httpRequestModel: freezed == httpRequestModel ? _self.httpRequestModel : httpRequestModel // ignore: cast_nullable_to_non_nullable
@@ -340,16 +346,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryRequestModel&&(identical(other.historyId, historyId) || other.historyId == historyId)&&(identical(other.metaData, metaData) || other.metaData == metaData)&&(identical(other.httpRequestModel, httpRequestModel) || other.httpRequestModel == httpRequestModel)&&(identical(other.aiRequestModel, aiRequestModel) || other.aiRequestModel == aiRequestModel)&&(identical(other.wsRequestModel, wsRequestModel) || other.wsRequestModel == wsRequestModel)&&(identical(other.mqttRequestModel, mqttRequestModel) || other.mqttRequestModel == mqttRequestModel)&&(identical(other.grpcRequestModel, grpcRequestModel) || other.grpcRequestModel == grpcRequestModel)&&(identical(other.httpResponseModel, httpResponseModel) || other.httpResponseModel == httpResponseModel)&&(identical(other.preRequestScript, preRequestScript) || other.preRequestScript == preRequestScript)&&(identical(other.postRequestScript, postRequestScript) || other.postRequestScript == postRequestScript)&&(identical(other.authModel, authModel) || other.authModel == authModel));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryRequestModel&&(identical(other.historyId, historyId) || other.historyId == historyId)&&(identical(other.metaData, metaData) || other.metaData == metaData)&&(identical(other.httpRequestModel, httpRequestModel) || other.httpRequestModel == httpRequestModel)&&(identical(other.aiRequestModel, aiRequestModel) || other.aiRequestModel == aiRequestModel)&&(identical(other.wsRequestModel, wsRequestModel) || other.wsRequestModel == wsRequestModel)&&(identical(other.mqttRequestModel, mqttRequestModel) || other.mqttRequestModel == mqttRequestModel)&&(identical(other.grpcRequestModel, grpcRequestModel) || other.grpcRequestModel == grpcRequestModel)&&(identical(other.httpResponseModel, httpResponseModel) || other.httpResponseModel == httpResponseModel)&&(identical(other.preRequestScript, preRequestScript) || other.preRequestScript == preRequestScript)&&(identical(other.postRequestScript, postRequestScript) || other.postRequestScript == postRequestScript)&&(identical(other.authModel, authModel) || other.authModel == authModel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,historyId,metaData,httpRequestModel,aiRequestModel,wsRequestModel,mqttRequestModel,grpcRequestModel,httpResponseModel,preRequestScript,postRequestScript,authModel);
+int get hashCode {
+    return Object.hash(runtimeType,historyId,metaData,httpRequestModel,aiRequestModel,wsRequestModel,mqttRequestModel,grpcRequestModel,httpResponseModel,preRequestScript,postRequestScript,authModel);
+}
 
 @override
 String toString() {
-  return 'HistoryRequestModel(historyId: $historyId, metaData: $metaData, httpRequestModel: $httpRequestModel, aiRequestModel: $aiRequestModel, wsRequestModel: $wsRequestModel, mqttRequestModel: $mqttRequestModel, grpcRequestModel: $grpcRequestModel, httpResponseModel: $httpResponseModel, preRequestScript: $preRequestScript, postRequestScript: $postRequestScript, authModel: $authModel)';
+    return 'HistoryRequestModel(historyId: $historyId, metaData: $metaData, httpRequestModel: $httpRequestModel, aiRequestModel: $aiRequestModel, wsRequestModel: $wsRequestModel, mqttRequestModel: $mqttRequestModel, grpcRequestModel: $grpcRequestModel, httpResponseModel: $httpResponseModel, preRequestScript: $preRequestScript, postRequestScript: $postRequestScript, authModel: $authModel)';
 }
 
 

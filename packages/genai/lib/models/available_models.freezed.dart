@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'available_models.dart';
@@ -9,6 +9,7 @@ part of 'available_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AvailableModelsCopyWith<AvailableModels> get copyWith => _$AvailableModelsCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AvailableModels&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.modelProviders, modelProviders));
+  final _this = this as AvailableModels;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AvailableModels&&(identical(other.version, _this.version) || other.version == _this.version)&&const DeepCollectionEquality().equals(other.modelProviders, _this.modelProviders));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,const DeepCollectionEquality().hash(modelProviders));
+int get hashCode {
+  final _this = this as AvailableModels;
+  return Object.hash(runtimeType,_this.version,const DeepCollectionEquality().hash(_this.modelProviders));
+}
 
 @override
 String toString() {
-  return 'AvailableModels(version: $version, modelProviders: $modelProviders)';
+  final _this = this as AvailableModels;
+  return 'AvailableModels(version: ${_this.version}, modelProviders: ${_this.modelProviders})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AvailableModelsCopyWithImpl<$Res>
 /// Create a copy of AvailableModels
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? modelProviders = null,}) {
-  return _then(_self.copyWith(
+  return _then(AvailableModels(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as double,modelProviders: null == modelProviders ? _self.modelProviders : modelProviders // ignore: cast_nullable_to_non_nullable
 as List<AIModelProvider>,
@@ -210,7 +216,7 @@ return $default(_that.version,_that.modelProviders);case _:
 @JsonSerializable()
 
 class _AvailableModels extends AvailableModels {
-  const _AvailableModels({@JsonKey(name: "version") required this.version, @JsonKey(name: "model_providers") required final  List<AIModelProvider> modelProviders}): _modelProviders = modelProviders,super._();
+  const _AvailableModels({@JsonKey(name: "version") required this.version, @JsonKey(name: "model_providers") required  List<AIModelProvider> modelProviders}): _modelProviders = modelProviders,super._();
   factory _AvailableModels.fromJson(Map<String, dynamic> json) => _$AvailableModelsFromJson(json);
 
 @override@JsonKey(name: "version") final  double version;
@@ -235,16 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AvailableModels&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other._modelProviders, _modelProviders));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AvailableModels&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.modelProviders, _modelProviders));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,const DeepCollectionEquality().hash(_modelProviders));
+int get hashCode {
+    return Object.hash(runtimeType,version,const DeepCollectionEquality().hash(_modelProviders));
+}
 
 @override
 String toString() {
-  return 'AvailableModels(version: $version, modelProviders: $modelProviders)';
+    return 'AvailableModels(version: $version, modelProviders: $modelProviders)';
 }
 
 
@@ -300,16 +308,21 @@ $AIModelProviderCopyWith<AIModelProvider> get copyWith => _$AIModelProviderCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AIModelProvider&&(identical(other.providerId, providerId) || other.providerId == providerId)&&(identical(other.providerName, providerName) || other.providerName == providerName)&&(identical(other.sourceUrl, sourceUrl) || other.sourceUrl == sourceUrl)&&const DeepCollectionEquality().equals(other.models, models));
+  final _this = this as AIModelProvider;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AIModelProvider&&(identical(other.providerId, _this.providerId) || other.providerId == _this.providerId)&&(identical(other.providerName, _this.providerName) || other.providerName == _this.providerName)&&(identical(other.sourceUrl, _this.sourceUrl) || other.sourceUrl == _this.sourceUrl)&&const DeepCollectionEquality().equals(other.models, _this.models));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,providerId,providerName,sourceUrl,const DeepCollectionEquality().hash(models));
+int get hashCode {
+  final _this = this as AIModelProvider;
+  return Object.hash(runtimeType,_this.providerId,_this.providerName,_this.sourceUrl,const DeepCollectionEquality().hash(_this.models));
+}
 
 @override
 String toString() {
-  return 'AIModelProvider(providerId: $providerId, providerName: $providerName, sourceUrl: $sourceUrl, models: $models)';
+  final _this = this as AIModelProvider;
+  return 'AIModelProvider(providerId: ${_this.providerId}, providerName: ${_this.providerName}, sourceUrl: ${_this.sourceUrl}, models: ${_this.models})';
 }
 
 
@@ -338,7 +351,7 @@ class _$AIModelProviderCopyWithImpl<$Res>
 /// Create a copy of AIModelProvider
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? providerId = freezed,Object? providerName = freezed,Object? sourceUrl = freezed,Object? models = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AIModelProvider(
 providerId: freezed == providerId ? _self.providerId : providerId // ignore: cast_nullable_to_non_nullable
 as ModelAPIProvider?,providerName: freezed == providerName ? _self.providerName : providerName // ignore: cast_nullable_to_non_nullable
 as String?,sourceUrl: freezed == sourceUrl ? _self.sourceUrl : sourceUrl // ignore: cast_nullable_to_non_nullable
@@ -484,7 +497,7 @@ return $default(_that.providerId,_that.providerName,_that.sourceUrl,_that.models
 @JsonSerializable()
 
 class _AIModelProvider extends AIModelProvider {
-  const _AIModelProvider({@JsonKey(name: "provider_id") this.providerId, @JsonKey(name: "provider_name") this.providerName, @JsonKey(name: "source_url") this.sourceUrl, @JsonKey(name: "models") final  List<Model>? models}): _models = models,super._();
+  const _AIModelProvider({@JsonKey(name: "provider_id") this.providerId, @JsonKey(name: "provider_name") this.providerName, @JsonKey(name: "source_url") this.sourceUrl, @JsonKey(name: "models")  List<Model>? models}): _models = models,super._();
   factory _AIModelProvider.fromJson(Map<String, dynamic> json) => _$AIModelProviderFromJson(json);
 
 @override@JsonKey(name: "provider_id") final  ModelAPIProvider? providerId;
@@ -513,16 +526,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AIModelProvider&&(identical(other.providerId, providerId) || other.providerId == providerId)&&(identical(other.providerName, providerName) || other.providerName == providerName)&&(identical(other.sourceUrl, sourceUrl) || other.sourceUrl == sourceUrl)&&const DeepCollectionEquality().equals(other._models, _models));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AIModelProvider&&(identical(other.providerId, providerId) || other.providerId == providerId)&&(identical(other.providerName, providerName) || other.providerName == providerName)&&(identical(other.sourceUrl, sourceUrl) || other.sourceUrl == sourceUrl)&&const DeepCollectionEquality().equals(other.models, _models));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,providerId,providerName,sourceUrl,const DeepCollectionEquality().hash(_models));
+int get hashCode {
+    return Object.hash(runtimeType,providerId,providerName,sourceUrl,const DeepCollectionEquality().hash(_models));
+}
 
 @override
 String toString() {
-  return 'AIModelProvider(providerId: $providerId, providerName: $providerName, sourceUrl: $sourceUrl, models: $models)';
+    return 'AIModelProvider(providerId: $providerId, providerName: $providerName, sourceUrl: $sourceUrl, models: $models)';
 }
 
 
@@ -580,16 +595,21 @@ $ModelCopyWith<Model> get copyWith => _$ModelCopyWithImpl<Model>(this as Model, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Model&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name));
+  final _this = this as Model;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Model&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name);
+int get hashCode {
+  final _this = this as Model;
+  return Object.hash(runtimeType,_this.id,_this.name);
+}
 
 @override
 String toString() {
-  return 'Model(id: $id, name: $name)';
+  final _this = this as Model;
+  return 'Model(id: ${_this.id}, name: ${_this.name})';
 }
 
 
@@ -618,7 +638,7 @@ class _$ModelCopyWithImpl<$Res>
 /// Create a copy of Model
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Model(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -781,16 +801,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Model&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Model&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name);
+int get hashCode {
+    return Object.hash(runtimeType,id,name);
+}
 
 @override
 String toString() {
-  return 'Model(id: $id, name: $name)';
+    return 'Model(id: $id, name: $name)';
 }
 
 

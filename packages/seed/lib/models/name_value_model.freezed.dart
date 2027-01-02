@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'name_value_model.dart';
@@ -9,6 +9,7 @@ part of 'name_value_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $NameValueModelCopyWith<NameValueModel> get copyWith => _$NameValueModelCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NameValueModel&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.value, value));
+  final _this = this as NameValueModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NameValueModel&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.value, _this.value));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,const DeepCollectionEquality().hash(value));
+int get hashCode {
+  final _this = this as NameValueModel;
+  return Object.hash(runtimeType,_this.name,const DeepCollectionEquality().hash(_this.value));
+}
 
 @override
 String toString() {
-  return 'NameValueModel(name: $name, value: $value)';
+  final _this = this as NameValueModel;
+  return 'NameValueModel(name: ${_this.name}, value: ${_this.value})';
 }
 
 
@@ -66,7 +72,7 @@ class _$NameValueModelCopyWithImpl<$Res>
 /// Create a copy of NameValueModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? value = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(NameValueModel(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as dynamic,
@@ -229,16 +235,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NameValueModel&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.value, value));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NameValueModel&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.value, value));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,const DeepCollectionEquality().hash(value));
+int get hashCode {
+    return Object.hash(runtimeType,name,const DeepCollectionEquality().hash(value));
+}
 
 @override
 String toString() {
-  return 'NameValueModel(name: $name, value: $value)';
+    return 'NameValueModel(name: $name, value: $value)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'auth_oauth1_model.dart';
@@ -9,6 +9,7 @@ part of 'auth_oauth1_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AuthOAuth1ModelCopyWith<AuthOAuth1Model> get copyWith => _$AuthOAuth1ModelCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOAuth1Model&&(identical(other.consumerKey, consumerKey) || other.consumerKey == consumerKey)&&(identical(other.consumerSecret, consumerSecret) || other.consumerSecret == consumerSecret)&&(identical(other.credentialsFilePath, credentialsFilePath) || other.credentialsFilePath == credentialsFilePath)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.tokenSecret, tokenSecret) || other.tokenSecret == tokenSecret)&&(identical(other.signatureMethod, signatureMethod) || other.signatureMethod == signatureMethod)&&(identical(other.parameterLocation, parameterLocation) || other.parameterLocation == parameterLocation)&&(identical(other.version, version) || other.version == version)&&(identical(other.realm, realm) || other.realm == realm)&&(identical(other.callbackUrl, callbackUrl) || other.callbackUrl == callbackUrl)&&(identical(other.verifier, verifier) || other.verifier == verifier)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.includeBodyHash, includeBodyHash) || other.includeBodyHash == includeBodyHash));
+  final _this = this as AuthOAuth1Model;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOAuth1Model&&(identical(other.consumerKey, _this.consumerKey) || other.consumerKey == _this.consumerKey)&&(identical(other.consumerSecret, _this.consumerSecret) || other.consumerSecret == _this.consumerSecret)&&(identical(other.credentialsFilePath, _this.credentialsFilePath) || other.credentialsFilePath == _this.credentialsFilePath)&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.tokenSecret, _this.tokenSecret) || other.tokenSecret == _this.tokenSecret)&&(identical(other.signatureMethod, _this.signatureMethod) || other.signatureMethod == _this.signatureMethod)&&(identical(other.parameterLocation, _this.parameterLocation) || other.parameterLocation == _this.parameterLocation)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.realm, _this.realm) || other.realm == _this.realm)&&(identical(other.callbackUrl, _this.callbackUrl) || other.callbackUrl == _this.callbackUrl)&&(identical(other.verifier, _this.verifier) || other.verifier == _this.verifier)&&(identical(other.nonce, _this.nonce) || other.nonce == _this.nonce)&&(identical(other.timestamp, _this.timestamp) || other.timestamp == _this.timestamp)&&(identical(other.includeBodyHash, _this.includeBodyHash) || other.includeBodyHash == _this.includeBodyHash));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,consumerKey,consumerSecret,credentialsFilePath,accessToken,tokenSecret,signatureMethod,parameterLocation,version,realm,callbackUrl,verifier,nonce,timestamp,includeBodyHash);
+int get hashCode {
+  final _this = this as AuthOAuth1Model;
+  return Object.hash(runtimeType,_this.consumerKey,_this.consumerSecret,_this.credentialsFilePath,_this.accessToken,_this.tokenSecret,_this.signatureMethod,_this.parameterLocation,_this.version,_this.realm,_this.callbackUrl,_this.verifier,_this.nonce,_this.timestamp,_this.includeBodyHash);
+}
 
 @override
 String toString() {
-  return 'AuthOAuth1Model(consumerKey: $consumerKey, consumerSecret: $consumerSecret, credentialsFilePath: $credentialsFilePath, accessToken: $accessToken, tokenSecret: $tokenSecret, signatureMethod: $signatureMethod, parameterLocation: $parameterLocation, version: $version, realm: $realm, callbackUrl: $callbackUrl, verifier: $verifier, nonce: $nonce, timestamp: $timestamp, includeBodyHash: $includeBodyHash)';
+  final _this = this as AuthOAuth1Model;
+  return 'AuthOAuth1Model(consumerKey: ${_this.consumerKey}, consumerSecret: ${_this.consumerSecret}, credentialsFilePath: ${_this.credentialsFilePath}, accessToken: ${_this.accessToken}, tokenSecret: ${_this.tokenSecret}, signatureMethod: ${_this.signatureMethod}, parameterLocation: ${_this.parameterLocation}, version: ${_this.version}, realm: ${_this.realm}, callbackUrl: ${_this.callbackUrl}, verifier: ${_this.verifier}, nonce: ${_this.nonce}, timestamp: ${_this.timestamp}, includeBodyHash: ${_this.includeBodyHash})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AuthOAuth1ModelCopyWithImpl<$Res>
 /// Create a copy of AuthOAuth1Model
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? consumerKey = null,Object? consumerSecret = null,Object? credentialsFilePath = freezed,Object? accessToken = freezed,Object? tokenSecret = freezed,Object? signatureMethod = null,Object? parameterLocation = null,Object? version = null,Object? realm = freezed,Object? callbackUrl = freezed,Object? verifier = freezed,Object? nonce = freezed,Object? timestamp = freezed,Object? includeBodyHash = null,}) {
-  return _then(_self.copyWith(
+  return _then(AuthOAuth1Model(
 consumerKey: null == consumerKey ? _self.consumerKey : consumerKey // ignore: cast_nullable_to_non_nullable
 as String,consumerSecret: null == consumerSecret ? _self.consumerSecret : consumerSecret // ignore: cast_nullable_to_non_nullable
 as String,credentialsFilePath: freezed == credentialsFilePath ? _self.credentialsFilePath : credentialsFilePath // ignore: cast_nullable_to_non_nullable
@@ -253,16 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthOAuth1Model&&(identical(other.consumerKey, consumerKey) || other.consumerKey == consumerKey)&&(identical(other.consumerSecret, consumerSecret) || other.consumerSecret == consumerSecret)&&(identical(other.credentialsFilePath, credentialsFilePath) || other.credentialsFilePath == credentialsFilePath)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.tokenSecret, tokenSecret) || other.tokenSecret == tokenSecret)&&(identical(other.signatureMethod, signatureMethod) || other.signatureMethod == signatureMethod)&&(identical(other.parameterLocation, parameterLocation) || other.parameterLocation == parameterLocation)&&(identical(other.version, version) || other.version == version)&&(identical(other.realm, realm) || other.realm == realm)&&(identical(other.callbackUrl, callbackUrl) || other.callbackUrl == callbackUrl)&&(identical(other.verifier, verifier) || other.verifier == verifier)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.includeBodyHash, includeBodyHash) || other.includeBodyHash == includeBodyHash));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthOAuth1Model&&(identical(other.consumerKey, consumerKey) || other.consumerKey == consumerKey)&&(identical(other.consumerSecret, consumerSecret) || other.consumerSecret == consumerSecret)&&(identical(other.credentialsFilePath, credentialsFilePath) || other.credentialsFilePath == credentialsFilePath)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.tokenSecret, tokenSecret) || other.tokenSecret == tokenSecret)&&(identical(other.signatureMethod, signatureMethod) || other.signatureMethod == signatureMethod)&&(identical(other.parameterLocation, parameterLocation) || other.parameterLocation == parameterLocation)&&(identical(other.version, version) || other.version == version)&&(identical(other.realm, realm) || other.realm == realm)&&(identical(other.callbackUrl, callbackUrl) || other.callbackUrl == callbackUrl)&&(identical(other.verifier, verifier) || other.verifier == verifier)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.includeBodyHash, includeBodyHash) || other.includeBodyHash == includeBodyHash));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,consumerKey,consumerSecret,credentialsFilePath,accessToken,tokenSecret,signatureMethod,parameterLocation,version,realm,callbackUrl,verifier,nonce,timestamp,includeBodyHash);
+int get hashCode {
+    return Object.hash(runtimeType,consumerKey,consumerSecret,credentialsFilePath,accessToken,tokenSecret,signatureMethod,parameterLocation,version,realm,callbackUrl,verifier,nonce,timestamp,includeBodyHash);
+}
 
 @override
 String toString() {
-  return 'AuthOAuth1Model(consumerKey: $consumerKey, consumerSecret: $consumerSecret, credentialsFilePath: $credentialsFilePath, accessToken: $accessToken, tokenSecret: $tokenSecret, signatureMethod: $signatureMethod, parameterLocation: $parameterLocation, version: $version, realm: $realm, callbackUrl: $callbackUrl, verifier: $verifier, nonce: $nonce, timestamp: $timestamp, includeBodyHash: $includeBodyHash)';
+    return 'AuthOAuth1Model(consumerKey: $consumerKey, consumerSecret: $consumerSecret, credentialsFilePath: $credentialsFilePath, accessToken: $accessToken, tokenSecret: $tokenSecret, signatureMethod: $signatureMethod, parameterLocation: $parameterLocation, version: $version, realm: $realm, callbackUrl: $callbackUrl, verifier: $verifier, nonce: $nonce, timestamp: $timestamp, includeBodyHash: $includeBodyHash)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'auth_oauth2_model.dart';
@@ -9,6 +9,7 @@ part of 'auth_oauth2_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AuthOAuth2ModelCopyWith<AuthOAuth2Model> get copyWith => _$AuthOAuth2ModelCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOAuth2Model&&(identical(other.grantType, grantType) || other.grantType == grantType)&&(identical(other.authorizationUrl, authorizationUrl) || other.authorizationUrl == authorizationUrl)&&(identical(other.accessTokenUrl, accessTokenUrl) || other.accessTokenUrl == accessTokenUrl)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientSecret, clientSecret) || other.clientSecret == clientSecret)&&(identical(other.credentialsFilePath, credentialsFilePath) || other.credentialsFilePath == credentialsFilePath)&&(identical(other.redirectUrl, redirectUrl) || other.redirectUrl == redirectUrl)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.state, state) || other.state == state)&&(identical(other.codeChallengeMethod, codeChallengeMethod) || other.codeChallengeMethod == codeChallengeMethod)&&(identical(other.codeVerifier, codeVerifier) || other.codeVerifier == codeVerifier)&&(identical(other.codeChallenge, codeChallenge) || other.codeChallenge == codeChallenge)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.identityToken, identityToken) || other.identityToken == identityToken)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken));
+  final _this = this as AuthOAuth2Model;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOAuth2Model&&(identical(other.grantType, _this.grantType) || other.grantType == _this.grantType)&&(identical(other.authorizationUrl, _this.authorizationUrl) || other.authorizationUrl == _this.authorizationUrl)&&(identical(other.accessTokenUrl, _this.accessTokenUrl) || other.accessTokenUrl == _this.accessTokenUrl)&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.clientSecret, _this.clientSecret) || other.clientSecret == _this.clientSecret)&&(identical(other.credentialsFilePath, _this.credentialsFilePath) || other.credentialsFilePath == _this.credentialsFilePath)&&(identical(other.redirectUrl, _this.redirectUrl) || other.redirectUrl == _this.redirectUrl)&&(identical(other.scope, _this.scope) || other.scope == _this.scope)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.codeChallengeMethod, _this.codeChallengeMethod) || other.codeChallengeMethod == _this.codeChallengeMethod)&&(identical(other.codeVerifier, _this.codeVerifier) || other.codeVerifier == _this.codeVerifier)&&(identical(other.codeChallenge, _this.codeChallenge) || other.codeChallenge == _this.codeChallenge)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken)&&(identical(other.identityToken, _this.identityToken) || other.identityToken == _this.identityToken)&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,grantType,authorizationUrl,accessTokenUrl,clientId,clientSecret,credentialsFilePath,redirectUrl,scope,state,codeChallengeMethod,codeVerifier,codeChallenge,username,password,refreshToken,identityToken,accessToken);
+int get hashCode {
+  final _this = this as AuthOAuth2Model;
+  return Object.hash(runtimeType,_this.grantType,_this.authorizationUrl,_this.accessTokenUrl,_this.clientId,_this.clientSecret,_this.credentialsFilePath,_this.redirectUrl,_this.scope,_this.state,_this.codeChallengeMethod,_this.codeVerifier,_this.codeChallenge,_this.username,_this.password,_this.refreshToken,_this.identityToken,_this.accessToken);
+}
 
 @override
 String toString() {
-  return 'AuthOAuth2Model(grantType: $grantType, authorizationUrl: $authorizationUrl, accessTokenUrl: $accessTokenUrl, clientId: $clientId, clientSecret: $clientSecret, credentialsFilePath: $credentialsFilePath, redirectUrl: $redirectUrl, scope: $scope, state: $state, codeChallengeMethod: $codeChallengeMethod, codeVerifier: $codeVerifier, codeChallenge: $codeChallenge, username: $username, password: $password, refreshToken: $refreshToken, identityToken: $identityToken, accessToken: $accessToken)';
+  final _this = this as AuthOAuth2Model;
+  return 'AuthOAuth2Model(grantType: ${_this.grantType}, authorizationUrl: ${_this.authorizationUrl}, accessTokenUrl: ${_this.accessTokenUrl}, clientId: ${_this.clientId}, clientSecret: ${_this.clientSecret}, credentialsFilePath: ${_this.credentialsFilePath}, redirectUrl: ${_this.redirectUrl}, scope: ${_this.scope}, state: ${_this.state}, codeChallengeMethod: ${_this.codeChallengeMethod}, codeVerifier: ${_this.codeVerifier}, codeChallenge: ${_this.codeChallenge}, username: ${_this.username}, password: ${_this.password}, refreshToken: ${_this.refreshToken}, identityToken: ${_this.identityToken}, accessToken: ${_this.accessToken})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AuthOAuth2ModelCopyWithImpl<$Res>
 /// Create a copy of AuthOAuth2Model
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? grantType = null,Object? authorizationUrl = null,Object? accessTokenUrl = null,Object? clientId = null,Object? clientSecret = null,Object? credentialsFilePath = freezed,Object? redirectUrl = freezed,Object? scope = freezed,Object? state = freezed,Object? codeChallengeMethod = null,Object? codeVerifier = freezed,Object? codeChallenge = freezed,Object? username = freezed,Object? password = freezed,Object? refreshToken = freezed,Object? identityToken = freezed,Object? accessToken = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AuthOAuth2Model(
 grantType: null == grantType ? _self.grantType : grantType // ignore: cast_nullable_to_non_nullable
 as OAuth2GrantType,authorizationUrl: null == authorizationUrl ? _self.authorizationUrl : authorizationUrl // ignore: cast_nullable_to_non_nullable
 as String,accessTokenUrl: null == accessTokenUrl ? _self.accessTokenUrl : accessTokenUrl // ignore: cast_nullable_to_non_nullable
@@ -259,16 +265,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthOAuth2Model&&(identical(other.grantType, grantType) || other.grantType == grantType)&&(identical(other.authorizationUrl, authorizationUrl) || other.authorizationUrl == authorizationUrl)&&(identical(other.accessTokenUrl, accessTokenUrl) || other.accessTokenUrl == accessTokenUrl)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientSecret, clientSecret) || other.clientSecret == clientSecret)&&(identical(other.credentialsFilePath, credentialsFilePath) || other.credentialsFilePath == credentialsFilePath)&&(identical(other.redirectUrl, redirectUrl) || other.redirectUrl == redirectUrl)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.state, state) || other.state == state)&&(identical(other.codeChallengeMethod, codeChallengeMethod) || other.codeChallengeMethod == codeChallengeMethod)&&(identical(other.codeVerifier, codeVerifier) || other.codeVerifier == codeVerifier)&&(identical(other.codeChallenge, codeChallenge) || other.codeChallenge == codeChallenge)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.identityToken, identityToken) || other.identityToken == identityToken)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthOAuth2Model&&(identical(other.grantType, grantType) || other.grantType == grantType)&&(identical(other.authorizationUrl, authorizationUrl) || other.authorizationUrl == authorizationUrl)&&(identical(other.accessTokenUrl, accessTokenUrl) || other.accessTokenUrl == accessTokenUrl)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientSecret, clientSecret) || other.clientSecret == clientSecret)&&(identical(other.credentialsFilePath, credentialsFilePath) || other.credentialsFilePath == credentialsFilePath)&&(identical(other.redirectUrl, redirectUrl) || other.redirectUrl == redirectUrl)&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.state, state) || other.state == state)&&(identical(other.codeChallengeMethod, codeChallengeMethod) || other.codeChallengeMethod == codeChallengeMethod)&&(identical(other.codeVerifier, codeVerifier) || other.codeVerifier == codeVerifier)&&(identical(other.codeChallenge, codeChallenge) || other.codeChallenge == codeChallenge)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.identityToken, identityToken) || other.identityToken == identityToken)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,grantType,authorizationUrl,accessTokenUrl,clientId,clientSecret,credentialsFilePath,redirectUrl,scope,state,codeChallengeMethod,codeVerifier,codeChallenge,username,password,refreshToken,identityToken,accessToken);
+int get hashCode {
+    return Object.hash(runtimeType,grantType,authorizationUrl,accessTokenUrl,clientId,clientSecret,credentialsFilePath,redirectUrl,scope,state,codeChallengeMethod,codeVerifier,codeChallenge,username,password,refreshToken,identityToken,accessToken);
+}
 
 @override
 String toString() {
-  return 'AuthOAuth2Model(grantType: $grantType, authorizationUrl: $authorizationUrl, accessTokenUrl: $accessTokenUrl, clientId: $clientId, clientSecret: $clientSecret, credentialsFilePath: $credentialsFilePath, redirectUrl: $redirectUrl, scope: $scope, state: $state, codeChallengeMethod: $codeChallengeMethod, codeVerifier: $codeVerifier, codeChallenge: $codeChallenge, username: $username, password: $password, refreshToken: $refreshToken, identityToken: $identityToken, accessToken: $accessToken)';
+    return 'AuthOAuth2Model(grantType: $grantType, authorizationUrl: $authorizationUrl, accessTokenUrl: $accessTokenUrl, clientId: $clientId, clientSecret: $clientSecret, credentialsFilePath: $credentialsFilePath, redirectUrl: $redirectUrl, scope: $scope, state: $state, codeChallengeMethod: $codeChallengeMethod, codeVerifier: $codeVerifier, codeChallenge: $codeChallenge, username: $username, password: $password, refreshToken: $refreshToken, identityToken: $identityToken, accessToken: $accessToken)';
 }
 
 

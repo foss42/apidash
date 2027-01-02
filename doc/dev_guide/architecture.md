@@ -128,6 +128,13 @@ User clicks Send →
 ## Data Models
 
 Models are defined using **Freezed** for immutability and **json_serializable** for JSON conversion.
+The root Pub workspace uses Melos 8.11 and manages repeated model generation,
+test/lint, and runtime dependency constraints through
+`melos.command.bootstrap` in the root `pubspec.yaml`. Package manifests that
+already use those dependencies are synchronized and marked by
+`melos bootstrap`; generated model files are then refreshed with
+`melos build-gen`. Package SDK minimums, local workspace dependencies, and
+example dependencies remain package-specific.
 
 | Model | File | Purpose |
 |-------|------|---------|

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'auth_jwt_model.dart';
@@ -9,6 +9,7 @@ part of 'auth_jwt_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AuthJwtModelCopyWith<AuthJwtModel> get copyWith => _$AuthJwtModelCopyWithImpl<A
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthJwtModel&&(identical(other.secret, secret) || other.secret == secret)&&(identical(other.privateKey, privateKey) || other.privateKey == privateKey)&&(identical(other.payload, payload) || other.payload == payload)&&(identical(other.addTokenTo, addTokenTo) || other.addTokenTo == addTokenTo)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm)&&(identical(other.isSecretBase64Encoded, isSecretBase64Encoded) || other.isSecretBase64Encoded == isSecretBase64Encoded)&&(identical(other.headerPrefix, headerPrefix) || other.headerPrefix == headerPrefix)&&(identical(other.queryParamKey, queryParamKey) || other.queryParamKey == queryParamKey)&&(identical(other.header, header) || other.header == header));
+  final _this = this as AuthJwtModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthJwtModel&&(identical(other.secret, _this.secret) || other.secret == _this.secret)&&(identical(other.privateKey, _this.privateKey) || other.privateKey == _this.privateKey)&&(identical(other.payload, _this.payload) || other.payload == _this.payload)&&(identical(other.addTokenTo, _this.addTokenTo) || other.addTokenTo == _this.addTokenTo)&&(identical(other.algorithm, _this.algorithm) || other.algorithm == _this.algorithm)&&(identical(other.isSecretBase64Encoded, _this.isSecretBase64Encoded) || other.isSecretBase64Encoded == _this.isSecretBase64Encoded)&&(identical(other.headerPrefix, _this.headerPrefix) || other.headerPrefix == _this.headerPrefix)&&(identical(other.queryParamKey, _this.queryParamKey) || other.queryParamKey == _this.queryParamKey)&&(identical(other.header, _this.header) || other.header == _this.header));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,secret,privateKey,payload,addTokenTo,algorithm,isSecretBase64Encoded,headerPrefix,queryParamKey,header);
+int get hashCode {
+  final _this = this as AuthJwtModel;
+  return Object.hash(runtimeType,_this.secret,_this.privateKey,_this.payload,_this.addTokenTo,_this.algorithm,_this.isSecretBase64Encoded,_this.headerPrefix,_this.queryParamKey,_this.header);
+}
 
 @override
 String toString() {
-  return 'AuthJwtModel(secret: $secret, privateKey: $privateKey, payload: $payload, addTokenTo: $addTokenTo, algorithm: $algorithm, isSecretBase64Encoded: $isSecretBase64Encoded, headerPrefix: $headerPrefix, queryParamKey: $queryParamKey, header: $header)';
+  final _this = this as AuthJwtModel;
+  return 'AuthJwtModel(secret: ${_this.secret}, privateKey: ${_this.privateKey}, payload: ${_this.payload}, addTokenTo: ${_this.addTokenTo}, algorithm: ${_this.algorithm}, isSecretBase64Encoded: ${_this.isSecretBase64Encoded}, headerPrefix: ${_this.headerPrefix}, queryParamKey: ${_this.queryParamKey}, header: ${_this.header})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AuthJwtModelCopyWithImpl<$Res>
 /// Create a copy of AuthJwtModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? secret = null,Object? privateKey = freezed,Object? payload = null,Object? addTokenTo = null,Object? algorithm = null,Object? isSecretBase64Encoded = null,Object? headerPrefix = null,Object? queryParamKey = null,Object? header = null,}) {
-  return _then(_self.copyWith(
+  return _then(AuthJwtModel(
 secret: null == secret ? _self.secret : secret // ignore: cast_nullable_to_non_nullable
 as String,privateKey: freezed == privateKey ? _self.privateKey : privateKey // ignore: cast_nullable_to_non_nullable
 as String?,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
@@ -243,16 +249,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthJwtModel&&(identical(other.secret, secret) || other.secret == secret)&&(identical(other.privateKey, privateKey) || other.privateKey == privateKey)&&(identical(other.payload, payload) || other.payload == payload)&&(identical(other.addTokenTo, addTokenTo) || other.addTokenTo == addTokenTo)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm)&&(identical(other.isSecretBase64Encoded, isSecretBase64Encoded) || other.isSecretBase64Encoded == isSecretBase64Encoded)&&(identical(other.headerPrefix, headerPrefix) || other.headerPrefix == headerPrefix)&&(identical(other.queryParamKey, queryParamKey) || other.queryParamKey == queryParamKey)&&(identical(other.header, header) || other.header == header));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthJwtModel&&(identical(other.secret, secret) || other.secret == secret)&&(identical(other.privateKey, privateKey) || other.privateKey == privateKey)&&(identical(other.payload, payload) || other.payload == payload)&&(identical(other.addTokenTo, addTokenTo) || other.addTokenTo == addTokenTo)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm)&&(identical(other.isSecretBase64Encoded, isSecretBase64Encoded) || other.isSecretBase64Encoded == isSecretBase64Encoded)&&(identical(other.headerPrefix, headerPrefix) || other.headerPrefix == headerPrefix)&&(identical(other.queryParamKey, queryParamKey) || other.queryParamKey == queryParamKey)&&(identical(other.header, header) || other.header == header));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,secret,privateKey,payload,addTokenTo,algorithm,isSecretBase64Encoded,headerPrefix,queryParamKey,header);
+int get hashCode {
+    return Object.hash(runtimeType,secret,privateKey,payload,addTokenTo,algorithm,isSecretBase64Encoded,headerPrefix,queryParamKey,header);
+}
 
 @override
 String toString() {
-  return 'AuthJwtModel(secret: $secret, privateKey: $privateKey, payload: $payload, addTokenTo: $addTokenTo, algorithm: $algorithm, isSecretBase64Encoded: $isSecretBase64Encoded, headerPrefix: $headerPrefix, queryParamKey: $queryParamKey, header: $header)';
+    return 'AuthJwtModel(secret: $secret, privateKey: $privateKey, payload: $payload, addTokenTo: $addTokenTo, algorithm: $algorithm, isSecretBase64Encoded: $isSecretBase64Encoded, headerPrefix: $headerPrefix, queryParamKey: $queryParamKey, header: $header)';
 }
 
 

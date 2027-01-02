@@ -21,6 +21,9 @@ As API Dash is a monorepo with multi-package architecture we use [melos](https:/
 dart pub global activate melos
 ```
 
+Run `command -v melos` (macOS/Linux) or `where.exe melos` (Windows) to check that your shell can find Melos. If no path is returned, add the directory shown in Dart's activation warning to `PATH` and retry in a new terminal.
+On macOS and Linux, the default directory is `$HOME/.pub-cache/bin`. See [Dart's PATH instructions](https://dart.dev/tools/pub/cmd/pub-global#running-a-script-from-your-path) for platform-specific steps.
+
 Bootstrap to initialize the workspace, link local packages together and install remaining package dependencies. 
 
 ```

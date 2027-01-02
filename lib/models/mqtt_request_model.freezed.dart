@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'mqtt_request_model.dart';
@@ -9,27 +9,24 @@ part of 'mqtt_request_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MQTTRequestModel {
 
- String get brokerUrl; int get port; String? get clientId; String? get username; String? get password; MQTTVersion get version; List<NameValueModel> get subscribedTopics; List<bool> get isTopicEnabledList; bool get useTLS; bool get useWebSocket; int get qos; List<WebSocketMessage> get messageHistory; String get message; String get publishTopic;// ── TLS (carry-over from the TLS agent) ──────────────────────────────
-/// When true, the TLS handshake will accept self-signed / untrusted
+ String get brokerUrl; int get port; String? get clientId; String? get username; String? get password; MQTTVersion get version; List<NameValueModel> get subscribedTopics; List<bool> get isTopicEnabledList; bool get useTLS; bool get useWebSocket; int get qos; List<WebSocketMessage> get messageHistory; String get message; String get publishTopic;/// When true, the TLS handshake will accept self-signed / untrusted
 /// certificates (wires `onBadCertificate` in [ConnectionManager]). Lets
 /// brokers like `test.mosquitto.org:8883` (private "Mosquitto CA") connect.
 /// Default false — strict validation, the safe default.
- bool get allowInvalidCertificates;// ── MQTT v5 only ─────────────────────────────────────────────────────
-/// v5 User Properties attached to the CONNECT and PUBLISH packets
+ bool get allowInvalidCertificates;/// v5 User Properties attached to the CONNECT and PUBLISH packets
 /// (key/value metadata, analogous to HTTP headers). Ignored for v3.1.1.
  List<NameValueModel> get userProperties; List<bool> get isUserPropertyEnabledList;/// v5 Request/Response: response topic + correlation data on PUBLISH.
  String get responseTopic; String get correlationData;/// v5 Session Expiry Interval (seconds). Replaces the v3 binary
 /// clean-session flag. 0 = session ends on disconnect (clean start).
  int get sessionExpiryInterval;/// v5 per-publish Message Expiry Interval (TTL, seconds). 0 = no expiry.
- int get messageExpiryInterval;// ── Keep Alive & Retain ──────────────────────────────────────────────
- int get keepAlivePeriod; bool get retainMessage;// ── Last Will & Testament (LWT) ──────────────────────────────────────
- String get willTopic; String get willMessage; bool get willRetain; int get willQos;
+ int get messageExpiryInterval; int get keepAlivePeriod; bool get retainMessage; String get willTopic; String get willMessage; bool get willRetain; int get willQos;
 /// Create a copy of MQTTRequestModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -42,16 +39,21 @@ $MQTTRequestModelCopyWith<MQTTRequestModel> get copyWith => _$MQTTRequestModelCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MQTTRequestModel&&(identical(other.brokerUrl, brokerUrl) || other.brokerUrl == brokerUrl)&&(identical(other.port, port) || other.port == port)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.subscribedTopics, subscribedTopics)&&const DeepCollectionEquality().equals(other.isTopicEnabledList, isTopicEnabledList)&&(identical(other.useTLS, useTLS) || other.useTLS == useTLS)&&(identical(other.useWebSocket, useWebSocket) || other.useWebSocket == useWebSocket)&&(identical(other.qos, qos) || other.qos == qos)&&const DeepCollectionEquality().equals(other.messageHistory, messageHistory)&&(identical(other.message, message) || other.message == message)&&(identical(other.publishTopic, publishTopic) || other.publishTopic == publishTopic)&&(identical(other.allowInvalidCertificates, allowInvalidCertificates) || other.allowInvalidCertificates == allowInvalidCertificates)&&const DeepCollectionEquality().equals(other.userProperties, userProperties)&&const DeepCollectionEquality().equals(other.isUserPropertyEnabledList, isUserPropertyEnabledList)&&(identical(other.responseTopic, responseTopic) || other.responseTopic == responseTopic)&&(identical(other.correlationData, correlationData) || other.correlationData == correlationData)&&(identical(other.sessionExpiryInterval, sessionExpiryInterval) || other.sessionExpiryInterval == sessionExpiryInterval)&&(identical(other.messageExpiryInterval, messageExpiryInterval) || other.messageExpiryInterval == messageExpiryInterval)&&(identical(other.keepAlivePeriod, keepAlivePeriod) || other.keepAlivePeriod == keepAlivePeriod)&&(identical(other.retainMessage, retainMessage) || other.retainMessage == retainMessage)&&(identical(other.willTopic, willTopic) || other.willTopic == willTopic)&&(identical(other.willMessage, willMessage) || other.willMessage == willMessage)&&(identical(other.willRetain, willRetain) || other.willRetain == willRetain)&&(identical(other.willQos, willQos) || other.willQos == willQos));
+  final _this = this as MQTTRequestModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MQTTRequestModel&&(identical(other.brokerUrl, _this.brokerUrl) || other.brokerUrl == _this.brokerUrl)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.version, _this.version) || other.version == _this.version)&&const DeepCollectionEquality().equals(other.subscribedTopics, _this.subscribedTopics)&&const DeepCollectionEquality().equals(other.isTopicEnabledList, _this.isTopicEnabledList)&&(identical(other.useTLS, _this.useTLS) || other.useTLS == _this.useTLS)&&(identical(other.useWebSocket, _this.useWebSocket) || other.useWebSocket == _this.useWebSocket)&&(identical(other.qos, _this.qos) || other.qos == _this.qos)&&const DeepCollectionEquality().equals(other.messageHistory, _this.messageHistory)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.publishTopic, _this.publishTopic) || other.publishTopic == _this.publishTopic)&&(identical(other.allowInvalidCertificates, _this.allowInvalidCertificates) || other.allowInvalidCertificates == _this.allowInvalidCertificates)&&const DeepCollectionEquality().equals(other.userProperties, _this.userProperties)&&const DeepCollectionEquality().equals(other.isUserPropertyEnabledList, _this.isUserPropertyEnabledList)&&(identical(other.responseTopic, _this.responseTopic) || other.responseTopic == _this.responseTopic)&&(identical(other.correlationData, _this.correlationData) || other.correlationData == _this.correlationData)&&(identical(other.sessionExpiryInterval, _this.sessionExpiryInterval) || other.sessionExpiryInterval == _this.sessionExpiryInterval)&&(identical(other.messageExpiryInterval, _this.messageExpiryInterval) || other.messageExpiryInterval == _this.messageExpiryInterval)&&(identical(other.keepAlivePeriod, _this.keepAlivePeriod) || other.keepAlivePeriod == _this.keepAlivePeriod)&&(identical(other.retainMessage, _this.retainMessage) || other.retainMessage == _this.retainMessage)&&(identical(other.willTopic, _this.willTopic) || other.willTopic == _this.willTopic)&&(identical(other.willMessage, _this.willMessage) || other.willMessage == _this.willMessage)&&(identical(other.willRetain, _this.willRetain) || other.willRetain == _this.willRetain)&&(identical(other.willQos, _this.willQos) || other.willQos == _this.willQos));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,brokerUrl,port,clientId,username,password,version,const DeepCollectionEquality().hash(subscribedTopics),const DeepCollectionEquality().hash(isTopicEnabledList),useTLS,useWebSocket,qos,const DeepCollectionEquality().hash(messageHistory),message,publishTopic,allowInvalidCertificates,const DeepCollectionEquality().hash(userProperties),const DeepCollectionEquality().hash(isUserPropertyEnabledList),responseTopic,correlationData,sessionExpiryInterval,messageExpiryInterval,keepAlivePeriod,retainMessage,willTopic,willMessage,willRetain,willQos]);
+int get hashCode {
+  final _this = this as MQTTRequestModel;
+  return Object.hashAll([runtimeType,_this.brokerUrl,_this.port,_this.clientId,_this.username,_this.password,_this.version,const DeepCollectionEquality().hash(_this.subscribedTopics),const DeepCollectionEquality().hash(_this.isTopicEnabledList),_this.useTLS,_this.useWebSocket,_this.qos,const DeepCollectionEquality().hash(_this.messageHistory),_this.message,_this.publishTopic,_this.allowInvalidCertificates,const DeepCollectionEquality().hash(_this.userProperties),const DeepCollectionEquality().hash(_this.isUserPropertyEnabledList),_this.responseTopic,_this.correlationData,_this.sessionExpiryInterval,_this.messageExpiryInterval,_this.keepAlivePeriod,_this.retainMessage,_this.willTopic,_this.willMessage,_this.willRetain,_this.willQos]);
+}
 
 @override
 String toString() {
-  return 'MQTTRequestModel(brokerUrl: $brokerUrl, port: $port, clientId: $clientId, username: $username, password: $password, version: $version, subscribedTopics: $subscribedTopics, isTopicEnabledList: $isTopicEnabledList, useTLS: $useTLS, useWebSocket: $useWebSocket, qos: $qos, messageHistory: $messageHistory, message: $message, publishTopic: $publishTopic, allowInvalidCertificates: $allowInvalidCertificates, userProperties: $userProperties, isUserPropertyEnabledList: $isUserPropertyEnabledList, responseTopic: $responseTopic, correlationData: $correlationData, sessionExpiryInterval: $sessionExpiryInterval, messageExpiryInterval: $messageExpiryInterval, keepAlivePeriod: $keepAlivePeriod, retainMessage: $retainMessage, willTopic: $willTopic, willMessage: $willMessage, willRetain: $willRetain, willQos: $willQos)';
+  final _this = this as MQTTRequestModel;
+  return 'MQTTRequestModel(brokerUrl: ${_this.brokerUrl}, port: ${_this.port}, clientId: ${_this.clientId}, username: ${_this.username}, password: ${_this.password}, version: ${_this.version}, subscribedTopics: ${_this.subscribedTopics}, isTopicEnabledList: ${_this.isTopicEnabledList}, useTLS: ${_this.useTLS}, useWebSocket: ${_this.useWebSocket}, qos: ${_this.qos}, messageHistory: ${_this.messageHistory}, message: ${_this.message}, publishTopic: ${_this.publishTopic}, allowInvalidCertificates: ${_this.allowInvalidCertificates}, userProperties: ${_this.userProperties}, isUserPropertyEnabledList: ${_this.isUserPropertyEnabledList}, responseTopic: ${_this.responseTopic}, correlationData: ${_this.correlationData}, sessionExpiryInterval: ${_this.sessionExpiryInterval}, messageExpiryInterval: ${_this.messageExpiryInterval}, keepAlivePeriod: ${_this.keepAlivePeriod}, retainMessage: ${_this.retainMessage}, willTopic: ${_this.willTopic}, willMessage: ${_this.willMessage}, willRetain: ${_this.willRetain}, willQos: ${_this.willQos})';
 }
 
 
@@ -80,7 +82,7 @@ class _$MQTTRequestModelCopyWithImpl<$Res>
 /// Create a copy of MQTTRequestModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? brokerUrl = null,Object? port = null,Object? clientId = freezed,Object? username = freezed,Object? password = freezed,Object? version = null,Object? subscribedTopics = null,Object? isTopicEnabledList = null,Object? useTLS = null,Object? useWebSocket = null,Object? qos = null,Object? messageHistory = null,Object? message = null,Object? publishTopic = null,Object? allowInvalidCertificates = null,Object? userProperties = null,Object? isUserPropertyEnabledList = null,Object? responseTopic = null,Object? correlationData = null,Object? sessionExpiryInterval = null,Object? messageExpiryInterval = null,Object? keepAlivePeriod = null,Object? retainMessage = null,Object? willTopic = null,Object? willMessage = null,Object? willRetain = null,Object? willQos = null,}) {
-  return _then(_self.copyWith(
+  return _then(MQTTRequestModel(
 brokerUrl: null == brokerUrl ? _self.brokerUrl : brokerUrl // ignore: cast_nullable_to_non_nullable
 as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
 as int,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
@@ -249,7 +251,7 @@ return $default(_that.brokerUrl,_that.port,_that.clientId,_that.username,_that.p
 
 @JsonSerializable(explicitToJson: true, anyMap: true)
 class _MQTTRequestModel extends MQTTRequestModel {
-  const _MQTTRequestModel({required this.brokerUrl, this.port = 1883, this.clientId, this.username, this.password, this.version = MQTTVersion.v5, final  List<NameValueModel> subscribedTopics = const [], final  List<bool> isTopicEnabledList = const [], this.useTLS = false, this.useWebSocket = false, this.qos = 0, final  List<WebSocketMessage> messageHistory = const [], this.message = "", this.publishTopic = "", this.allowInvalidCertificates = false, final  List<NameValueModel> userProperties = const [], final  List<bool> isUserPropertyEnabledList = const [], this.responseTopic = "", this.correlationData = "", this.sessionExpiryInterval = 0, this.messageExpiryInterval = 0, this.keepAlivePeriod = 60, this.retainMessage = false, this.willTopic = "", this.willMessage = "", this.willRetain = false, this.willQos = 0}): _subscribedTopics = subscribedTopics,_isTopicEnabledList = isTopicEnabledList,_messageHistory = messageHistory,_userProperties = userProperties,_isUserPropertyEnabledList = isUserPropertyEnabledList,super._();
+  const _MQTTRequestModel({required this.brokerUrl, this.port = 1883, this.clientId, this.username, this.password, this.version = MQTTVersion.v5,  List<NameValueModel> subscribedTopics = const [],  List<bool> isTopicEnabledList = const [], this.useTLS = false, this.useWebSocket = false, this.qos = 0,  List<WebSocketMessage> messageHistory = const [], this.message = "", this.publishTopic = "", this.allowInvalidCertificates = false,  List<NameValueModel> userProperties = const [],  List<bool> isUserPropertyEnabledList = const [], this.responseTopic = "", this.correlationData = "", this.sessionExpiryInterval = 0, this.messageExpiryInterval = 0, this.keepAlivePeriod = 60, this.retainMessage = false, this.willTopic = "", this.willMessage = "", this.willRetain = false, this.willQos = 0}): _subscribedTopics = subscribedTopics,_isTopicEnabledList = isTopicEnabledList,_messageHistory = messageHistory,_userProperties = userProperties,_isUserPropertyEnabledList = isUserPropertyEnabledList,super._();
   factory _MQTTRequestModel.fromJson(Map<String, dynamic> json) => _$MQTTRequestModelFromJson(json);
 
 @override final  String brokerUrl;
@@ -284,17 +286,14 @@ class _MQTTRequestModel extends MQTTRequestModel {
 
 @override@JsonKey() final  String message;
 @override@JsonKey() final  String publishTopic;
-// ── TLS (carry-over from the TLS agent) ──────────────────────────────
 /// When true, the TLS handshake will accept self-signed / untrusted
 /// certificates (wires `onBadCertificate` in [ConnectionManager]). Lets
 /// brokers like `test.mosquitto.org:8883` (private "Mosquitto CA") connect.
 /// Default false — strict validation, the safe default.
 @override@JsonKey() final  bool allowInvalidCertificates;
-// ── MQTT v5 only ─────────────────────────────────────────────────────
 /// v5 User Properties attached to the CONNECT and PUBLISH packets
 /// (key/value metadata, analogous to HTTP headers). Ignored for v3.1.1.
  final  List<NameValueModel> _userProperties;
-// ── MQTT v5 only ─────────────────────────────────────────────────────
 /// v5 User Properties attached to the CONNECT and PUBLISH packets
 /// (key/value metadata, analogous to HTTP headers). Ignored for v3.1.1.
 @override@JsonKey() List<NameValueModel> get userProperties {
@@ -318,10 +317,8 @@ class _MQTTRequestModel extends MQTTRequestModel {
 @override@JsonKey() final  int sessionExpiryInterval;
 /// v5 per-publish Message Expiry Interval (TTL, seconds). 0 = no expiry.
 @override@JsonKey() final  int messageExpiryInterval;
-// ── Keep Alive & Retain ──────────────────────────────────────────────
 @override@JsonKey() final  int keepAlivePeriod;
 @override@JsonKey() final  bool retainMessage;
-// ── Last Will & Testament (LWT) ──────────────────────────────────────
 @override@JsonKey() final  String willTopic;
 @override@JsonKey() final  String willMessage;
 @override@JsonKey() final  bool willRetain;
@@ -340,16 +337,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MQTTRequestModel&&(identical(other.brokerUrl, brokerUrl) || other.brokerUrl == brokerUrl)&&(identical(other.port, port) || other.port == port)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other._subscribedTopics, _subscribedTopics)&&const DeepCollectionEquality().equals(other._isTopicEnabledList, _isTopicEnabledList)&&(identical(other.useTLS, useTLS) || other.useTLS == useTLS)&&(identical(other.useWebSocket, useWebSocket) || other.useWebSocket == useWebSocket)&&(identical(other.qos, qos) || other.qos == qos)&&const DeepCollectionEquality().equals(other._messageHistory, _messageHistory)&&(identical(other.message, message) || other.message == message)&&(identical(other.publishTopic, publishTopic) || other.publishTopic == publishTopic)&&(identical(other.allowInvalidCertificates, allowInvalidCertificates) || other.allowInvalidCertificates == allowInvalidCertificates)&&const DeepCollectionEquality().equals(other._userProperties, _userProperties)&&const DeepCollectionEquality().equals(other._isUserPropertyEnabledList, _isUserPropertyEnabledList)&&(identical(other.responseTopic, responseTopic) || other.responseTopic == responseTopic)&&(identical(other.correlationData, correlationData) || other.correlationData == correlationData)&&(identical(other.sessionExpiryInterval, sessionExpiryInterval) || other.sessionExpiryInterval == sessionExpiryInterval)&&(identical(other.messageExpiryInterval, messageExpiryInterval) || other.messageExpiryInterval == messageExpiryInterval)&&(identical(other.keepAlivePeriod, keepAlivePeriod) || other.keepAlivePeriod == keepAlivePeriod)&&(identical(other.retainMessage, retainMessage) || other.retainMessage == retainMessage)&&(identical(other.willTopic, willTopic) || other.willTopic == willTopic)&&(identical(other.willMessage, willMessage) || other.willMessage == willMessage)&&(identical(other.willRetain, willRetain) || other.willRetain == willRetain)&&(identical(other.willQos, willQos) || other.willQos == willQos));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MQTTRequestModel&&(identical(other.brokerUrl, brokerUrl) || other.brokerUrl == brokerUrl)&&(identical(other.port, port) || other.port == port)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.subscribedTopics, _subscribedTopics)&&const DeepCollectionEquality().equals(other.isTopicEnabledList, _isTopicEnabledList)&&(identical(other.useTLS, useTLS) || other.useTLS == useTLS)&&(identical(other.useWebSocket, useWebSocket) || other.useWebSocket == useWebSocket)&&(identical(other.qos, qos) || other.qos == qos)&&const DeepCollectionEquality().equals(other.messageHistory, _messageHistory)&&(identical(other.message, message) || other.message == message)&&(identical(other.publishTopic, publishTopic) || other.publishTopic == publishTopic)&&(identical(other.allowInvalidCertificates, allowInvalidCertificates) || other.allowInvalidCertificates == allowInvalidCertificates)&&const DeepCollectionEquality().equals(other.userProperties, _userProperties)&&const DeepCollectionEquality().equals(other.isUserPropertyEnabledList, _isUserPropertyEnabledList)&&(identical(other.responseTopic, responseTopic) || other.responseTopic == responseTopic)&&(identical(other.correlationData, correlationData) || other.correlationData == correlationData)&&(identical(other.sessionExpiryInterval, sessionExpiryInterval) || other.sessionExpiryInterval == sessionExpiryInterval)&&(identical(other.messageExpiryInterval, messageExpiryInterval) || other.messageExpiryInterval == messageExpiryInterval)&&(identical(other.keepAlivePeriod, keepAlivePeriod) || other.keepAlivePeriod == keepAlivePeriod)&&(identical(other.retainMessage, retainMessage) || other.retainMessage == retainMessage)&&(identical(other.willTopic, willTopic) || other.willTopic == willTopic)&&(identical(other.willMessage, willMessage) || other.willMessage == willMessage)&&(identical(other.willRetain, willRetain) || other.willRetain == willRetain)&&(identical(other.willQos, willQos) || other.willQos == willQos));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,brokerUrl,port,clientId,username,password,version,const DeepCollectionEquality().hash(_subscribedTopics),const DeepCollectionEquality().hash(_isTopicEnabledList),useTLS,useWebSocket,qos,const DeepCollectionEquality().hash(_messageHistory),message,publishTopic,allowInvalidCertificates,const DeepCollectionEquality().hash(_userProperties),const DeepCollectionEquality().hash(_isUserPropertyEnabledList),responseTopic,correlationData,sessionExpiryInterval,messageExpiryInterval,keepAlivePeriod,retainMessage,willTopic,willMessage,willRetain,willQos]);
+int get hashCode {
+    return Object.hashAll([runtimeType,brokerUrl,port,clientId,username,password,version,const DeepCollectionEquality().hash(_subscribedTopics),const DeepCollectionEquality().hash(_isTopicEnabledList),useTLS,useWebSocket,qos,const DeepCollectionEquality().hash(_messageHistory),message,publishTopic,allowInvalidCertificates,const DeepCollectionEquality().hash(_userProperties),const DeepCollectionEquality().hash(_isUserPropertyEnabledList),responseTopic,correlationData,sessionExpiryInterval,messageExpiryInterval,keepAlivePeriod,retainMessage,willTopic,willMessage,willRetain,willQos]);
+}
 
 @override
 String toString() {
-  return 'MQTTRequestModel(brokerUrl: $brokerUrl, port: $port, clientId: $clientId, username: $username, password: $password, version: $version, subscribedTopics: $subscribedTopics, isTopicEnabledList: $isTopicEnabledList, useTLS: $useTLS, useWebSocket: $useWebSocket, qos: $qos, messageHistory: $messageHistory, message: $message, publishTopic: $publishTopic, allowInvalidCertificates: $allowInvalidCertificates, userProperties: $userProperties, isUserPropertyEnabledList: $isUserPropertyEnabledList, responseTopic: $responseTopic, correlationData: $correlationData, sessionExpiryInterval: $sessionExpiryInterval, messageExpiryInterval: $messageExpiryInterval, keepAlivePeriod: $keepAlivePeriod, retainMessage: $retainMessage, willTopic: $willTopic, willMessage: $willMessage, willRetain: $willRetain, willQos: $willQos)';
+    return 'MQTTRequestModel(brokerUrl: $brokerUrl, port: $port, clientId: $clientId, username: $username, password: $password, version: $version, subscribedTopics: $subscribedTopics, isTopicEnabledList: $isTopicEnabledList, useTLS: $useTLS, useWebSocket: $useWebSocket, qos: $qos, messageHistory: $messageHistory, message: $message, publishTopic: $publishTopic, allowInvalidCertificates: $allowInvalidCertificates, userProperties: $userProperties, isUserPropertyEnabledList: $isUserPropertyEnabledList, responseTopic: $responseTopic, correlationData: $correlationData, sessionExpiryInterval: $sessionExpiryInterval, messageExpiryInterval: $messageExpiryInterval, keepAlivePeriod: $keepAlivePeriod, retainMessage: $retainMessage, willTopic: $willTopic, willMessage: $willMessage, willRetain: $willRetain, willQos: $willQos)';
 }
 
 
