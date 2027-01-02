@@ -44,13 +44,20 @@ class Codegen {
     if (httpRequestModel == null) {
       return "";
     }
-    String url = httpRequestModel.url;
+    String url = httpRequestModel.url.trim();
 
     if (url.isEmpty) {
       url = kDefaultUri;
     }
-    if (!url.contains("://") && url.isNotEmpty) {
-      url = "${defaultUriScheme.name}://$url";
+    if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(url) && url.isNotEmpty) {
+      final (uri, _) = getValidRequestUri(
+        url,
+        null,
+        defaultUriScheme: defaultUriScheme,
+      );
+
+      final scheme = uri?.scheme ?? defaultUriScheme.name;
+      url = "$scheme://$url";
     }
     var rM = httpRequestModel.copyWith(url: url);
 
