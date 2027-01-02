@@ -38,7 +38,7 @@ class HistoryMetaStateNotifier
   HistoryMetaStateNotifier(this.ref, this.hiveHandler) : super(null) {
     var status = loadHistoryMetas();
     Future.microtask(() {
-      if (status) {
+      if (status && _selectionVersion == 0) {
         final temporalGroups = getTemporalGroups(state?.values.toList());
         final latestRequestId = getLatestRequestId(temporalGroups);
         if (latestRequestId != null) {
@@ -50,6 +50,9 @@ class HistoryMetaStateNotifier
 
   final Ref ref;
   final HiveHandler hiveHandler;
+  int _selectionVersion = 0;
+  String? _pendingHistoryId;
+  int _pendingVersion = 0;
 
   bool loadHistoryMetas() {
     List<String>? historyIds = hiveHandler.getHistoryIds();
@@ -72,41 +75,62 @@ class HistoryMetaStateNotifier
   }
 
   Future<void> loadHistoryRequest(String id) async {
+    final version = ++_selectionVersion;
+    _pendingHistoryId = id;
+    _pendingVersion = version;
     var jsonModel = await hiveHandler.getHistoryRequest(id);
-    if (jsonModel != null) {
+    if (_pendingVersion == version) {
+      _pendingHistoryId = null;
+    }
+    if (mounted && version == _selectionVersion && jsonModel != null) {
       var jsonMap = Map<String, Object?>.from(jsonModel);
       var historyRequestModelFromJson = HistoryRequestModel.fromJson(jsonMap);
       ref.read(selectedHistoryRequestModelProvider.notifier).state =
           historyRequestModelFromJson;
+    ref.read(selectedHistoryIdStateProvider.notifier).state = id;
+    }
+  }
+
+  Future<void> addHistoryRequest(HistoryRequestModel model) async {
+    final id = model.historyId;
+    state = {...state ?? {}, id: model.metaData};
+    ++_selectionVersion;
+    _pendingHistoryId = null;
+    ref.read(selectedHistoryRequestModelProvider.notifier).state = model;
+    ref.read(selectedHistoryIdStateProvider.notifier).state = id;
+    await Future.wait([
+      hiveHandler.setHistoryIds(state!.keys.toList()),
+      hiveHandler.setHistoryMeta(id, model.metaData.toJson()),
+      hiveHandler.setHistoryRequest(id, model.toJson()),
+    ]);
+  }
+
+  Future<void> editHistoryRequest(HistoryRequestModel model) async {
+    final id = model.historyId;
+    final isNew = !(state?.containsKey(id) ?? false);
+    state = {...state ?? {}, id: model.metaData};
+    if (_pendingHistoryId == id) {
+      // The entry being opened just got a newer update, so the pending
+      // disk read is stale. Show the update instead of the old copy.
+      ++_selectionVersion;
+      _pendingHistoryId = null;
+      ref.read(selectedHistoryRequestModelProvider.notifier).state = model;
       ref.read(selectedHistoryIdStateProvider.notifier).state = id;
+    } else if (ref.read(selectedHistoryIdStateProvider) == id) {
+      // Update the shown entry, but do not cancel a pending load of a
+      // different entry the user just tapped.
+      ref.read(selectedHistoryRequestModelProvider.notifier).state = model;
     }
-  }
-
-  void addHistoryRequest(HistoryRequestModel model) async {
-    final id = model.historyId;
-    state = {...state ?? {}, id: model.metaData};
-    final List<String> updatedHistoryKeys = state == null
-        ? [id]
-        : [...state!.keys, id];
-    hiveHandler.setHistoryIds(updatedHistoryKeys);
-    hiveHandler.setHistoryMeta(id, model.metaData.toJson());
-    await hiveHandler.setHistoryRequest(id, model.toJson());
-    await loadHistoryRequest(id);
-  }
-
-  void editHistoryRequest(HistoryRequestModel model) async {
-    final id = model.historyId;
-    state = {...state ?? {}, id: model.metaData};
-    final existingKeys = state?.keys.toList() ?? [];
-    if (!existingKeys.contains(id)) {
-      hiveHandler.setHistoryIds([...existingKeys, id]);
-    }
-    hiveHandler.setHistoryMeta(id, model.metaData.toJson());
-    await hiveHandler.setHistoryRequest(id, model.toJson());
-    await loadHistoryRequest(id);
+    await Future.wait([
+      if (isNew) hiveHandler.setHistoryIds(state!.keys.toList()),
+      hiveHandler.setHistoryMeta(id, model.metaData.toJson()),
+      hiveHandler.setHistoryRequest(id, model.toJson()),
+    ]);
   }
 
   Future<void> clearAllHistory() async {
+    ++_selectionVersion;
+    _pendingHistoryId = null;
     await hiveHandler.clearAllHistory();
     ref.read(selectedHistoryIdStateProvider.notifier).state = null;
     ref.read(selectedHistoryRequestModelProvider.notifier).state = null;
