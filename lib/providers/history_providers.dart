@@ -82,7 +82,7 @@ class HistoryMetaStateNotifier
     }
   }
 
-  void addHistoryRequest(HistoryRequestModel model) async {
+  Future<void> addHistoryRequest(HistoryRequestModel model) async {
     final id = model.historyId;
     state = {...state ?? {}, id: model.metaData};
     final List<String> updatedHistoryKeys = state == null
@@ -94,7 +94,7 @@ class HistoryMetaStateNotifier
     await loadHistoryRequest(id);
   }
 
-  void editHistoryRequest(HistoryRequestModel model) async {
+  Future<void> editHistoryRequest(HistoryRequestModel model) async {
     final id = model.historyId;
     state = {...state ?? {}, id: model.metaData};
     final existingKeys = state?.keys.toList() ?? [];

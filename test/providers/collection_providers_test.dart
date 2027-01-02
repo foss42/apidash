@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:apidash/screens/home_page/editor_pane/details_card/request_pane/request_body.dart';
 import 'package:apidash/widgets/editor.dart';
 import 'package:apidash/widgets/response_body.dart';
@@ -6,8 +8,89 @@ import 'package:apidash_core/apidash_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:apidash/models/models.dart';
 import 'package:apidash/providers/providers.dart';
+import 'package:apidash/services/connection_manager.dart';
+import 'package:apidash/services/hive_services.dart';
 import 'helpers.dart';
+
+class _DefaultHttpOverrides extends HttpOverrides {}
+
+class _GatedHistoryNotifier extends HistoryMetaStateNotifier {
+  _GatedHistoryNotifier(
+    super.ref,
+    super.hiveHandler,
+    this.started,
+    this.release,
+  );
+
+  final Completer<void> started;
+  final Completer<void> release;
+  var addCount = 0;
+
+  @override
+  Future<void> addHistoryRequest(HistoryRequestModel model) async {
+    addCount++;
+    if (addCount == 1) {
+      started.complete();
+      await release.future;
+    }
+    await super.addHistoryRequest(model);
+  }
+}
+
+class _FailingHistoryNotifier extends HistoryMetaStateNotifier {
+  _FailingHistoryNotifier(super.ref, super.hiveHandler);
+
+  var addCount = 0;
+
+  @override
+  Future<void> addHistoryRequest(HistoryRequestModel model) async {
+    addCount++;
+    if (addCount == 1) throw StateError('controlled history write failure');
+    await super.addHistoryRequest(model);
+  }
+}
+
+class _FailingNonHttpHistoryNotifier extends HistoryMetaStateNotifier {
+  _FailingNonHttpHistoryNotifier(
+    super.ref,
+    super.hiveHandler,
+    this.writeAttempted,
+  );
+
+  final Completer<void> writeAttempted;
+
+  @override
+  Future<void> addHistoryRequest(HistoryRequestModel model) async {
+    if (!writeAttempted.isCompleted) writeAttempted.complete();
+    throw StateError('controlled non-HTTP history failure');
+  }
+}
+
+class _FailingWebSocketHistoryEditNotifier extends HistoryMetaStateNotifier {
+  _FailingWebSocketHistoryEditNotifier(
+    super.ref,
+    super.hiveHandler,
+    this.historyAdded,
+    this.editAttempted,
+  );
+
+  final Completer<void> historyAdded;
+  final Completer<void> editAttempted;
+
+  @override
+  Future<void> addHistoryRequest(HistoryRequestModel model) async {
+    await super.addHistoryRequest(model);
+    if (!historyAdded.isCompleted) historyAdded.complete();
+  }
+
+  @override
+  Future<void> editHistoryRequest(HistoryRequestModel model) async {
+    if (!editAttempted.isCompleted) editAttempted.complete();
+    throw StateError('controlled WebSocket history edit failure');
+  }
+}
 
 void main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,44 +140,53 @@ void main() async {
   testWidgets('SSE Output is rendered correctly in UI', (
     WidgetTester tester,
   ) async {
-    HttpOverrides.global = null; //enable networking in flutter_test
-
     final container = createContainer();
     final notifier = container.read(collectionStateNotifierProvider.notifier);
+    notifier.addRequestModel(
+      const HttpRequestModel(url: 'https://example.test/events'),
+      name: 'sseM',
+    );
+    final id = notifier.state!.entries.last.key;
+    container.read(selectedIdStateProvider.notifier).state = id;
 
-    const model = HttpRequestModel(
-      url: 'https://sse-demo.netlify.app/sse',
-      method: HTTPVerb.get,
+    const sseOutput = ['data: first event\n\n', 'data: second event\n\n'];
+    notifier.update(
+      id: id,
+      responseStatus: HttpStatus.ok,
+      httpResponseModel: HttpResponseModel(
+        statusCode: HttpStatus.ok,
+        headers: const {HttpHeaders.contentTypeHeader: 'text/event-stream'},
+        body: '',
+        bodyBytes: Uint8List(0),
+        sseOutput: sseOutput,
+      ),
     );
 
-    notifier.addRequestModel(model, name: 'sseM');
-    final id = notifier.state!.entries.last.key;
+    final selectedRequest = container.read(selectedRequestModelProvider)!;
+    expect(selectedRequest.isWorking, false);
+    expect(selectedRequest.isStreaming, false);
+    final renderedSseOutput =
+        (selectedRequest.httpResponseModel?.sseOutput ?? [])
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+    expect(renderedSseOutput, isNotEmpty, reason: 'No SSE Output found');
 
-    //runAsync to enable user-code awaiting
-    await tester.runAsync(() async {
-      await notifier.sendRequest();
-      await Future.delayed(const Duration(seconds: 3));
-    });
-
-    final rm = notifier.getRequestModel(id)!;
-    cancelHttpRequest(rm.id);
-
-    final sseOutput = (rm.httpResponseModel?.sseOutput ?? [])
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toList();
-
-    expect(sseOutput, isNotEmpty, reason: 'No SSE Output found');
-
-    // Render the widget
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          home: Scaffold(body: ResponseBody(selectedRequestModel: rm)),
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, child) => ResponseBody(
+                selectedRequestModel: ref.watch(selectedRequestModelProvider),
+              ),
+            ),
+          ),
         ),
       ),
     );
+    container.read(selectedIdStateProvider.notifier).state = id;
     await tester.pumpAndSettle();
 
     final textWidgets = tester.widgetList<Text>(find.byType(Text));
@@ -103,20 +195,32 @@ void main() async {
           (text) =>
               text.data != null &&
               text.data!.startsWith('data') &&
-              sseOutput.contains(text.data!.trim()),
+              renderedSseOutput.contains(text.data!.trim()),
         )
         .length;
 
     expect(
       matchingTextCount,
-      sseOutput.length,
+      renderedSseOutput.length,
       reason: 'UI does not match all SSE output lines',
     );
 
-    // Waits for all provider actions to complete before exit
-    await tester.runAsync(() async {
-      await Future.delayed(const Duration(seconds: 2));
-    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ResponseBody(
+            selectedRequestModel: selectedRequest.copyWith(
+              httpResponseModel: HttpResponseModel(
+                statusCode: HttpStatus.noContent,
+                body: '',
+                bodyBytes: Uint8List(0),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('No content'), findsOneWidget);
   });
 
   test(
@@ -155,6 +259,519 @@ void main() async {
       expect(requestModel.responseStatus, 200);
       expect(requestModel.httpResponseModel?.body, '<html>Proxy error</html>');
     },
+  );
+
+  test(
+    'sendRequest preserves request edits made while HTTP response is pending',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final requestReceived = Completer<void>();
+      final allowResponse = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        if (!requestReceived.isCompleted) requestReceived.complete();
+        await allowResponse.future;
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..headers.set(HttpHeaders.contentTypeHeader, 'application/json')
+          ..write('{"ok":true}');
+        await request.response.close();
+      });
+
+      final container = createContainer();
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      notifier.addRequestModel(
+        HttpRequestModel(
+          url: 'http://127.0.0.1:${server.port}/delayed',
+          method: HTTPVerb.get,
+        ),
+        name: 'before response',
+      );
+      final id = container.read(selectedIdStateProvider)!;
+
+      final sendFuture = notifier.sendRequest();
+      addTearDown(() async {
+        if (!allowResponse.isCompleted) allowResponse.complete();
+        try {
+          await sendFuture.timeout(const Duration(seconds: 5));
+        } catch (_) {
+          cancelHttpRequest(id);
+          try {
+            await sendFuture.timeout(const Duration(seconds: 5));
+          } catch (_) {}
+        }
+        await server.close(force: true);
+      });
+      await requestReceived.future.timeout(const Duration(seconds: 5));
+      notifier.update(id: id, name: 'edited while pending');
+      allowResponse.complete();
+      await sendFuture.timeout(const Duration(seconds: 5));
+
+      final completedRequest = notifier.getRequestModel(id)!;
+      expect(completedRequest.responseStatus, HttpStatus.ok);
+      expect(completedRequest.isWorking, false);
+      expect(completedRequest.httpResponseModel?.body, '{"ok":true}');
+      expect(
+        completedRequest.name,
+        'edited while pending',
+        reason: 'the response update must not restore the pre-send request',
+      );
+    }, _DefaultHttpOverrides()),
+  );
+
+  test(
+    'sendRequest stays guarded through finalization and allows retry after completion',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final historyStarted = Completer<void>();
+      final releaseHistory = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      var requestCount = 0;
+      server.listen((request) async {
+        requestCount++;
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..write('response $requestCount');
+        await request.response.close();
+      });
+      addTearDown(() => server.close(force: true));
+
+      final container = createContainer(
+        overrides: [
+          historyMetaStateNotifier.overrideWith(
+            (ref) => _GatedHistoryNotifier(
+              ref,
+              hiveHandler,
+              historyStarted,
+              releaseHistory,
+            ),
+          ),
+        ],
+      );
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      notifier.addRequestModel(
+        HttpRequestModel(
+          url: 'http://127.0.0.1:${server.port}/finalizing',
+          method: HTTPVerb.get,
+        ),
+      );
+      final id = container.read(selectedIdStateProvider)!;
+
+      final firstSend = notifier.sendRequest();
+      addTearDown(() async {
+        if (!releaseHistory.isCompleted) releaseHistory.complete();
+        try {
+          await firstSend.timeout(const Duration(seconds: 5));
+        } catch (_) {}
+      });
+      await historyStarted.future.timeout(const Duration(seconds: 5));
+      expect(notifier.getRequestModel(id)!.isWorking, true);
+
+      container.read(selectedIdStateProvider.notifier).state = id;
+      await notifier.sendRequest();
+      expect(
+        requestCount,
+        1,
+        reason: 'the finalizing send must retain its guard',
+      );
+
+      releaseHistory.complete();
+      await firstSend.timeout(const Duration(seconds: 5));
+      expect(notifier.getRequestModel(id)!.isWorking, false);
+      expect(notifier.getRequestModel(id)!.isStreaming, false);
+      expect(notifier.getRequestModel(id)!.httpRequestModel, isNotNull);
+
+      container.read(selectedIdStateProvider.notifier).state = id;
+      await notifier.sendRequest();
+      expect(requestCount, 2, reason: 'a completed request must be retryable');
+      expect(notifier.getRequestModel(id)!.isWorking, false);
+    }, _DefaultHttpOverrides()),
+  );
+
+  test(
+    'cancelled HTTP request completes cleanup before the same request retries',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final firstRequestReceived = Completer<void>();
+      final releaseCancelledRequest = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      var requestCount = 0;
+      server.listen((request) async {
+        requestCount++;
+        if (requestCount == 1) {
+          firstRequestReceived.complete();
+          await releaseCancelledRequest.future;
+          try {
+            await request.response.close();
+          } catch (_) {
+            // The first client is intentionally cancelled by the test.
+          }
+          return;
+        }
+
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..write('retry response');
+        await request.response.close();
+      });
+
+      final container = createContainer();
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      await Future<void>.microtask(() {});
+      notifier.addRequestModel(
+        HttpRequestModel(
+          url: 'http://127.0.0.1:${server.port}/cancel-retry',
+          method: HTTPVerb.get,
+        ),
+      );
+      final id = container.read(selectedIdStateProvider)!;
+      final cancelledSend = notifier.sendRequest();
+
+      addTearDown(() async {
+        if (!releaseCancelledRequest.isCompleted) {
+          releaseCancelledRequest.complete();
+        }
+        try {
+          await cancelledSend.timeout(const Duration(seconds: 5));
+        } catch (_) {}
+        await server.close(force: true);
+      });
+
+      await firstRequestReceived.future.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () => throw TimeoutException(
+          'Initial HTTP request was not received by the test server',
+        ),
+      );
+      expect(releaseCancelledRequest.isCompleted, isFalse);
+      expect(container.read(selectedIdStateProvider), id);
+      expect(notifier.getRequestModel(id)!.isWorking, isTrue);
+      notifier.cancelRequest();
+      releaseCancelledRequest.complete();
+      await cancelledSend.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () =>
+            throw TimeoutException('Cancelled send did not finish cleanup'),
+      );
+
+      expect(notifier.getRequestModel(id)!.responseStatus, -1);
+      expect(notifier.getRequestModel(id)!.message, 'Request Cancelled');
+      expect(notifier.getRequestModel(id)!.isWorking, false);
+      expect(notifier.getRequestModel(id)!.isStreaming, false);
+
+      await notifier.sendRequest().timeout(
+        const Duration(seconds: 5),
+        onTimeout: () => throw TimeoutException('Retry send did not complete'),
+      );
+
+      final retriedRequest = notifier.getRequestModel(id)!;
+      expect(requestCount, 2);
+      expect(retriedRequest.responseStatus, HttpStatus.ok);
+      expect(retriedRequest.httpResponseModel?.body, 'retry response');
+      expect(retriedRequest.isWorking, false);
+      expect(retriedRequest.isStreaming, false);
+    }, _DefaultHttpOverrides()),
+  );
+
+  test(
+    'sendRequest clears working state when history persistence fails',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      var requestCount = 0;
+      server.listen((request) async {
+        requestCount++;
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..write('response $requestCount');
+        await request.response.close();
+      });
+      addTearDown(() => server.close(force: true));
+
+      final container = createContainer(
+        overrides: [
+          historyMetaStateNotifier.overrideWith(
+            (ref) => _FailingHistoryNotifier(ref, hiveHandler),
+          ),
+        ],
+      );
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      notifier.addRequestModel(
+        HttpRequestModel(
+          url: 'http://127.0.0.1:${server.port}/history-failure',
+          method: HTTPVerb.get,
+        ),
+      );
+      final id = container.read(selectedIdStateProvider)!;
+
+      container.read(selectedIdStateProvider.notifier).state = id;
+      await notifier.sendRequest().timeout(const Duration(seconds: 5));
+      expect(requestCount, 1);
+      expect(notifier.getRequestModel(id)!.isWorking, false);
+      expect(notifier.getRequestModel(id)!.isStreaming, false);
+
+      container.read(selectedIdStateProvider.notifier).state = id;
+      await notifier.sendRequest().timeout(const Duration(seconds: 5));
+      expect(requestCount, 2, reason: 'history failure must not block retry');
+      expect(notifier.getRequestModel(id)!.isWorking, false);
+      expect(notifier.getRequestModel(id)!.isStreaming, false);
+    }, _DefaultHttpOverrides()),
+  );
+
+  test(
+    'non-HTTP history failures are logged without unhandled async errors',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final writeAttempted = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final closeConnection = Completer<void>();
+      server.listen((request) async {
+        final socket = await WebSocketTransformer.upgrade(request);
+        await closeConnection.future;
+        await socket.close();
+      });
+      addTearDown(() async {
+        if (!closeConnection.isCompleted) closeConnection.complete();
+        await server.close(force: true);
+      });
+
+      final container = createContainer(
+        overrides: [
+          historyMetaStateNotifier.overrideWith(
+            (ref) => _FailingNonHttpHistoryNotifier(
+              ref,
+              hiveHandler,
+              writeAttempted,
+            ),
+          ),
+        ],
+      );
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      notifier.addRequestModel(
+        const HttpRequestModel(),
+        name: 'history failure',
+      );
+      final id = notifier.state!.entries.last.key;
+      notifier.update(id: id, apiType: APIType.websocket);
+      notifier.update(
+        id: id,
+        wsRequestModel: WebSocketRequestModel(
+          url: 'ws://127.0.0.1:${server.port}/events',
+        ),
+      );
+      container.read(selectedIdStateProvider.notifier).state = id;
+
+      final unhandledErrors = <Object>[];
+      await runZonedGuarded(
+        () async {
+          await notifier.sendRequest().timeout(const Duration(seconds: 5));
+          await writeAttempted.future.timeout(const Duration(seconds: 5));
+        },
+        (error, stackTrace) {
+          unhandledErrors.add(error);
+        },
+      );
+
+      final connectionClosed = Completer<void>();
+      final subscription = container.listen(collectionStateNotifierProvider, (
+        _,
+        requests,
+      ) {
+        if (requests?[id]?.isStreaming == false &&
+            !connectionClosed.isCompleted) {
+          connectionClosed.complete();
+        }
+      });
+      addTearDown(subscription.close);
+
+      final historyWarnings = container
+          .read(terminalStateProvider)
+          .entries
+          .where(
+            (entry) =>
+                entry.system?.category == 'history' &&
+                entry.system?.message.contains('save WebSocket history') ==
+                    true,
+          );
+      expect(historyWarnings, hasLength(1));
+      expect(unhandledErrors, isEmpty);
+      expect(notifier.getRequestModel(id)!.isStreaming, true);
+
+      closeConnection.complete();
+      ConnectionManager.instance.disconnect(id);
+      await connectionClosed.future.timeout(const Duration(seconds: 5));
+    }, _DefaultHttpOverrides()),
+  );
+
+  test(
+    'non-HTTP history edit failures are logged without unhandled async errors',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final historyAdded = Completer<void>();
+      final editAttempted = Completer<void>();
+      final closeConnection = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        final socket = await WebSocketTransformer.upgrade(request);
+        await closeConnection.future;
+        await socket.close();
+      });
+      addTearDown(() async {
+        if (!closeConnection.isCompleted) closeConnection.complete();
+        await server.close(force: true);
+      });
+
+      final container = createContainer(
+        overrides: [
+          historyMetaStateNotifier.overrideWith(
+            (ref) => _FailingWebSocketHistoryEditNotifier(
+              ref,
+              hiveHandler,
+              historyAdded,
+              editAttempted,
+            ),
+          ),
+        ],
+      );
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      notifier.addRequestModel(const HttpRequestModel(), name: 'history edit');
+      final id = notifier.state!.entries.last.key;
+      notifier.update(id: id, apiType: APIType.websocket);
+      notifier.update(
+        id: id,
+        wsRequestModel: WebSocketRequestModel(
+          url: 'ws://127.0.0.1:${server.port}/events',
+        ),
+      );
+      container.read(selectedIdStateProvider.notifier).state = id;
+
+      final unhandledErrors = <Object>[];
+      await runZonedGuarded(
+        () async {
+          await notifier.sendRequest().timeout(const Duration(seconds: 5));
+          await historyAdded.future.timeout(const Duration(seconds: 5));
+          final connectionClosed = Completer<void>();
+          final subscription = container.listen(
+            collectionStateNotifierProvider,
+            (_, requests) {
+              if (requests?[id]?.isStreaming == false &&
+                  !connectionClosed.isCompleted) {
+                connectionClosed.complete();
+              }
+            },
+          );
+          closeConnection.complete();
+          await editAttempted.future.timeout(const Duration(seconds: 5));
+          await connectionClosed.future.timeout(const Duration(seconds: 5));
+          subscription.close();
+        },
+        (error, stackTrace) {
+          unhandledErrors.add(error);
+        },
+      );
+
+      final historyWarnings = container
+          .read(terminalStateProvider)
+          .entries
+          .where(
+            (entry) =>
+                entry.system?.category == 'history' &&
+                entry.system?.message.contains('update WebSocket history') ==
+                    true,
+          );
+      expect(historyWarnings, hasLength(1));
+      expect(unhandledErrors, isEmpty);
+
+      ConnectionManager.instance.disconnect(id);
+    }, _DefaultHttpOverrides()),
+  );
+
+  test(
+    'sendRequest preserves request edits between HTTP streaming chunks',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final requestReceived = Completer<void>();
+      final firstChunkProcessed = Completer<void>();
+      final allowSecondChunk = Completer<void>();
+      final streamFinished = Completer<void>();
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        if (!requestReceived.isCompleted) requestReceived.complete();
+        request.response.bufferOutput = false;
+        request.response
+          ..statusCode = HttpStatus.ok
+          ..headers.set(HttpHeaders.contentTypeHeader, 'text/event-stream')
+          ..write('data: first\n\n');
+        await request.response.flush();
+
+        await allowSecondChunk.future;
+        request.response.write('data: second\n\n');
+        await request.response.flush();
+        await request.response.close();
+      });
+
+      final container = createContainer();
+      final notifier = container.read(collectionStateNotifierProvider.notifier);
+      notifier.addRequestModel(
+        HttpRequestModel(
+          url: 'http://127.0.0.1:${server.port}/events',
+          method: HTTPVerb.get,
+        ),
+        name: 'before stream',
+      );
+      final id = container.read(selectedIdStateProvider)!;
+      final subscription = container.listen(collectionStateNotifierProvider, (
+        _,
+        requests,
+      ) {
+        final current = requests?[id];
+        final chunks = current?.httpResponseModel?.sseOutput ?? const [];
+        if (current?.isStreaming == true &&
+            chunks.any((chunk) => chunk.contains('data: first')) &&
+            !firstChunkProcessed.isCompleted) {
+          firstChunkProcessed.complete();
+        }
+        if (current?.isStreaming == false &&
+            chunks.any((chunk) => chunk.contains('data: second')) &&
+            !streamFinished.isCompleted) {
+          streamFinished.complete();
+        }
+      });
+      addTearDown(subscription.close);
+
+      final sendFuture = notifier.sendRequest();
+      addTearDown(() async {
+        if (!allowSecondChunk.isCompleted) allowSecondChunk.complete();
+        try {
+          await sendFuture.timeout(const Duration(seconds: 5));
+        } catch (_) {
+          cancelHttpRequest(id);
+          try {
+            await sendFuture.timeout(const Duration(seconds: 5));
+          } catch (_) {}
+        }
+        try {
+          await streamFinished.future.timeout(const Duration(seconds: 5));
+        } catch (_) {}
+        await server.close(force: true);
+      });
+      await requestReceived.future.timeout(const Duration(seconds: 5));
+      // Wait for the provider to publish the first SSE chunk while streaming
+      // is active, then edit the request before allowing the server's next
+      // chunk. Do not wait for sendRequest here because it may finish only
+      // after the server closes the stream.
+      await firstChunkProcessed.future.timeout(const Duration(seconds: 5));
+      notifier.update(id: id, name: 'edited between chunks');
+      allowSecondChunk.complete();
+      await sendFuture.timeout(const Duration(seconds: 5));
+      await streamFinished.future.timeout(const Duration(seconds: 5));
+
+      final completedRequest = notifier.getRequestModel(id)!;
+      expect(completedRequest.responseStatus, HttpStatus.ok);
+      expect(completedRequest.httpResponseModel, isNotNull);
+      expect(
+        completedRequest.httpResponseModel!.sseOutput!.join(),
+        contains('data: second'),
+      );
+      expect(
+        completedRequest.name,
+        'edited between chunks',
+        reason: 'a later streaming event must not restore the pre-send request',
+      );
+    }, _DefaultHttpOverrides()),
   );
 
   group('CollectionStateNotifier Auth Tests', () {

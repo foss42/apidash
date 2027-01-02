@@ -1008,9 +1008,12 @@ class CollectionStateNotifier
         metaData: historyMeta,
         wsRequestModel: wsRequestModel,
       );
-      ref
-          .read(historyMetaStateNotifier.notifier)
-          .editHistoryRequest(historyModel);
+      _handleHistoryWrite(
+        ref
+            .read(historyMetaStateNotifier.notifier)
+            .editHistoryRequest(historyModel),
+        'update WebSocket history',
+      );
     }
   }
 
@@ -1026,9 +1029,12 @@ class CollectionStateNotifier
         metaData: historyMeta,
         mqttRequestModel: mqttRequestModel,
       );
-      ref
-          .read(historyMetaStateNotifier.notifier)
-          .editHistoryRequest(historyModel);
+      _handleHistoryWrite(
+        ref
+            .read(historyMetaStateNotifier.notifier)
+            .editHistoryRequest(historyModel),
+        'update MQTT history',
+      );
     }
   }
 
@@ -1044,10 +1050,41 @@ class CollectionStateNotifier
         metaData: historyMeta,
         grpcRequestModel: grpcRequestModel,
       );
-      ref
-          .read(historyMetaStateNotifier.notifier)
-          .editHistoryRequest(historyModel);
+      _handleHistoryWrite(
+        ref
+            .read(historyMetaStateNotifier.notifier)
+            .editHistoryRequest(historyModel),
+        'update gRPC history',
+      );
     }
+  }
+
+  void _logHistoryWriteFailure(
+    String operation,
+    Object error, [
+    StackTrace? stackTrace,
+  ]) {
+    if (!mounted) {
+      debugPrint('Failed to $operation: $error');
+      if (stackTrace != null) debugPrint(stackTrace.toString());
+      return;
+    }
+    ref
+        .read(terminalStateProvider.notifier)
+        .logSystem(
+          category: 'history',
+          message: 'Failed to $operation: $error',
+          stack: stackTrace?.toString(),
+          level: TerminalLevel.warn,
+        );
+  }
+
+  void _handleHistoryWrite(Future<void> write, String operation) {
+    unawaited(
+      write.catchError((Object error, StackTrace stackTrace) {
+        _logHistoryWriteFailure(operation, error, stackTrace);
+      }),
+    );
   }
 
   Future<void> sendRequest() async {
@@ -1067,7 +1104,17 @@ class CollectionStateNotifier
       return;
     }
 
-    if (requestModel!.apiType == APIType.websocket) {
+    if (requestModel!.isWorking || requestModel.isStreaming) return;
+
+    void updateLatestRequest(RequestModel Function(RequestModel) apply) {
+      if (!mounted) return;
+      final latestRequest = state?[requestId];
+      if (latestRequest == null) return;
+      state = {...state!, requestId: apply(latestRequest)};
+      unsave();
+    }
+
+    if (requestModel.apiType == APIType.websocket) {
       final wsModel = requestModel.wsRequestModel;
       if (wsModel != null) {
         // Save history for WebSocket connection attempt first
@@ -1089,9 +1136,12 @@ class CollectionStateNotifier
           postRequestScript: requestModel.postRequestScript,
         );
 
-        ref
-            .read(historyMetaStateNotifier.notifier)
-            .addHistoryRequest(historyModel);
+        _handleHistoryWrite(
+          ref
+              .read(historyMetaStateNotifier.notifier)
+              .addHistoryRequest(historyModel),
+          'save WebSocket history',
+        );
 
         await _connectWebSocket(
           requestId,
@@ -1149,9 +1199,12 @@ class CollectionStateNotifier
           postRequestScript: requestModel.postRequestScript,
         );
 
-        ref
-            .read(historyMetaStateNotifier.notifier)
-            .addHistoryRequest(historyModel);
+        _handleHistoryWrite(
+          ref
+              .read(historyMetaStateNotifier.notifier)
+              .addHistoryRequest(historyModel),
+          'save MQTT history',
+        );
 
         try {
           await ConnectionManager.instance.connectMqtt(
@@ -1363,9 +1416,12 @@ class CollectionStateNotifier
           postRequestScript: requestModel.postRequestScript,
         );
 
-        ref
-            .read(historyMetaStateNotifier.notifier)
-            .addHistoryRequest(historyModel);
+        _handleHistoryWrite(
+          ref
+              .read(historyMetaStateNotifier.notifier)
+              .addHistoryRequest(historyModel),
+          'save gRPC history',
+        );
 
         await _connectGrpc(
           requestId,
@@ -1384,236 +1440,19 @@ class CollectionStateNotifier
       activeEnvironmentModelProvider,
     );
 
-    RequestModel executionRequestModel = requestModel.copyWith();
-
-    if (!requestModel.preRequestScript.isNullOrEmpty()) {
-      executionRequestModel = await ref
-          .read(jsRuntimeNotifierProvider.notifier)
-          .handlePreRequestScript(
-            executionRequestModel,
-            originalEnvironmentModel,
-            (envModel, updatedValues) {
-              ref
-                  .read(environmentsStateNotifierProvider.notifier)
-                  .updateEnvironment(
-                    envModel.id,
-                    name: envModel.name,
-                    values: updatedValues,
-                  );
-            },
-          );
-    }
-
-    APIType apiType = executionRequestModel.apiType;
-    bool noSSL = ref.read(settingsProvider).isSSLDisabled;
-    HttpRequestModel substitutedHttpRequestModel;
-
-    if (apiType == APIType.ai) {
-      substitutedHttpRequestModel = getSubstitutedHttpRequestModel(
-        executionRequestModel.aiRequestModel!.httpRequestModel!,
-      );
-    } else {
-      substitutedHttpRequestModel = getSubstitutedHttpRequestModel(
-        executionRequestModel.httpRequestModel!,
-      );
-    }
-
-    final terminal = ref.read(terminalStateProvider.notifier);
-
-    var valRes = getValidationResult(substitutedHttpRequestModel);
-    if (valRes != null) {
-      terminal.logSystem(
-        category: 'validation',
-        message: valRes,
-        level: TerminalLevel.error,
-      );
-      ref.read(showTerminalBadgeProvider.notifier).state = true;
-    }
-
-    final logId = terminal.startNetwork(
-      apiType: executionRequestModel.apiType,
-      method: substitutedHttpRequestModel.method,
-      url: substitutedHttpRequestModel.url,
-      requestId: requestId,
-      requestHeaders: substitutedHttpRequestModel.enabledHeadersMap,
-      requestBodyPreview: substitutedHttpRequestModel.body,
-      isStreaming: true,
+    updateLatestRequest(
+      (current) =>
+          current.copyWith(isWorking: true, sendingTime: DateTime.now()),
     );
 
-    state = {
-      ...state!,
-      requestId: requestModel.copyWith(
-        isWorking: true,
-        sendingTime: DateTime.now(),
-      ),
-    };
-    bool streamingMode = true;
+    try {
+      RequestModel executionRequestModel = requestModel.copyWith();
 
-    final stream = await streamHttpRequest(
-      requestId,
-      apiType,
-      substitutedHttpRequestModel,
-      defaultUriScheme: defaultUriScheme,
-      noSSL: noSSL,
-    );
-
-    HttpResponseModel? httpResponseModel;
-    HistoryRequestModel? historyModel;
-    RequestModel newRequestModel = requestModel;
-    bool isStreamingResponse = false;
-    final completer = Completer<(Response?, Duration?, String?)>();
-
-    StreamSubscription? sub;
-
-    sub = stream.listen(
-      (rec) async {
-        if (rec == null) return;
-
-        isStreamingResponse = rec.$1 ?? false;
-        final response = rec.$2;
-        final duration = rec.$3;
-        final errorMessage = rec.$4;
-
-        if (isStreamingResponse) {
-          httpResponseModel = httpResponseModel?.copyWith(
-            time: duration,
-            sseOutput: [
-              ...(httpResponseModel?.sseOutput ?? []),
-              if (response != null) response.body,
-            ],
-          );
-
-          newRequestModel = newRequestModel.copyWith(
-            httpResponseModel: httpResponseModel,
-            isStreaming: true,
-          );
-          state = {...state!, requestId: newRequestModel};
-          if (response != null && response.body.isNotEmpty) {
-            terminal.addNetworkChunk(
-              logId,
-              BodyChunk(
-                ts: DateTime.now(),
-                text: response.body,
-                sizeBytes: response.body.codeUnits.length,
-              ),
-            );
-          }
-          unsave();
-
-          if (historyModel != null && httpResponseModel != null) {
-            historyModel = historyModel!.copyWith(
-              httpResponseModel: httpResponseModel!,
-            );
-            ref
-                .read(historyMetaStateNotifier.notifier)
-                .editHistoryRequest(historyModel!);
-          }
-        } else {
-          streamingMode = false;
-        }
-
-        if (!completer.isCompleted) {
-          completer.complete((response, duration, errorMessage));
-        }
-      },
-      onDone: () {
-        sub?.cancel();
-        state = {
-          ...state!,
-          requestId: newRequestModel.copyWith(isStreaming: false),
-        };
-        unsave();
-      },
-      onError: (e) {
-        if (!completer.isCompleted) {
-          completer.complete((null, null, 'StreamError: $e'));
-        }
-        terminal.failNetwork(logId, 'StreamError: $e');
-      },
-    );
-
-    final (response, duration, errorMessage) = await completer.future;
-
-    if (response == null) {
-      newRequestModel = newRequestModel.copyWith(
-        responseStatus: -1,
-        message: errorMessage,
-        isWorking: false,
-        isStreaming: false,
-      );
-      terminal.failNetwork(logId, errorMessage ?? 'Unknown error');
-    } else {
-      final statusCode = response.statusCode;
-      httpResponseModel = baseHttpResponseModel.fromResponse(
-        response: response,
-        time: duration,
-        isStreamingResponse: isStreamingResponse,
-      );
-
-      if (!streamingMode &&
-          apiType == APIType.ai &&
-          response.statusCode == 200) {
-        try {
-          final fb = executionRequestModel.aiRequestModel?.getFormattedOutput(
-            kJsonDecoder.convert(
-              httpResponseModel?.body ?? "Error parsing body",
-            ),
-          );
-          httpResponseModel = httpResponseModel?.copyWith(formattedBody: fb);
-        } catch (e) {
-          terminal.logSystem(
-            category: 'provider',
-            message: 'Error parsing AI response: $e',
-            level: TerminalLevel.warn,
-          );
-        }
-      }
-
-      newRequestModel = newRequestModel.copyWith(
-        responseStatus: statusCode,
-        message: kResponseCodeReasons[statusCode],
-        httpResponseModel: httpResponseModel,
-        isWorking: false,
-      );
-
-      terminal.completeNetwork(
-        logId,
-        statusCode: statusCode,
-        responseHeaders: response.headers,
-        responseBodyPreview: httpResponseModel?.body,
-        duration: duration,
-      );
-
-      String newHistoryId = getNewUuid();
-      historyModel = HistoryRequestModel(
-        historyId: newHistoryId,
-        metaData: HistoryMetaModel(
-          historyId: newHistoryId,
-          requestId: requestId,
-          apiType: requestModel.apiType,
-          name: requestModel.name,
-          url: substitutedHttpRequestModel.url,
-          method: substitutedHttpRequestModel.method,
-          responseStatus: statusCode,
-          timeStamp: DateTime.now(),
-        ),
-        httpRequestModel: substitutedHttpRequestModel,
-        aiRequestModel: executionRequestModel.aiRequestModel,
-        httpResponseModel: httpResponseModel!,
-        preRequestScript: requestModel.preRequestScript,
-        postRequestScript: requestModel.postRequestScript,
-        authModel: requestModel.httpRequestModel?.authModel,
-      );
-
-      ref
-          .read(historyMetaStateNotifier.notifier)
-          .addHistoryRequest(historyModel!);
-
-      if (!requestModel.postRequestScript.isNullOrEmpty()) {
-        newRequestModel = await ref
+      if (!requestModel.preRequestScript.isNullOrEmpty()) {
+        executionRequestModel = await ref
             .read(jsRuntimeNotifierProvider.notifier)
-            .handlePostResponseScript(
-              newRequestModel,
+            .handlePreRequestScript(
+              executionRequestModel,
               originalEnvironmentModel,
               (envModel, updatedValues) {
                 ref
@@ -1626,10 +1465,229 @@ class CollectionStateNotifier
               },
             );
       }
-    }
 
-    state = {...state!, requestId: newRequestModel};
-    unsave();
+      APIType apiType = executionRequestModel.apiType;
+      bool noSSL = ref.read(settingsProvider).isSSLDisabled;
+      HttpRequestModel substitutedHttpRequestModel;
+
+      if (apiType == APIType.ai) {
+        substitutedHttpRequestModel = getSubstitutedHttpRequestModel(
+          executionRequestModel.aiRequestModel!.httpRequestModel!,
+        );
+      } else {
+        substitutedHttpRequestModel = getSubstitutedHttpRequestModel(
+          executionRequestModel.httpRequestModel!,
+        );
+      }
+
+      final terminal = ref.read(terminalStateProvider.notifier);
+
+      var valRes = getValidationResult(substitutedHttpRequestModel);
+      if (valRes != null) {
+        terminal.logSystem(
+          category: 'validation',
+          message: valRes,
+          level: TerminalLevel.error,
+        );
+        ref.read(showTerminalBadgeProvider.notifier).state = true;
+      }
+
+      final logId = terminal.startNetwork(
+        apiType: executionRequestModel.apiType,
+        method: substitutedHttpRequestModel.method,
+        url: substitutedHttpRequestModel.url,
+        requestId: requestId,
+        requestHeaders: substitutedHttpRequestModel.enabledHeadersMap,
+        requestBodyPreview: substitutedHttpRequestModel.body,
+        isStreaming: true,
+      );
+
+      bool streamingMode = true;
+
+      final stream = await streamHttpRequest(
+        requestId,
+        apiType,
+        substitutedHttpRequestModel,
+        defaultUriScheme: defaultUriScheme,
+        noSSL: noSSL,
+      );
+
+      HttpResponseModel? httpResponseModel;
+      HistoryRequestModel? historyModel;
+      bool isStreamingResponse = false;
+      final completer = Completer<(Response?, Duration?, String?)>();
+      final streamDone = Completer<void>();
+      final sseOutput = <String>[];
+
+      stream.listen(
+        (rec) {
+          if (rec == null) return;
+
+          isStreamingResponse = rec.$1 ?? false;
+          final response = rec.$2;
+          final duration = rec.$3;
+          final errorMessage = rec.$4;
+
+          if (isStreamingResponse) {
+            if (response != null) {
+              sseOutput.add(response.body);
+              httpResponseModel = baseHttpResponseModel
+                  .fromResponse(
+                    response: response,
+                    time: duration,
+                    isStreamingResponse: true,
+                  )
+                  .copyWith(sseOutput: List.of(sseOutput));
+            }
+
+            updateLatestRequest(
+              (current) => current.copyWith(
+                httpResponseModel: httpResponseModel,
+                isStreaming: true,
+              ),
+            );
+            if (response != null && response.body.isNotEmpty) {
+              terminal.addNetworkChunk(
+                logId,
+                BodyChunk(
+                  ts: DateTime.now(),
+                  text: response.body,
+                  sizeBytes: response.body.codeUnits.length,
+                ),
+              );
+            }
+          } else {
+            streamingMode = false;
+            if (!completer.isCompleted) {
+              completer.complete((response, duration, errorMessage));
+            }
+          }
+        },
+        onDone: () {
+          if (!streamDone.isCompleted) streamDone.complete();
+        },
+        onError: (e) {
+          if (!completer.isCompleted) {
+            completer.complete((null, null, 'StreamError: $e'));
+          }
+          if (!streamDone.isCompleted) streamDone.complete();
+          terminal.failNetwork(logId, 'StreamError: $e');
+        },
+      );
+
+      final (response, duration, errorMessage) = await completer.future;
+      await streamDone.future;
+
+      if (response == null) {
+        updateLatestRequest(
+          (current) =>
+              current.copyWith(responseStatus: -1, message: errorMessage),
+        );
+        terminal.failNetwork(logId, errorMessage ?? 'Unknown error');
+      } else {
+        final statusCode = response.statusCode;
+        httpResponseModel = baseHttpResponseModel
+            .fromResponse(
+              response: response,
+              time: duration,
+              isStreamingResponse: isStreamingResponse,
+            )
+            .copyWith(sseOutput: sseOutput.isEmpty ? null : List.of(sseOutput));
+
+        if (!streamingMode &&
+            apiType == APIType.ai &&
+            response.statusCode == 200) {
+          try {
+            final fb = executionRequestModel.aiRequestModel?.getFormattedOutput(
+              kJsonDecoder.convert(
+                httpResponseModel?.body ?? "Error parsing body",
+              ),
+            );
+            httpResponseModel = httpResponseModel?.copyWith(formattedBody: fb);
+          } catch (e) {
+            terminal.logSystem(
+              category: 'provider',
+              message: 'Error parsing AI response: $e',
+              level: TerminalLevel.warn,
+            );
+          }
+        }
+
+        terminal.completeNetwork(
+          logId,
+          statusCode: statusCode,
+          responseHeaders: response.headers,
+          responseBodyPreview: httpResponseModel?.body,
+          duration: duration,
+        );
+
+        String newHistoryId = getNewUuid();
+        historyModel = HistoryRequestModel(
+          historyId: newHistoryId,
+          metaData: HistoryMetaModel(
+            historyId: newHistoryId,
+            requestId: requestId,
+            apiType: requestModel.apiType,
+            name: requestModel.name,
+            url: substitutedHttpRequestModel.url,
+            method: substitutedHttpRequestModel.method,
+            responseStatus: statusCode,
+            timeStamp: DateTime.now(),
+          ),
+          httpRequestModel: substitutedHttpRequestModel,
+          aiRequestModel: executionRequestModel.aiRequestModel,
+          httpResponseModel: httpResponseModel!,
+          preRequestScript: requestModel.preRequestScript,
+          postRequestScript: requestModel.postRequestScript,
+          authModel: requestModel.httpRequestModel?.authModel,
+        );
+
+        try {
+          await ref
+              .read(historyMetaStateNotifier.notifier)
+              .addHistoryRequest(historyModel);
+        } catch (e, stackTrace) {
+          _logHistoryWriteFailure('save HTTP history', e, stackTrace);
+        }
+
+        if (!requestModel.postRequestScript.isNullOrEmpty()) {
+          final postResponseRequestModel = requestModel.copyWith(
+            responseStatus: statusCode,
+            message: kResponseCodeReasons[statusCode],
+            httpResponseModel: httpResponseModel,
+            isStreaming: isStreamingResponse,
+          );
+          final scriptedRequestModel = await ref
+              .read(jsRuntimeNotifierProvider.notifier)
+              .handlePostResponseScript(
+                postResponseRequestModel,
+                originalEnvironmentModel,
+                (envModel, updatedValues) {
+                  ref
+                      .read(environmentsStateNotifierProvider.notifier)
+                      .updateEnvironment(
+                        envModel.id,
+                        name: envModel.name,
+                        values: updatedValues,
+                      );
+                },
+              );
+          httpResponseModel = scriptedRequestModel.httpResponseModel;
+        }
+
+        updateLatestRequest(
+          (current) => current.copyWith(
+            responseStatus: statusCode,
+            message: kResponseCodeReasons[statusCode],
+            httpResponseModel: httpResponseModel,
+          ),
+        );
+      }
+    } finally {
+      updateLatestRequest(
+        (current) => current.copyWith(isWorking: false, isStreaming: false),
+      );
+    }
   }
 
   void cancelRequest() {
