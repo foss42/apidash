@@ -1029,7 +1029,7 @@ as List<Formdatum>?,
 /// @nodoc
 mixin _$Formdatum {
 
- String? get name; String? get value; String? get type;@JsonKey(name: 'fileName') String? get src;
+ String? get name; String? get value; String? get type;@JsonKey(name: 'fileName') String? get src; bool? get disabled;
 /// Create a copy of Formdatum
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1043,20 +1043,20 @@ $FormdatumCopyWith<Formdatum> get copyWith => _$FormdatumCopyWithImpl<Formdatum>
 @override
 bool operator ==(Object other) {
   final _this = this as Formdatum;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Formdatum&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.src, _this.src) || other.src == _this.src));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Formdatum&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.src, _this.src) || other.src == _this.src)&&(identical(other.disabled, _this.disabled) || other.disabled == _this.disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Formdatum;
-  return Object.hash(runtimeType,_this.name,_this.value,_this.type,_this.src);
+  return Object.hash(runtimeType,_this.name,_this.value,_this.type,_this.src,_this.disabled);
 }
 
 @override
 String toString() {
   final _this = this as Formdatum;
-  return 'Formdatum(name: ${_this.name}, value: ${_this.value}, type: ${_this.type}, src: ${_this.src})';
+  return 'Formdatum(name: ${_this.name}, value: ${_this.value}, type: ${_this.type}, src: ${_this.src}, disabled: ${_this.disabled})';
 }
 
 
@@ -1067,7 +1067,7 @@ abstract mixin class $FormdatumCopyWith<$Res>  {
   factory $FormdatumCopyWith(Formdatum value, $Res Function(Formdatum) _then) = _$FormdatumCopyWithImpl;
 @useResult
 $Res call({
- String? name, String? value, String? type,@JsonKey(name: 'fileName') String? src
+ String? name, String? value, String? type,@JsonKey(name: 'fileName') String? src, bool? disabled
 });
 
 
@@ -1084,13 +1084,14 @@ class _$FormdatumCopyWithImpl<$Res>
 
 /// Create a copy of Formdatum
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = freezed,Object? value = freezed,Object? type = freezed,Object? src = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = freezed,Object? value = freezed,Object? type = freezed,Object? src = freezed,Object? disabled = freezed,}) {
   return _then(Formdatum(
 name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String?,src: freezed == src ? _self.src : src // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,disabled: freezed == disabled ? _self.disabled : disabled // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -1175,10 +1176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? name,  String? value,  String? type, @JsonKey(name: 'fileName')  String? src)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? name,  String? value,  String? type, @JsonKey(name: 'fileName')  String? src,  bool? disabled)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Formdatum() when $default != null:
-return $default(_that.name,_that.value,_that.type,_that.src);case _:
+return $default(_that.name,_that.value,_that.type,_that.src,_that.disabled);case _:
   return orElse();
 
 }
@@ -1196,10 +1197,10 @@ return $default(_that.name,_that.value,_that.type,_that.src);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? name,  String? value,  String? type, @JsonKey(name: 'fileName')  String? src)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? name,  String? value,  String? type, @JsonKey(name: 'fileName')  String? src,  bool? disabled)  $default,) {final _that = this;
 switch (_that) {
 case _Formdatum():
-return $default(_that.name,_that.value,_that.type,_that.src);case _:
+return $default(_that.name,_that.value,_that.type,_that.src,_that.disabled);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1216,10 +1217,10 @@ return $default(_that.name,_that.value,_that.type,_that.src);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? name,  String? value,  String? type, @JsonKey(name: 'fileName')  String? src)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? name,  String? value,  String? type, @JsonKey(name: 'fileName')  String? src,  bool? disabled)?  $default,) {final _that = this;
 switch (_that) {
 case _Formdatum() when $default != null:
-return $default(_that.name,_that.value,_that.type,_that.src);case _:
+return $default(_that.name,_that.value,_that.type,_that.src,_that.disabled);case _:
   return null;
 
 }
@@ -1231,13 +1232,14 @@ return $default(_that.name,_that.value,_that.type,_that.src);case _:
 
 @JsonSerializable(explicitToJson: true, anyMap: true, includeIfNull: false)
 class _Formdatum implements Formdatum {
-  const _Formdatum({this.name, this.value, this.type, @JsonKey(name: 'fileName') this.src});
+  const _Formdatum({this.name, this.value, this.type, @JsonKey(name: 'fileName') this.src, this.disabled});
   factory _Formdatum.fromJson(Map<String, dynamic> json) => _$FormdatumFromJson(json);
 
 @override final  String? name;
 @override final  String? value;
 @override final  String? type;
 @override@JsonKey(name: 'fileName') final  String? src;
+@override final  bool? disabled;
 
 /// Create a copy of Formdatum
 /// with the given fields replaced by the non-null parameter values.
@@ -1252,18 +1254,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Formdatum&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.src, src) || other.src == src));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Formdatum&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.type, type) || other.type == type)&&(identical(other.src, src) || other.src == src)&&(identical(other.disabled, disabled) || other.disabled == disabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,value,type,src);
+    return Object.hash(runtimeType,name,value,type,src,disabled);
 }
 
 @override
 String toString() {
-    return 'Formdatum(name: $name, value: $value, type: $type, src: $src)';
+    return 'Formdatum(name: $name, value: $value, type: $type, src: $src, disabled: $disabled)';
 }
 
 
@@ -1274,7 +1276,7 @@ abstract mixin class _$FormdatumCopyWith<$Res> implements $FormdatumCopyWith<$Re
   factory _$FormdatumCopyWith(_Formdatum value, $Res Function(_Formdatum) _then) = __$FormdatumCopyWithImpl;
 @override @useResult
 $Res call({
- String? name, String? value, String? type,@JsonKey(name: 'fileName') String? src
+ String? name, String? value, String? type,@JsonKey(name: 'fileName') String? src, bool? disabled
 });
 
 
@@ -1291,13 +1293,14 @@ class __$FormdatumCopyWithImpl<$Res>
 
 /// Create a copy of Formdatum
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = freezed,Object? value = freezed,Object? type = freezed,Object? src = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = freezed,Object? value = freezed,Object? type = freezed,Object? src = freezed,Object? disabled = freezed,}) {
   return _then(_Formdatum(
 name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String?,src: freezed == src ? _self.src : src // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,disabled: freezed == disabled ? _self.disabled : disabled // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

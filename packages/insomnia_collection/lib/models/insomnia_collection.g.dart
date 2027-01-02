@@ -134,6 +134,7 @@ _Formdatum _$FormdatumFromJson(Map json) => _Formdatum(
   value: json['value'] as String?,
   type: json['type'] as String?,
   src: json['fileName'] as String?,
+  disabled: json['disabled'] as bool?,
 );
 
 Map<String, dynamic> _$FormdatumToJson(_Formdatum instance) =>
@@ -142,6 +143,7 @@ Map<String, dynamic> _$FormdatumToJson(_Formdatum instance) =>
       'value': ?instance.value,
       'type': ?instance.type,
       'fileName': ?instance.src,
+      'disabled': ?instance.disabled,
     };
 
 _Parameter _$ParameterFromJson(Map json) => _Parameter(
